@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hasdev Game Hub</title>
+<style>
+  :root{--paper:#f7f2e9;--ink:#26221c;--muted:#6f675c;--card:#fffdf8;--line:#e7ddcd;--accent:#c8552e}
+  *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{max-width:1080px;margin:0 auto;padding:56px 24px 8px}
+  .kicker{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--accent);font-weight:700}
+  h1{font-size:clamp(36px,6vw,60px);margin:10px 0 8px;line-height:1.02}
+  .sub{color:var(--muted);max-width:620px;font-size:17px;line-height:1.55}
+  main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+  .game{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+  .art{height:150px;display:flex;align-items:flex-end;padding:16px;color:#fff;font-weight:800;font-size:22px;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+  .kota{background:linear-gradient(160deg,#2b2a55,#7a3b5e 55%,#e08a4c)}
+  .harvest{background:linear-gradient(160deg,#7fb069,#3e7c4f 60%,#2c5f43)}
+  .drive{background:linear-gradient(160deg,#f2a541,#d95d39 60%,#9c3d2e)}
+  .warga{background:linear-gradient(160deg,#2a9d8f,#1d6f77 60%,#174e63)}
+  .body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .genre{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  p{margin:0;color:var(--muted);line-height:1.55;font-size:15px;flex:1}
+  .meta{font-size:13px;color:var(--muted)}
+  a.play{display:inline-block;text-align:center;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:12px;border-radius:12px}
+  a.play:hover{background:var(--accent)}
+  footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Haslab-dev</div>
+  <h1>Hasdev Game Hub</h1>
+  <p class="sub">Empat game browser buatan sendiri — kota blocky, ladang Mineral Town, jalanan Indonesia, dan kampung Warga 62. Semua jalan langsung di browser, tanpa install.</p>
+</header>
+<main>
+  <article class="game">
+    <div class="art kota">KOTA BLOK</div>
+    <div class="body">
+      <div class="genre">Open world · Three.js</div>
+      <p>Jelajahi kota senja dengan karakter blocky, naik mobil, antar paket, dan hindari kejaran polisi saat bintang wanted naik.</p>
+      <div class="meta">Desktop WASD + mouse · Mobile joystick</div>
+      <a class="play" href="games/kota-blok/">Main</a>
+    </div>
+  </article>
+  <article class="game">
+    <div class="art harvest">Kembali ke Mineral Town</div>
+    <div class="body">
+      <div class="genre">Farming RPG · Three.js</div>
+      <p>Remake Harvest Moon: Back to Nature — tantangan 3 tahun Mayor Thomas, bertani musiman, ternak, festival, dan heart event.</p>
+      <div class="meta">Desktop + mobile · Belum ada save persisten</div>
+      <a class="play" href="games/harvest-moon/">Main</a>
+    </div>
+  </article>
+  <article class="game">
+    <div class="art drive">Kota Drive 3D</div>
+    <div class="body">
+      <div class="genre">Driving · Three.js</div>
+      <p>Nyetir keliling kota Indonesia, ambil orderan, dan lunasi utang bapak Rp37.500.000 sedikit demi sedikit.</p>
+      <div class="meta">Desktop + mobile</div>
+      <a class="play" href="games/kota-drive-3d/">Main</a>
+    </div>
+  </article>
+  <article class="game">
+    <div class="art warga">Warga 62 Simulator</div>
+    <div class="body">
+      <div class="genre">Life sim · 3D web</div>
+      <p>Hidup di kampung: keliling gang, jaga warung, dan narik ojol buat nambah penghasilan.</p>
+      <div class="meta">Desktop + mobile · Progres per sesi</div>
+      <a class="play" href="games/warga-62/">Main</a>
+    </div>
+  </article>
+</main>
+<footer>Hasdev Game Hub — empat game browser dari Haslab-dev. Tiap game adalah satu file HTML mandiri di folder <code>games/</code>.</footer>
+</body>
+</html>
