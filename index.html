@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hasdev Game Hub — Empat Game Browser Buatan Sendiri</title>
-<meta name="description" content="Hasdev Game Hub: KOTA BLOK, Harvest Moon: Kembali ke Mineral Town, Kota Drive 3D, dan Warga 62 Simulator. Empat game Three.js yang jalan langsung di browser, tanpa install.">
+<title>Hasdev Game Hub — Lima Game Browser Buatan Sendiri</title>
+<meta name="description" content="Hasdev Game Hub: KOTA BLOK, Harvest Moon: Kembali ke Mineral Town, Kota Drive 3D, Warga 62 Simulator, dan Pulau Mancing. Lima game yang jalan langsung di browser, tanpa install.">
 <style>
   :root{
     --paper:#f7f2e9; --paper2:#efe6d6; --ink:#26221c; --muted:#6f675c;
@@ -58,6 +58,7 @@
   .harvest{background:linear-gradient(160deg,#7fb069,#3e7c4f 60%,#2c5f43)}
   .drive{background:linear-gradient(160deg,#f2a541,#d95d39 60%,#9c3d2e)}
   .warga{background:linear-gradient(160deg,#2a9d8f,#1d6f77 60%,#174e63)}
+  .mancing{background:linear-gradient(160deg,#7fd4ea,#1590e8 55%,#0b5878)}
   .body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
   .genre{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:800}
   .desc{margin:0;color:var(--muted);line-height:1.58;font-size:15px;flex:1}
@@ -93,14 +94,14 @@
   <div class="wrap hero-inner">
     <div class="kicker">Haslab-dev · Game Browser</div>
     <h1>Hasdev <span class="hub">Game Hub</span></h1>
-    <p class="tagline">Empat game buatan sendiri yang jalan langsung di browser — kota blocky, ladang Mineral Town, jalanan Indonesia, dan Kampung Cendana. Tanpa install, tanpa akun, tinggal klik dan main.</p>
+    <p class="tagline">Lima game buatan sendiri yang jalan langsung di browser — kota blocky, ladang Mineral Town, jalanan Indonesia, Kampung Cendana, dan pulau salju buat mancing. Tanpa install, tanpa akun, tinggal klik dan main.</p>
     <div class="hero-cta">
       <a class="btn primary" href="#games">Lihat gamenya</a>
       <a class="btn ghost" href="https://github.com/lutfi-haslab/hasdev-gamehub">Kode sumber di GitHub</a>
     </div>
     <div class="stats">
-      <div class="stat"><b>4</b><span>game siap main</span></div>
-      <div class="stat"><b>Three.js</b><span>mesin 3D semuanya</span></div>
+      <div class="stat"><b>5</b><span>game siap main</span></div>
+      <div class="stat"><b>3D + pixel</b><span>Three.js &amp; canvas</span></div>
       <div class="stat"><b>Browser</b><span>tanpa install</span></div>
       <div class="stat"><b>HP + desktop</b><span>kontrol sentuh &amp; keyboard</span></div>
     </div>
@@ -165,11 +166,24 @@
         <a class="play" href="games/warga-62/">▶ Main Pulang ke Cendana</a>
       </div>
     </article>
+    <article class="game">
+      <div class="art mancing">
+        <span class="badge">Fishing Sim</span>
+        <span class="title">Pulau Mancing</span>
+      </div>
+      <div class="body">
+        <div class="genre">Mancing Pixel · Canvas 2D</div>
+        <p class="desc">Buat karaktermu, jelajahi pulau bersalju, lalu tangkap 24 spesies ikan di kolam dan laut — dari Wader Salju sampai Leviathan. Minigame tarik ikan tahan-lepas, koleksi, tas, dan toko joran.</p>
+        <div class="controls"><b>Kontrol:</b> WASD / panah buat jalan, tahan Space atau tombol Mancing buat lempar &amp; narik ikan. Di HP: joystick + tombol sentuh.</div>
+        <div class="note">Catatan jujur: single-player lokal — warga pulau lain adalah NPC simulasi, bukan pemain asli. Progres tersimpan di browser.</div>
+        <a class="play" href="games/pulau-mancing/">▶ Main Pulau Mancing</a>
+      </div>
+    </article>
   </div>
 
   <section class="about">
     <h3>Tentang hub ini</h3>
-    <p>Hasdev Game Hub adalah etalase game browser dari <b>Haslab-dev</b>. Tiga game berjalan sebagai satu file HTML mandiri, sedangkan Pulang ke Cendana membawa aset 3D dan story-nya sendiri di folder <code>games/warga-62/</code> — semuanya tetap jalan langsung di browser, tanpa install dan tanpa akun.</p>
+    <p>Hasdev Game Hub adalah etalase game browser dari <b>Haslab-dev</b>. Empat game berjalan sebagai satu file HTML mandiri, sedangkan Pulang ke Cendana membawa aset 3D dan story-nya sendiri di folder <code>games/warga-62/</code> — semuanya tetap jalan langsung di browser, tanpa install dan tanpa akun.</p>
     <p>Game-game ini dibuat bareng <b>Bewustein (Muse)</b>, asisten AI-nya Lutfi Ikbal Majid, dari ide satu kalimat jadi dunia 3D yang bisa dimainkan. Kode sumbernya terbuka di <a href="https://github.com/lutfi-haslab/hasdev-gamehub" style="color:var(--accent);font-weight:700;text-decoration:none">github.com/lutfi-haslab/hasdev-gamehub</a>.</p>
   </section>
 </main>
