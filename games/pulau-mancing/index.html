@@ -3,189 +3,200 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Danau Senja — Mancing Sendiri di Danau Kabut</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%232e7d8c'/%3E%3Crect x='3' y='6' width='8' height='4' fill='%23ffb26b'/%3E%3Crect x='1' y='5' width='3' height='6' fill='%23b84a2b'/%3E%3Crect x='9' y='7' width='1' height='1' fill='%2316121a'/%3E%3C/svg%3E">
-<meta name="description" content="Danau Senja: game mancing pixel art single-player. Jelajahi danau, sungai, dan muara sendirian, tangkap 28 spesies ikan pixel, progres tersimpan di browser.">
+<title>Danau Senja — Simulasi Mancing Musim Dingin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%232e6b8a'/%3E%3Crect x='2' y='6' width='9' height='4' fill='%23ffb26b'/%3E%3Crect x='0' y='5' width='3' height='6' fill='%23b84a2b'/%3E%3Crect x='8' y='7' width='2' height='2' fill='%2316121a'/%3E%3Crect x='1' y='1' width='2' height='2' fill='%23fff'/%3E%3Crect x='12' y='2' width='2' height='2' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="description" content="Danau Senja: simulasi mancing pixel art musim dingin. Desa hidup dengan warga, warung, petani, nelayan, sepeda dan motor; story Festival Ikan Musim Dingin, masak, lapar, cuaca, jam, joran dan umpan berlevel.">
 <style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;height:100%;background:#1d1420;overflow:hidden;
-    font-family:"Courier New",ui-monospace,monospace;color:#fff3df}
-  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-    background:radial-gradient(120% 120% at 50% 0%,#3a2135 0%,#1d1420 70%)}
-  #wrap{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh)}
-  canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;
-    image-rendering:pixelated;image-rendering:crisp-edges;background:#2c4a3e}
-  .px{image-rendering:pixelated;image-rendering:crisp-edges}
-  #hud{position:absolute;inset:0;pointer-events:none}
-  .plate{background:#2a1c26;border:3px solid #0f0a12;box-shadow:0 0 0 2px #8a5a3b,4px 4px 0 rgba(0,0,0,.45)}
-  #profile{position:absolute;top:10px;left:10px;padding:7px 12px 8px;min-width:170px}
-  #profile .nm{font-weight:bold;font-size:15px;letter-spacing:.5px}
-  #profile .ttl{color:#ffb26b;font-size:12px}
-  #xpbar{height:8px;background:#0f0a12;margin-top:5px;border:2px solid #0f0a12}
-  #xpfill{height:100%;background:repeating-linear-gradient(90deg,#ffc24d 0 6px,#ff9e3d 6px 12px);width:0%}
-  #coins{position:absolute;top:10px;right:10px;padding:8px 12px;font-weight:bold;font-size:15px;color:#ffd76e}
-  #menuBtns{position:absolute;top:58px;right:10px;display:flex;gap:8px;pointer-events:auto}
-  .iconBtn{width:44px;height:44px;padding:5px;cursor:pointer;background:#2a1c26;
-    border:3px solid #0f0a12;box-shadow:0 0 0 2px #8a5a3b,3px 3px 0 rgba(0,0,0,.45)}
-  .iconBtn:active{transform:translate(2px,2px);box-shadow:0 0 0 2px #8a5a3b}
-  .iconBtn canvas{width:100%;height:100%}
-  #hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:92%;
-    padding:8px 16px;font-size:14px;text-align:center;background:rgba(24,14,20,.88);
-    border:3px solid #0f0a12;box-shadow:0 0 0 2px #8a5a3b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10px 18px;
-    font-size:16px;font-weight:bold;background:#3d5a3a;border:3px solid #0f0a12;
-    box-shadow:0 0 0 2px #a8c686,4px 4px 0 rgba(0,0,0,.45);opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
-  #joy{position:absolute;left:18px;bottom:64px;width:112px;height:112px;border-radius:50%;
-    background:rgba(20,12,18,.35);border:3px solid rgba(255,243,223,.35);pointer-events:auto;touch-action:none;display:none}
-  #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;
-    background:rgba(255,178,107,.85);border:3px solid #0f0a12;transform:translate(-50%,-50%)}
-  #actionBtn{position:absolute;right:20px;bottom:64px;width:104px;height:104px;border-radius:50%;
-    background:#b84a2b;color:#fff3df;font-family:inherit;font-weight:bold;font-size:16px;letter-spacing:1px;
-    border:4px solid #0f0a12;box-shadow:0 0 0 3px #ffb26b,5px 5px 0 rgba(0,0,0,.5);
-    pointer-events:auto;touch-action:none;cursor:pointer;display:none}
-  #actionBtn:active,#actionBtn.held{background:#d95d39}
-  #actionBtn.ready{animation:pulse .7s infinite alternate}
-  @keyframes pulse{from{box-shadow:0 0 0 3px #ffb26b,5px 5px 0 rgba(0,0,0,.5)}
-    to{box-shadow:0 0 0 7px #ffd76e,5px 5px 0 rgba(0,0,0,.5)}}
-  body.touch #joy,body.touch #actionBtn{display:block}
-  body.touch #hint{bottom:auto;top:58px;font-size:12px}
-  .overlay{position:absolute;inset:0;background:rgba(16,9,16,.72);display:none;
-    align-items:center;justify-content:center;pointer-events:auto;z-index:20;padding:12px}
-  .overlay.open{display:flex}
-  .panel{background:#f3e2c2;color:#33241a;border:4px solid #0f0a12;
-    box-shadow:0 0 0 3px #8a5a3b,8px 8px 0 rgba(0,0,0,.5);
-    max-width:640px;width:100%;max-height:94%;overflow:auto;padding:0}
-  .panelHead{background:#5a3a26;color:#ffe9c4;padding:12px 18px;font-size:19px;font-weight:bold;
-    letter-spacing:1px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #0f0a12}
-  .panelBody{padding:16px 18px}
-  .closeX{background:#b84a2b;color:#fff;border:3px solid #0f0a12;width:34px;height:34px;
-    font-family:inherit;font-weight:bold;font-size:16px;cursor:pointer;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
-  .btn{background:#3d5a3a;color:#fff3df;border:3px solid #0f0a12;padding:11px 20px;
-    font-family:inherit;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.45)}
-  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.45)}
-  .btn.warn{background:#b84a2b}.btn.alt{background:#8a5a3b}.btn:disabled{opacity:.45;cursor:default}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .muted{color:#7a6248;font-size:13px;line-height:1.55}
-  #creator .panel{max-width:700px}
-  .creatorGrid{display:grid;grid-template-columns:210px 1fr;gap:18px}
-  #previewBox{background:linear-gradient(180deg,#f7b267 0 55%,#7a9e57 55% 100%);
-    border:3px solid #0f0a12;display:flex;flex-direction:column;align-items:center;padding:12px 6px}
-  #preview{width:128px;height:160px}
-  #nameInput{width:100%;padding:10px;font-family:inherit;font-size:16px;font-weight:bold;
-    background:#fff8ea;border:3px solid #0f0a12;color:#33241a;margin-top:10px;text-align:center}
-  .optLabel{font-weight:bold;font-size:13px;letter-spacing:1px;margin:12px 0 6px;color:#5a3a26}
-  .optLabel:first-child{margin-top:0}
-  .opts{display:flex;gap:7px;flex-wrap:wrap}
-  .opt{min-width:42px;height:38px;padding:4px 9px;background:#fff8ea;border:3px solid #c9b18c;
-    font-family:inherit;font-weight:bold;font-size:13px;cursor:pointer;color:#33241a}
-  .opt.sel{border-color:#0f0a12;box-shadow:0 0 0 2px #b84a2b;background:#ffe9c4}
-  .swatch{width:38px;height:38px;padding:0}
-  .fishRow{display:flex;gap:12px;align-items:center;background:#fff8ea;border:3px solid #c9b18c;
-    padding:8px 12px;margin-bottom:8px}
-  .fishRow img{width:84px;height:42px}
-  .fishRow .grow{flex:1}
-  .rar{font-size:11px;font-weight:bold;letter-spacing:1px;padding:2px 7px;border:2px solid #0f0a12;color:#fff}
-  .dexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:9px}
-  .dexCell{background:#fff8ea;border:3px solid #c9b18c;padding:8px;text-align:center;font-size:12px}
-  .dexCell img{width:100%;height:48px;object-fit:contain}
-  .dexCell.unknown img{filter:brightness(0);opacity:.55}
-  #caught .panel{max-width:420px;text-align:center}
-  #caughtImg{width:280px;height:140px;margin:6px auto}
-  #caughtName{font-size:26px;font-weight:bold;margin:4px 0}
-  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
-  .chip{background:#fff8ea;border:3px solid #c9b18c;padding:5px 11px;font-size:13px;font-weight:bold}
-  #reel{position:absolute;right:6%;top:50%;transform:translateY(-50%);display:none;z-index:15;
-    align-items:flex-end;gap:10px;pointer-events:none}
-  #reel.open{display:flex}
-  #reelTrack{position:relative;width:54px;height:min(56vh,340px);background:rgba(18,42,52,.9);
-    border:4px solid #0f0a12;box-shadow:0 0 0 3px #8a5a3b;overflow:hidden}
-  #reelZone{position:absolute;left:0;right:0;background:rgba(120,220,120,.55);
-    border-top:3px solid #b6f2a0;border-bottom:3px solid #b6f2a0}
-  #reelFish{position:absolute;left:50%;width:44px;height:22px;transform:translate(-50%,50%)}
-  #reelMeter{position:relative;width:18px;height:min(56vh,340px);background:rgba(20,12,18,.9);
-    border:4px solid #0f0a12;box-shadow:0 0 0 3px #8a5a3b}
-  #reelFill{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,#ffc24d 0 8px,#ff9e3d 8px 16px)}
-  #reelLabel{position:absolute;right:6%;top:calc(50% - min(28vh,170px) - 44px);z-index:15;display:none;
-    font-weight:bold;font-size:15px;text-shadow:2px 2px 0 #000}
-  #reelLabel.open{display:block}
-  #charge{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);width:220px;height:18px;
-    background:rgba(20,12,18,.9);border:3px solid #0f0a12;box-shadow:0 0 0 2px #8a5a3b;display:none;z-index:15}
-  #chargeFill{height:100%;background:repeating-linear-gradient(90deg,#7fd4ea 0 8px,#3d9db8 8px 16px);width:0%}
-  @media (orientation:portrait){
-    body.touch #hint{display:none}
-    #joy{width:76px;height:76px;bottom:10px;left:10px}
-    #knob{width:34px;height:34px}
-    #actionBtn{width:76px;height:76px;bottom:10px;right:10px;font-size:12px}
-    #menuBtns{top:46px}.iconBtn{width:32px;height:32px}
-  }
-  @media (max-width:640px){
-    .creatorGrid{grid-template-columns:1fr}
-    #previewBox{flex-direction:row;justify-content:center;gap:14px}
-    #preview{width:96px;height:120px}
-    #profile{min-width:132px;padding:5px 9px}#profile .nm{font-size:13px}
-    #coins{font-size:13px;padding:6px 9px}
-    .iconBtn{width:38px;height:38px}
-    #caughtImg{width:220px;height:110px}
-  }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:#141a2e;overflow:hidden;font-family:"Courier New",ui-monospace,monospace;color:#fff3df}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 120% at 50% 0%,#2c3a5e 0%,#141a2e 72%)}
+#wrap{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh)}
+canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;background:#dfe9f2}
+.px{image-rendering:pixelated;image-rendering:crisp-edges}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:10}
+.plate{background:rgba(26,24,44,.92);border:3px solid #0c0a18;box-shadow:0 0 0 2px #7a8fb0,4px 4px 0 rgba(0,0,0,.4)}
+#profile{position:absolute;top:8px;left:8px;padding:6px 10px;min-width:178px}
+#profile .nm{font-weight:bold;font-size:15px}
+#profile .ttl{color:#ffd76e;font-size:12px}
+.bar{height:9px;background:#0c0a18;margin-top:4px;border:2px solid #0c0a18;position:relative}
+.bar>i{display:block;height:100%;width:0%}
+#xpfill{background:repeating-linear-gradient(90deg,#ffc24d 0 6px,#ff9e3d 6px 12px)}
+#hungerfill{background:repeating-linear-gradient(90deg,#8fd45e 0 6px,#5da83e 6px 12px)}
+.bar span{position:absolute;left:4px;top:-2px;font-size:10px;font-weight:bold;text-shadow:1px 1px 0 #000}
+#clock{position:absolute;top:8px;right:8px;padding:6px 11px;text-align:right;font-weight:bold;font-size:15px}
+#clock small{display:block;font-size:12px;color:#bcd6f2;font-weight:normal}
+#coins{color:#ffd76e}
+#menuBtns{position:absolute;top:74px;right:8px;display:flex;gap:6px;pointer-events:auto}
+.mBtn{padding:8px 10px;cursor:pointer;background:rgba(26,24,44,.92);color:#fff3df;font-family:inherit;font-weight:bold;font-size:13px;border:3px solid #0c0a18;box-shadow:0 0 0 2px #7a8fb0,3px 3px 0 rgba(0,0,0,.4)}
+.mBtn:active{transform:translate(2px,2px)}
+#tracker{position:absolute;top:118px;left:8px;max-width:300px;padding:7px 10px;font-size:13px;line-height:1.45}
+#tracker b{color:#ffd76e}
+#tracker .tut{color:#a8e6ff}
+#tracker button{pointer-events:auto;margin-top:4px;background:#33415e;color:#fff;border:2px solid #0c0a18;font-family:inherit;font-size:12px;padding:3px 8px;cursor:pointer}
+#hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:94%;padding:7px 14px;font-size:14px;text-align:center;background:rgba(20,18,38,.9);border:3px solid #0c0a18;box-shadow:0 0 0 2px #7a8fb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast{position:absolute;left:50%;top:15%;transform:translateX(-50%);padding:9px 16px;font-size:15px;font-weight:bold;text-align:center;background:#2e5a3e;border:3px solid #0c0a18;box-shadow:0 0 0 2px #a8c686,4px 4px 0 rgba(0,0,0,.45);opacity:0;transition:opacity .25s;z-index:40;max-width:92%}
+#baitBar{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);display:none;gap:6px;align-items:center;padding:6px 8px;pointer-events:auto;max-width:96%;flex-wrap:wrap;justify-content:center}
+#baitBar.open{display:flex}
+#baitBar .lab{font-size:12px;font-weight:bold;color:#bcd6f2}
+.baitChip{background:#fff8ea;color:#33241a;border:3px solid #7a8fb0;font-family:inherit;font-weight:bold;font-size:12px;padding:5px 8px;cursor:pointer}
+.baitChip.sel{border-color:#0c0a18;box-shadow:0 0 0 2px #ffd76e;background:#ffe9c4}
+.baitChip:disabled{opacity:.4}
+#baitFit{font-size:12px;font-weight:bold;color:#a8e6a1}
+#joy{position:absolute;left:16px;bottom:58px;width:112px;height:112px;border-radius:50%;background:rgba(20,18,38,.35);border:3px solid rgba(255,243,223,.4);pointer-events:auto;touch-action:none;display:none}
+#knob{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;background:rgba(255,178,107,.88);border:3px solid #0c0a18;transform:translate(-50%,-50%)}
+.touchBtn{position:absolute;border-radius:50%;color:#fff3df;font-family:inherit;font-weight:bold;border:4px solid #0c0a18;pointer-events:auto;touch-action:none;cursor:pointer;display:none}
+#actionBtn{right:18px;bottom:58px;width:104px;height:104px;background:#b84a2b;font-size:15px;box-shadow:0 0 0 3px #ffb26b,5px 5px 0 rgba(0,0,0,.5)}
+#actionBtn.held{background:#d95d39}
+#actionBtn.ready{animation:pulse .6s infinite alternate}
+@keyframes pulse{from{box-shadow:0 0 0 3px #ffb26b}to{box-shadow:0 0 0 8px #ffd76e}}
+#interactBtn{right:132px;bottom:52px;width:72px;height:72px;background:#2e6b8a;font-size:14px;box-shadow:0 0 0 3px #a8e6ff}
+body.touch #joy,body.touch .touchBtn{display:block}
+body.touch #hint{bottom:auto;top:118px;font-size:12px}
+body.touch #tracker{top:150px;max-width:240px;font-size:12px}
+.overlay{position:absolute;inset:0;background:rgba(12,12,28,.72);display:none;align-items:center;justify-content:center;pointer-events:auto;z-index:30;padding:10px}
+.overlay.open{display:flex}
+.panel{background:#f6ead2;color:#33241a;border:4px solid #0c0a18;box-shadow:0 0 0 3px #7a8fb0,8px 8px 0 rgba(0,0,0,.5);max-width:680px;width:100%;max-height:95%;overflow:auto}
+.panelHead{background:#33415e;color:#ffe9c4;padding:11px 16px;font-size:18px;font-weight:bold;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #0c0a18;position:sticky;top:0;z-index:2}
+.panelBody{padding:14px 16px}
+.closeX{background:#b84a2b;color:#fff;border:3px solid #0c0a18;width:34px;height:34px;font-family:inherit;font-weight:bold;font-size:16px;cursor:pointer}
+.btn{background:#2e5a3e;color:#fff3df;border:3px solid #0c0a18;padding:10px 18px;font-family:inherit;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+.btn:active{transform:translate(2px,2px)}
+.btn.warn{background:#b84a2b}.btn.alt{background:#8a5a3b}.btn.blue{background:#2e6b8a}.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.muted{color:#7a6248;font-size:13px;line-height:1.55}
+.creatorGrid{display:grid;grid-template-columns:200px 1fr;gap:16px}
+#previewBox{background:linear-gradient(180deg,#bcd6f2 0 58%,#eef4fa 58% 100%);border:3px solid #0c0a18;display:flex;flex-direction:column;align-items:center;padding:10px 6px;height:fit-content}
+#preview{width:128px;height:160px}
+#nameInput{width:100%;padding:9px;font-family:inherit;font-size:16px;font-weight:bold;background:#fff8ea;border:3px solid #0c0a18;color:#33241a;margin-top:9px;text-align:center}
+.optLabel{font-weight:bold;font-size:13px;letter-spacing:1px;margin:11px 0 5px;color:#33415e}
+.optLabel:first-child{margin-top:0}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opt{min-width:40px;height:36px;padding:4px 8px;background:#fff8ea;border:3px solid #c9b18c;font-family:inherit;font-weight:bold;font-size:13px;cursor:pointer;color:#33241a}
+.opt.sel{border-color:#0c0a18;box-shadow:0 0 0 2px #b84a2b;background:#ffe9c4}
+.swatch{width:36px;height:36px;padding:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{background:#fff8ea;border:3px solid #c9b18c;padding:8px 13px;font-family:inherit;font-weight:bold;cursor:pointer;color:#33241a}
+.tab.sel{border-color:#0c0a18;background:#ffe9c4;box-shadow:0 0 0 2px #2e6b8a}
+.itemRow{display:flex;gap:11px;align-items:center;background:#fff8ea;border:3px solid #c9b18c;padding:8px 11px;margin-bottom:8px}
+.itemRow img{width:80px;height:40px}
+.itemRow .grow{flex:1;min-width:0}
+.itemRow .nm2{font-weight:bold}
+.itemRow .ds{font-size:12.5px;color:#7a6248;line-height:1.45}
+.price{font-weight:bold;color:#8a5a14;white-space:nowrap}
+.rar{font-size:11px;font-weight:bold;letter-spacing:1px;padding:2px 7px;border:2px solid #0c0a18;color:#fff}
+.dexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.dexCell{background:#fff8ea;border:3px solid #c9b18c;padding:8px;text-align:center;font-size:12px;line-height:1.45}
+.dexCell img{width:100%;height:46px;object-fit:contain}
+.dexCell.unknown img{filter:brightness(0);opacity:.5}
+#caught .panel{max-width:430px;text-align:center}
+#caughtImg{width:280px;height:140px;margin:4px auto}
+#caughtName{font-size:25px;font-weight:bold;margin:4px 0}
+.chips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:11px 0}
+.chip{background:#fff8ea;border:3px solid #c9b18c;padding:5px 10px;font-size:13px;font-weight:bold}
+#dialogBox{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(640px,95%);z-index:35;display:none;background:#f6ead2;color:#33241a;border:4px solid #0c0a18;box-shadow:0 0 0 3px #7a8fb0,6px 6px 0 rgba(0,0,0,.5);padding:12px 16px;pointer-events:auto}
+#dialogBox.open{display:block}
+#dlgName{font-weight:bold;font-size:16px;color:#33415e}
+#dlgRole{font-size:12px;color:#8a5a3b;font-weight:bold;margin-left:7px}
+#dlgText{font-size:15px;line-height:1.6;margin:7px 0 11px;min-height:44px}
+#reel{position:absolute;right:5%;top:50%;transform:translateY(-50%);display:none;z-index:16;align-items:flex-end;gap:9px;pointer-events:none}
+#reel.open{display:flex}
+#reelTrack{position:relative;width:56px;height:min(56vh,340px);background:rgba(18,42,64,.92);border:4px solid #0c0a18;box-shadow:0 0 0 3px #7a8fb0;overflow:hidden}
+#reelZone{position:absolute;left:0;right:0;background:rgba(120,220,120,.55);border-top:3px solid #b6f2a0;border-bottom:3px solid #b6f2a0}
+#reelFish{position:absolute;left:50%;width:46px;height:23px;transform:translate(-50%,50%)}
+#reelMeter{position:relative;width:18px;height:min(56vh,340px);background:rgba(20,18,38,.92);border:4px solid #0c0a18;box-shadow:0 0 0 3px #7a8fb0}
+#reelFill{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,#ffc24d 0 8px,#ff9e3d 8px 16px)}
+#reelLabel{position:absolute;right:5%;top:calc(50% - min(28vh,170px) - 42px);z-index:16;display:none;font-weight:bold;font-size:15px;text-shadow:2px 2px 0 #000}
+#reelLabel.open{display:block}
+#charge{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);width:220px;height:18px;background:rgba(20,18,38,.9);border:3px solid #0c0a18;box-shadow:0 0 0 2px #7a8fb0;display:none;z-index:16}
+#chargeFill{height:100%;background:repeating-linear-gradient(90deg,#7fd4ea 0 8px,#3d9db8 8px 16px);width:0%}
+#fade{position:absolute;inset:0;background:#0a0e22;opacity:0;pointer-events:none;transition:opacity .7s;z-index:45;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;text-align:center;padding:20px}
+@media (orientation:portrait){
+ body.touch #hint{display:none}
+ #joy{width:80px;height:80px;bottom:10px;left:10px}#knob{width:36px;height:36px}
+ #actionBtn{width:82px;height:82px;bottom:10px;right:10px;font-size:12px}
+ #interactBtn{width:60px;height:60px;bottom:16px;right:100px;font-size:12px}
+ #tracker{display:none}
+ #profile{min-width:0;width:47vw;padding:4px 6px}
+ #profile .nm{font-size:11px;white-space:nowrap;overflow:hidden}
+ #clock{font-size:11px;padding:4px 6px;max-width:47vw}
+ #clock small{font-size:10px}
+ #menuBtns{top:58px;right:4px;gap:4px}
+ .mBtn{padding:5px 6px;font-size:11px}
+}
+@media (max-width:640px){
+ .creatorGrid{grid-template-columns:1fr}
+ #previewBox{flex-direction:row;justify-content:center;gap:12px}
+ #preview{width:96px;height:120px}
+ #profile{min-width:140px;padding:5px 8px}#profile .nm{font-size:13px}
+ #clock{font-size:13px;padding:5px 8px}
+ .mBtn{padding:6px 7px;font-size:12px}
+ #menuBtns{top:66px}
+ #tracker{top:104px;max-width:220px;font-size:12px}
+ #caughtImg{width:220px;height:110px}
+}
 </style>
 </head>
 <body>
 <div id="stage"><div id="wrap">
-  <canvas id="game" width="480" height="270"></canvas>
-  <div id="hud">
-    <div id="profile" class="plate">
-      <div class="nm"><span id="pName">Pemancing</span> <span class="ttl" id="pTitle">Lv1 · Pendatang Senja</span></div>
-      <div id="xpbar"><div id="xpfill"></div></div>
-    </div>
-    <div id="coins" class="plate">◆ 0</div>
-    <div id="menuBtns">
-      <button class="iconBtn" id="btnBag" title="Tas ikan"><canvas width="16" height="16" class="px"></canvas></button>
-      <button class="iconBtn" id="btnDex" title="Koleksi ikan"><canvas width="16" height="16" class="px"></canvas></button>
-      <button class="iconBtn" id="btnShop" title="Toko umpan &amp; joran"><canvas width="16" height="16" class="px"></canvas></button>
-      <button class="iconBtn" id="btnHelp" title="Cara main"><canvas width="16" height="16" class="px"></canvas></button>
-      <button class="iconBtn" id="btnSet" title="Pengaturan"><canvas width="16" height="16" class="px"></canvas></button>
-    </div>
-    <div id="toast"></div>
-    <div id="hint">Jelajahi danau…</div>
-    <div id="joy"><div id="knob"></div></div>
-    <button id="actionBtn">MANCING</button>
+<canvas id="game" width="480" height="270"></canvas>
+<div id="hud">
+ <div id="profile" class="plate">
+  <div class="nm"><span id="pName">Pemancing</span> <span class="ttl" id="pTitle">Lv1</span></div>
+  <div class="bar"><i id="xpfill"></i><span>XP</span></div>
+  <div class="bar"><i id="hungerfill"></i><span id="hungerTxt">Kenyang</span></div>
+ </div>
+ <div id="clock" class="plate"><span id="coins">◆ 0</span> · <span id="clockTxt">07:00</span><small id="weatherTxt">Desember · Salju</small></div>
+ <div id="menuBtns">
+  <button class="mBtn" id="btnBag">Tas</button>
+  <button class="mBtn" id="btnDex">Dex</button>
+  <button class="mBtn" id="btnQuest">Quest</button>
+  <button class="mBtn" id="btnHelp">Bantuan</button>
+  <button class="mBtn" id="btnSet">Atur</button>
+ </div>
+ <div id="tracker" class="plate"></div>
+ <div id="toast"></div>
+ <div id="baitBar" class="plate"></div>
+ <div id="hint">Selamat datang di Desa Danau Senja…</div>
+ <div id="joy"><div id="knob"></div></div>
+ <button class="touchBtn" id="interactBtn">BICARA</button>
+ <button class="touchBtn" id="actionBtn">MANCING</button>
+</div>
+<div id="charge"><div id="chargeFill"></div></div>
+<div id="reelLabel">TAHAN naik · LEPAS turun — jaga ikan di zona hijau!</div>
+<div id="reel"><div id="reelTrack"><div id="reelZone"></div><img id="reelFish" class="px" alt=""></div><div id="reelMeter"><div id="reelFill"></div></div></div>
+<div id="dialogBox">
+ <div><span id="dlgName"></span><span id="dlgRole"></span></div>
+ <div id="dlgText"></div>
+ <div class="row" id="dlgBtns"></div>
+</div>
+<div class="overlay" id="creator"><div class="panel">
+ <div class="panelHead"><span id="creatorTitle">DANAU SENJA — MUSIM DINGIN</span><span style="font-size:13px">buat karaktermu</span></div>
+ <div class="panelBody">
+  <p class="muted" style="margin-top:0" id="creatorIntro">Desember. Salju turun lebat di Desa Danau Senja. Kamu pulang untuk menghidupkan pondok dan warung mendiang Kakek, menyambut Festival Ikan Musim Dingin — dan membuktikan legenda ikan penjaga danau.</p>
+  <div class="creatorGrid">
+   <div id="previewBox"><canvas id="preview" width="64" height="80" class="px"></canvas>
+   <input id="nameInput" maxlength="16" value="Pemancing" aria-label="Nama karakter"></div>
+   <div id="creatorOpts"></div>
   </div>
-  <div id="charge"><div id="chargeFill"></div></div>
-  <div id="reelLabel">TAHAN buat naik · LEPAS buat turun</div>
-  <div id="reel">
-    <div id="reelTrack"><div id="reelZone"></div><img id="reelFish" class="px" alt=""></div>
-    <div id="reelMeter"><div id="reelFill"></div></div>
+  <div class="row" style="margin-top:16px;justify-content:flex-end">
+   <button class="btn alt" id="creatorCancel" style="display:none">Batal</button>
+   <button class="btn" id="startBtn" style="font-size:17px;padding:12px 28px">Tiba di desa ▶</button>
   </div>
-  <div class="overlay" id="creator"><div class="panel">
-    <div class="panelHead"><span>DANAU SENJA</span><span style="font-size:13px">buat karaktermu</span></div>
-    <div class="panelBody">
-      <p class="muted" style="margin-top:0">Kamu baru tiba di sebuah danau tropis menjelang senja. Tidak ada siapa-siapa di sini — cuma air, hutan, dan ikan. Jelajahi sendiri, mancing sesukamu.</p>
-      <div class="creatorGrid">
-        <div id="previewBox">
-          <canvas id="preview" width="64" height="80" class="px"></canvas>
-          <input id="nameInput" maxlength="16" value="Pemancing" aria-label="Nama karakter">
-        </div>
-        <div id="creatorOpts"></div>
-      </div>
-      <div class="row" style="margin-top:18px;justify-content:flex-end">
-        <button class="btn" id="startBtn" style="font-size:17px;padding:13px 30px">Mulai menjelajah ▶</button>
-      </div>
-    </div>
-  </div></div>
-  <div class="overlay" id="panelOv"><div class="panel">
-    <div class="panelHead"><span id="panelTitle">Panel</span><button class="closeX" id="panelClose">✕</button></div>
-    <div class="panelBody" id="panelBody"></div>
-  </div></div>
-  <div class="overlay" id="caught"><div class="panel">
-    <div class="panelHead"><span id="caughtHead">Dapat ikan!</span><span class="rar" id="caughtRar">COMMON</span></div>
-    <div class="panelBody">
-      <img id="caughtImg" class="px" alt="Ikan hasil tangkapan">
-      <div id="caughtName">Wader</div>
-      <div class="muted" id="caughtSub"></div>
-      <div class="chips" id="caughtChips"></div>
-      <button class="btn" id="caughtOk" style="font-size:16px;padding:12px 34px">Simpan di tas</button>
-    </div>
-  </div></div>
+ </div>
+</div></div>
+<div class="overlay" id="panelOv"><div class="panel">
+ <div class="panelHead"><span id="panelTitle">Panel</span><button class="closeX" id="panelClose">✕</button></div>
+ <div class="panelBody" id="panelBody"></div>
+</div></div>
+<div class="overlay" id="caught"><div class="panel"><div class="panelBody">
+ <div class="muted" style="font-weight:bold;letter-spacing:1px">DAPAT IKAN!</div>
+ <img id="caughtImg" class="px" alt="">
+ <div id="caughtName"></div><div id="caughtRar"></div>
+ <div class="chips" id="caughtChips"></div>
+ <p class="muted" id="caughtNote"></p>
+ <button class="btn" id="caughtOk" style="font-size:16px;padding:11px 30px">Simpan di tas</button>
+</div></div></div>
+<div id="fade"></div>
 </div></div>
 <script>
 "use strict";
@@ -194,75 +205,152 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const fmt=n=>Math.round(n).toLocaleString("id-ID");
 function hash(x,y){let h=(x*374761393+y*668265263)^0x5bf03635;h=(h^(h>>13))*1274126177;return((h^(h>>16))>>>0)/4294967295}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
-/* ================= DATA ================= */
-const HAIR_STYLES=[["pendek","Pendek"],["jambul","Jambul"],["panjang","Panjang"],["kuncir","Kuncir"],["botak","Botak"],["topi","Topi jerami"]];
-const HAIR_COLORS=["#2b1d16","#4a2c17","#7a4a21","#b5762e","#d9d9d9","#8a3324","#33526b","#5b3a6e"];
-const SKINS=["#f2c79b","#e0a878","#c68642","#9c5a2e","#6f3f1d"];
-const EYES=[["polos","Polos"],["sipit","Sipit"],["bulat","Bulat"]];
-const SHIRTS=["#3d7a5a","#b84a2b","#2e6b8a","#d9a441","#7a4a7e","#e8e0cc","#40513b","#94455e"];
-const PANTS=["#4a3a5a","#5a4632","#2e4a5a","#6e6e5a","#3a3a3a"];
+/* ================= DATA KUSTOMISASI ================= */
+const HAIR_STYLES=[["pendek","Pendek"],["jambul","Jambul"],["spiky","Spiky"],["mohawk","Mohawk"],["belah","Belah tengah"],["panjang","Panjang"],["kuncir","Kuncir"],["kepang","Kepang"],["bob","Bob"],["sanggul","Sanggul"],["keriting","Keriting"],["botak","Botak"]];
+const HAIR_COLORS=["#2b1d16","#4a2c17","#7a4a21","#b5762e","#d9d9d9","#f2e3c2","#8a3324","#c94f6d","#33526b","#5b3a6e","#2e7d6b"];
+const SKINS=["#f6d7b8","#f2c79b","#e0a878","#c68642","#9c5a2e","#6f3f1d"];
+const EYES=[["polos","Polos"],["sipit","Sipit"],["bulat","Bulat"],["bintang","Bintang"],["ngantuk","Ngantuk"]];
+const MOUTHS=[["senyum","Senyum"],["datar","Datar"],["kecil","o kecil"],["lebar","Lebar"]];
+const SHIRT_MODELS=[["kaos","Kaos"],["hoodie","Hoodie"],["jaket","Jaket musim dingin"],["sweater","Sweater rajut"],["kemeja","Kemeja"],["rompi","Rompi"],["mantel","Mantel panjang"],["batik","Batik"],["flanel","Flanel kotak"]];
+const SHIRT_COLORS=["#3d7a5a","#b84a2b","#2e6b8a","#d9a441","#7a4a7e","#e8e0cc","#40513b","#94455e","#33415e","#c94f6d","#7fd4ea","#22242e"];
+const PANTS_MODELS=[["panjang","Celana panjang"],["jeans","Jeans"],["cargo","Cargo"],["rok","Rok musim dingin"],["short","Celana pendek+legging"]];
+const PANTS_COLORS=["#4a3a5a","#5a4632","#2e4a5a","#6e6e5a","#3a3a3a","#7a3b2e","#e8e0cc","#33415e"];
+const HATS=[["none","Tanpa topi"],["kupluk","Kupluk rajut"],["santa","Topi salju merah"],["cap","Topi cap"],["earmuff","Earmuff"],["hood","Hood"],["jerami","Topi jerami"],["pita","Pita besar"]];
+const HAT_COLORS=["#b84a2b","#2e6b8a","#3d7a5a","#d9a441","#94455e","#e8e0cc","#33415e"];
+const SCARVES=[["none","Tanpa syal"],["polos","Syal polos"],["garis","Syal garis"],["kotak","Syal kotak"]];
+const GLASSES=[["none","Tanpa kacamata"],["bulat","Kacamata bulat"],["kotak","Kacamata kotak"],["hitam","Kacamata hitam"]];
+const SHOES=[["boot","Boot salju"],["sneakers","Sneakers"],["sandal","Sandal"],["sepatu","Sepatu kulit"]];
+const SHOE_COLORS=["#3a2a1e","#b84a2b","#2e6b8a","#e8e0cc","#22242e","#94455e"];
+const DEFAULT_CUSTOM={hair:"pendek",hairColor:HAIR_COLORS[1],skin:SKINS[1],eyes:"polos",mouth:"senyum",blush:false,
+ shirtModel:"jaket",shirt:2,pantsModel:"panjang",pants:2,hat:"kupluk",hatColor:HAT_COLORS[0],
+ scarf:"garis",scarfColor:HAT_COLORS[3],glasses:"none",shoes:"boot",shoeColor:SHOE_COLORS[0]};
+
+/* ================= DATA IKAN ================= */
+/* waktu: pagi|siang|sore|malam|semua ; cuaca favorit; keluarga untuk spesialisasi umpan */
 const RARITIES=[
  {id:"common",name:"COMMON",color:"#6e8a5a",diff:0,w:52,xp:8},
  {id:"uncommon",name:"UNCOMMON",color:"#3d8a7a",diff:1,w:26,xp:14},
  {id:"rare",name:"RARE",color:"#2e6b9e",diff:2,w:13,xp:24},
- {id:"epic",name:"EPIC",color:"#7a4a9e",diff:3,w:6,xp:40},
- {id:"legendary",name:"LEGENDARY",color:"#c8862a",diff:4,w:2.4,xp:70},
- {id:"secret",name:"SECRET",color:"#b83a5e",diff:5,w:.6,xp:120}];
+ {id:"epic",name:"EPIC",color:"#7a4a9e",diff:3,w:6,xp:42},
+ {id:"legendary",name:"LEGENDARY",color:"#c8862a",diff:4,w:2.4,xp:75},
+ {id:"secret",name:"SECRET",color:"#b83a5e",diff:5,w:.6,xp:140}];
 const RAR=Object.fromEntries(RARITIES.map(r=>[r.id,r]));
-/* shape: slim|round|long|flat|cat|koi|arrow|eel ; pattern: plain|stripes|spots|patch|band|glow */
+/* [id,nama,habitat,rarity,shape,pattern,warna,wMin,wMax,harga,keluarga,waktu,cuaca,umpanFavorit,catatan] */
 const FISH=[
- ["wader","Wader Kali","sungai","common","slim","stripes",["#b8c4b0","#e8ecd8","#7a8a6e","#5a6e4e"],18,90,6],
- ["sepat","Sepat Rawa","danau","common","flat","band",["#8a9a7a","#d8dcb8","#5a6e4e","#3d4a34"],25,120,8],
- ["betik","Betik","danau","common","round","spots",["#6e7a52","#c8cfae","#4a5638","#2e3826"],60,260,14],
- ["nila","Nila Danau","danau","common","round","band",["#7a8a94","#d3dade","#54646e","#3a4852"],150,700,26],
- ["mujair","Mujair","danau","common","round","stripes",["#5f7263","#c2cfc0","#40513f","#2b382c"],120,550,22],
- ["keperas","Keperas","sungai","common","slim","plain",["#c9b98a","#f0e6c8","#9a8a5e","#6e5f3d"],30,140,9],
- ["seluang","Seluang","sungai","common","slim","band",["#c8d4d8","#f4f8f8","#8aa4ae","#5a7a88"],12,60,5],
- ["belanak","Belanak Muara","muara","common","slim","stripes",["#aebfc2","#e6eeee","#74888e","#4e6268"],80,320,18],
- ["kakap-putih","Kakap Putih","muara","uncommon","arrow","plain",["#c3ccd2","#eef2f4","#8b98a2","#5d6b76"],400,2400,70],
- ["lele","Lele Lokal","danau","uncommon","cat","spots",["#4c4a44","#8a877c","#33312c","#1f1e1a"],200,1100,42],
- ["gabus","Gabus","danau","uncommon","long","patch",["#5d6b4a","#a9b58c","#3e4a30","#26301e"],300,1600,58],
- ["baung","Baung Sungai","sungai","uncommon","cat","plain",["#7a6a52","#c4b294","#54452f","#382d1e"],250,1300,48],
- ["patin","Patin","sungai","uncommon","arrow","plain",["#8fa3ad","#dfe8ec","#617985","#42565f"],500,3200,84],
- ["bandeng","Bandeng","muara","uncommon","slim","band",["#b9c8cc","#eef4f4","#7f969c","#54686e"],300,1400,52],
- ["gurame","Gurame","danau","rare","flat","band",["#7d7461","#cfc4a8","#57503f","#3a3528"],600,3800,130],
- ["koi-senja","Koi Senja","danau","rare","koi","patch",["#f2ede2","#ffffff","#e0d6c2","#d95d39"],400,2600,150],
- ["koi-hitam","Koi Arang","danau","rare","koi","patch",["#33302e","#5a554e","#1f1d1b","#e8e0cc"],400,2600,150],
- ["belida","Belida","sungai","rare","long","spots",["#9aa5a0","#dde3dc","#6b7670","#47514c"],700,4200,170],
- ["sidat","Sidat Kabut","sungai","rare","eel","plain",["#4a5a54","#93a89e","#2f3d38","#1c2622"],350,1800,140],
- ["kerapu","Kerapu Karang","muara","rare","round","spots",["#8a5a44","#d8b294","#5f3d2c","#40281c"],600,3600,165],
- ["arwana","Arwana Perak","danau","epic","arrow","band",["#c8cfd4","#f2f5f7","#8b98a2","#b84a2b"],900,5200,320],
- ["toman","Toman Raksasa","danau","epic","long","patch",["#4e5e46","#93a37e","#33402c","#7a3b2e"],1500,9000,360],
- ["pari-sungai","Pari Air Tawar","muara","epic","flat","spots",["#6e6257","#b8ab98","#4a4038","#2e2822"],1200,8000,380],
- ["tapah","Tapah Purba","sungai","epic","cat","patch",["#5a4a3a","#a38a6e","#3d2f22","#241a12"],2000,12000,420],
- ["arwana-emas","Arwana Emas","danau","legendary","arrow","band",["#e8b84a","#ffe9a8","#b8862a","#8a5a14"],1000,6000,900],
- ["koi-bulan","Koi Bulan","danau","legendary","koi","glow",["#e8e4f4","#ffffff","#b8b0d8","#ffd76e"],500,3000,850],
- ["hiu-muara","Hiu Muara Kecil","muara","legendary","arrow","plain",["#7d8f99","#d7e2e8","#526670","#33424a"],3000,16000,950],
- ["naga-danau","Belut Naga Senja","danau","secret","eel","glow",["#3a2a4e","#7a5aa8","#241838","#ffb26b"],800,5000,2400],
-].map(a=>({id:a[0],name:a[1],habitat:a[2],rarity:a[3],shape:a[4],pattern:a[5],colors:a[6],wMin:a[7],wMax:a[8],value:a[9]}));
-const RODS=[{name:"Joran Bambu",price:0,zone:0},{name:"Joran Kayu Ulin",price:250,zone:.04},
- {name:"Joran Serat Karbon",price:800,zone:.08},{name:"Joran Senja Emas",price:2200,zone:.13}];
-const TITLES=[[1,"Pendatang Senja"],[3,"Penjelajah Danau"],[5,"Pemancing Ulung"],[8,"Pemburu Arwana"],[12,"Legenda Danau Senja"]];
+ ["wader","Wader Kali","sungai","common","slim","stripes",["#b8c4b0","#e8ecd8","#7a8a6e","#5a6e4e"],18,90,7,"kecil","pagi","cerah","cacing-tanah","Gerombolan kecil di arus dangkal pagi hari."],
+ ["sepat","Sepat Rawa","danau","common","flat","band",["#8a9a7a","#d8dcb8","#5a6e4e","#3d4a34"],25,120,9,"kecil","siang","mendung","roti","Suka remah roti di tepi danau yang tenang."],
+ ["betik","Betik","danau","common","round","spots",["#6e7a52","#c8cfae","#4a5638","#2e3826"],60,260,15,"kecil","sore","mendung","jangkrik","Galak menyambar jangkrik menjelang sore."],
+ ["nila","Nila Danau","danau","common","round","band",["#7a8a94","#d3dade","#54646e","#3a4852"],150,700,28,"nila","siang","cerah","pelet","Andalan warung: enak dibakar, laku dijual."],
+ ["mujair","Mujair","danau","common","round","stripes",["#5f7263","#c2cfc0","#40513f","#2b382c"],120,550,24,"nila","pagi","cerah","pelet","Aktif pagi saat air masih jernih."],
+ ["keperas","Keperas","sungai","common","slim","plain",["#c9b98a","#f0e6c8","#9a8a5e","#6e5f3d"],30,140,10,"kecil","siang","cerah","jagung","Mulut kecil, suka jagung manis."],
+ ["seluang","Seluang","sungai","common","slim","band",["#c8d4d8","#f4f8f8","#8aa4ae","#5a7a88"],12,60,6,"kecil","pagi","kabut","roti","Berkilau seperti perak di kabut pagi."],
+ ["belanak","Belanak Muara","muara","common","slim","stripes",["#aebfc2","#e6eeee","#74888e","#4e6268"],80,320,20,"muara","sore","mendung","udang","Masuk muara saat sore mendung."],
+ ["ikan-es","Ikan Es Kecil","danau","common","slim","glow",["#bfe3f2","#ffffff","#7fb8d4","#e8f6ff"],40,180,16,"kecil","pagi","salju","cacing-merah","Hanya muncul Desember, di bawah tepi danau membeku."],
+ ["kakap-putih","Kakap Putih","muara","uncommon","arrow","plain",["#c3ccd2","#eef2f4","#8b98a2","#5d6b76"],400,2400,75,"muara","malam","hujan","udang","Pemburu malam muara, ganas saat hujan."],
+ ["lele","Lele Lokal","danau","uncommon","cat","spots",["#4c4a44","#8a877c","#33312c","#1f1e1a"],200,1100,45,"lele","malam","hujan","cacing-tanah","Kumisnya mencium cacing dari jauh, apalagi hujan."],
+ ["gabus","Gabus","danau","uncommon","long","patch",["#5d6b4a","#a9b58c","#3e4a30","#26301e"],300,1600,62,"predator","sore","mendung","jangkrik","Predator semak tepi danau."],
+ ["baung","Baung Sungai","sungai","uncommon","cat","plain",["#7a6a52","#c4b294","#54452f","#382d1e"],250,1300,52,"lele","malam","mendung","cacing-merah","Saudara lele sungai, aktif malam hari."],
+ ["patin","Patin","sungai","uncommon","arrow","plain",["#8fa3ad","#dfe8ec","#617985","#42565f"],500,3200,90,"lele","siang","hujan","pelet","Besar dan licin; pelet saat hujan deras."],
+ ["bandeng","Bandeng","muara","uncommon","slim","band",["#b9c8cc","#eef4f4","#7f969c","#54686e"],300,1400,56,"muara","pagi","cerah","lumut","Makan lumut pagi di muara."],
+ ["salmon-salju","Salmon Salju","sungai","uncommon","arrow","spots",["#c97a6b","#f2d8c8","#8a4a3d","#5e2f26"],600,2800,110,"predator","pagi","salju","udang","Naik sungai hanya saat salju turun."],
+ ["gurame","Gurame","danau","rare","flat","band",["#7d7461","#cfc4a8","#57503f","#3a3528"],600,3800,140,"koi","siang","cerah","roti","Raja kolam yang pemilih: roti atau pelet."],
+ ["koi-senja","Koi Senja","danau","rare","koi","patch",["#f2ede2","#ffffff","#e0d6c2","#d95d39"],400,2600,165,"koi","sore","cerah","pelet","Corak oranye seperti langit senja."],
+ ["koi-hitam","Koi Arang","danau","rare","koi","patch",["#33302e","#5a554e","#1f1d1b","#e8e0cc"],400,2600,165,"koi","malam","kabut","pelet","Muncul dari kabut malam danau."],
+ ["belida","Belida","sungai","rare","long","spots",["#9aa5a0","#dde3dc","#6b7670","#47514c"],700,4200,185,"predator","malam","mendung","udang","Punggung pisau sungai yang sunyi."],
+ ["sidat","Sidat Kabut","sungai","rare","eel","plain",["#4a5a54","#93a89e","#2f3d38","#1c2622"],350,1800,155,"lele","malam","kabut","cacing-merah","Licin seperti kabut itu sendiri."],
+ ["kerapu","Kerapu Karang","muara","rare","round","spots",["#8a5a44","#d8b294","#5f3d2c","#40281c"],600,3600,180,"muara","siang","mendung","udang","Bersembunyi di karang muara."],
+ ["arwana","Arwana Perak","danau","epic","arrow","band",["#c8cfd4","#f2f5f7","#8b98a2","#b84a2b"],900,5200,350,"koi","sore","cerah","jangkrik","Sisik perak berkilat di cahaya sore."],
+ ["toman","Toman Raksasa","danau","epic","long","patch",["#4e5e46","#93a37e","#33402c","#7a3b2e"],1500,9000,390,"predator","pagi","hujan","udang","Monster danau; udang besar saat hujan pagi."],
+ ["pari-sungai","Pari Air Tawar","muara","epic","flat","spots",["#6e6257","#b8ab98","#4a4038","#2e2822"],1200,8000,410,"muara","malam","mendung","udang","Bayangan lebar di dasar muara malam."],
+ ["tapah","Tapah Purba","sungai","epic","cat","patch",["#5a4a3a","#a38a6e","#3d2f22","#241a12"],2000,12000,460,"lele","malam","hujan","cacing-merah","Lele purba sungai; hujan malam adalah jamnya."],
+ ["sturgeon-es","Sturgeon Es","danau","epic","arrow","band",["#8fb8c9","#e8f4fa","#5d8aa0","#33415e"],1800,10000,520,"predator","malam","salju","umpan-salju","Raksasa musim dingin di tengah danau beku."],
+ ["arwana-emas","Arwana Emas","danau","legendary","arrow","band",["#e8b84a","#ffe9a8","#b8862a","#8a5a14"],1000,6000,980,"koi","sore","cerah","umpan-emas","Emas hidup. Umpan emas, sore cerah."],
+ ["koi-bulan","Koi Bulan","danau","legendary","koi","glow",["#e8e4f4","#ffffff","#b8b0d8","#ffd76e"],500,3000,920,"koi","malam","cerah","umpan-emas","Bercahaya mengikuti bulan."],
+ ["hiu-muara","Hiu Muara Kecil","muara","legendary","arrow","plain",["#7d8f99","#d7e2e8","#526670","#33424a"],3000,16000,1050,"muara","malam","hujan","udang","Tamu laut yang berani masuk muara saat badai hujan."],
+ ["naga-danau","Belut Naga Senja","danau","secret","eel","glow",["#3a2a4e","#7a5aa8","#241838","#ffb26b"],800,5000,2600,"legenda","malam","salju","umpan-emas","Ikan penjaga legenda Desa Danau Senja. Malam, salju/kabut, umpan emas."],
+].map(a=>({id:a[0],name:a[1],habitat:a[2],rarity:a[3],shape:a[4],pattern:a[5],colors:a[6],wMin:a[7],wMax:a[8],value:a[9],family:a[10],time:a[11],weather:a[12],bait:a[13],note:a[14]}));
+const FISH_BY_ID=Object.fromEntries(FISH.map(f=>[f.id,f]));
 
-/* ================= SAVE (migrasi dari Pulau Mancing) ================= */
-const SAVE_KEY="danau-senja-save-v1";
-let S={name:"Pemancing",custom:{hair:"pendek",hairColor:HAIR_COLORS[1],skin:SKINS[1],eyes:"polos",shirt:0,pants:0},
- level:1,xp:0,coins:120,bait:10,rod:0,inventory:[],dex:{},muted:false,started:false};
-try{const raw=localStorage.getItem(SAVE_KEY);
- if(raw)S=Object.assign(S,JSON.parse(raw));
- else{const old=localStorage.getItem("pulau-mancing-save-v1");
-  if(old){const o=JSON.parse(old);
-   S.name=o.name||S.name;S.level=o.level||1;S.xp=o.xp||0;S.coins=o.coins??120;
-   S.bait=o.bait??10;S.rod=o.rod||0;S.muted=!!o.muted;
-   if(o.custom){if(SKINS.includes(o.custom.skin))S.custom.skin=o.custom.skin;
-    if(HAIR_COLORS.includes(o.custom.hairColor))S.custom.hairColor=o.custom.hairColor;}}}}
-catch(e){}
+/* ================= JORAN / UMPAN / MAKANAN ================= */
+const RODS=[
+ {name:"Joran Bambu Kakek",price:0,lv:1,zone:0,meter:0,rare:0,big:0,desc:"Joran warisan Kakek. Setia, sederhana."},
+ {name:"Joran Kayu Ulin",price:180,lv:1,zone:.03,meter:.02,rare:.05,big:.05,desc:"Lebih kaku, zona hijau +3%."},
+ {name:"Joran Serat Karbon",price:520,lv:2,zone:.06,meter:.04,rare:.12,big:.1,desc:"Ringan dan sensitif. Ikan langka +12%."},
+ {name:"Joran Salju Biru",price:1150,lv:3,zone:.09,meter:.06,rare:.2,big:.18,desc:"Dibuat untuk danau beku Desember."},
+ {name:"Joran Senja Emas",price:2400,lv:5,zone:.12,meter:.08,rare:.32,big:.28,desc:"Kilau emasnya menarik ikan besar."},
+ {name:"Joran Naga Danau",price:4800,lv:7,zone:.15,meter:.11,rare:.5,big:.42,desc:"Konon diukir dari tanduk penjaga danau."},
+ {name:"Joran Festival Legenda",price:9000,lv:10,zone:.19,meter:.14,rare:.75,big:.6,desc:"Joran juara Festival Ikan Musim Dingin."}];
+const BAITS=[
+ {id:"cacing-tanah",name:"Cacing Tanah",price:6,lv:1,speed:.25,rare:0,fam:["lele","kecil"],desc:"Klasik. Lele & baung tidak bisa menolak."},
+ {id:"cacing-merah",name:"Cacing Merah",price:12,lv:1,speed:.35,rare:.08,fam:["lele","kecil"],desc:"Lebih amis, ikan malam lebih cepat datang."},
+ {id:"pelet",name:"Pelet Ikan",price:10,lv:1,speed:.3,rare:.05,fam:["koi","nila"],desc:"Favorit koi, gurame, nila, mujair."},
+ {id:"roti",name:"Roti Tawar",price:8,lv:1,speed:.28,rare:.03,fam:["koi","kecil"],desc:"Remah roti untuk koi & ikan kecil."},
+ {id:"jagung",name:"Jagung Manis",price:9,lv:2,speed:.3,rare:.06,fam:["kecil","nila"],desc:"Manis, disukai keperas dan nila."},
+ {id:"udang",name:"Udang Kecil",price:22,lv:2,speed:.4,rare:.18,fam:["predator","muara"],desc:"Gabus, toman, kakap, kerapu menyambar."},
+ {id:"jangkrik",name:"Jangkrik",price:18,lv:2,speed:.42,rare:.15,fam:["predator","kecil"],desc:"Hidup dan berisik: predator penasaran."},
+ {id:"lumut",name:"Lumut Muara",price:14,lv:3,speed:.32,rare:.1,fam:["muara","nila"],desc:"Spesialis bandeng dan ikan muara."},
+ {id:"umpan-salju",name:"Umpan Salju Kristal",price:60,lv:4,speed:.5,rare:.45,fam:["predator","legenda"],desc:"Racikan musim dingin untuk ikan es & sturgeon."},
+ {id:"umpan-emas",name:"Umpan Emas",price:150,lv:5,speed:.55,rare:.9,fam:["koi","legenda"],desc:"Berkilau. Arwana emas, koi bulan, dan legenda mengincarnya."}];
+const BAIT_BY_ID=Object.fromEntries(BAITS.map(b=>[b.id,b]));
+const FOODS=[
+ {id:"roti-bakar",name:"Roti Bakar Warung",price:25,hunger:30,buff:0,desc:"Hangat, mentega meleleh. +30 kenyang."},
+ {id:"sup-warung",name:"Sup Ayam Warung",price:55,hunger:55,buff:.03,desc:"Kuah panas Bu Sari. +55 kenyang, zona +3% sebentar."},
+ {id:"nasi-ikan",name:"Nasi Ikan Sambal",price:80,hunger:80,buff:.05,desc:"Kenyang lama. +80, zona +5% sebentar."},
+ {id:"cokelat-panas",name:"Cokelat Panas",price:35,hunger:20,buff:.06,desc:"Melawan dingin. +20, zona +6% sebentar."}];
+const FOOD_BY_ID=Object.fromEntries(FOODS.map(f=>[f.id,f]));
+const RECIPES=[
+ {id:"ikan-bakar",name:"Ikan Bakar Kecap",lv:1,hunger:45,buff:.04,desc:"Dibakar di api unggun/kompor. +45 kenyang, zona +4%."},
+ {id:"sup-ikan",name:"Sup Ikan Musim Dingin",lv:2,hunger:65,buff:.06,desc:"Kuah jahe penghangat badan. +65, zona +6%."},
+ {id:"ikan-goreng",name:"Ikan Goreng Renyah",lv:3,hunger:55,buff:.05,desc:"Kulit garing, sambal bawang. +55, zona +5%."},
+ {id:"sate-ikan",name:"Sate Ikan Festival",lv:5,hunger:75,buff:.09,desc:"Menu andalan festival Kakek. +75, zona +9%."}];
+const RECIPE_BY_ID=Object.fromEntries(RECIPES.map(r=>[r.id,r]));
+const TITLES=[[1,"Pendatang Musim Dingin"],[2,"Pemancing Desa"],[3,"Penjelajah Danau"],[5,"Pemancing Ulung"],[7,"Pemburu Arwana"],[10,"Juara Festival"],[12,"Legenda Danau Senja"]];
+const WEATHERS={
+ cerah:{name:"Cerah",icon:"☀"},mendung:{name:"Mendung",icon:"☁"},hujan:{name:"Hujan",icon:"🌧"},
+ salju:{name:"Salju Lebat",icon:"❄"},kabut:{name:"Kabut",icon:"🌫"}};
+
+/* ================= SAVE + MIGRASI ================= */
+const SAVE_KEY="danau-senja-save-v2";
+function defaultSave(){return{name:"Pemancing",custom:{...DEFAULT_CUSTOM},level:1,xp:0,coins:150,
+ rod:0,baits:{"cacing-tanah":8,"pelet":4},selBait:"cacing-tanah",inventory:[],foods:{},dex:{},
+ hunger:85,day:1,minutes:7*60,weather:"salju",quest:0,qflags:{},daily:null,tutorial:0,tutorialDone:false,
+ stats:{caught:0,sold:0,cooked:0,eaten:0,boughtBait:0},muted:false,started:false,buffUntil:0,buffZone:0}}
+let S=defaultSave();
+try{
+ const raw=localStorage.getItem(SAVE_KEY);
+ if(raw){const o=JSON.parse(raw);S=Object.assign(defaultSave(),o);S.custom=Object.assign({...DEFAULT_CUSTOM},o.custom||{});
+  S.stats=Object.assign(defaultSave().stats,o.stats||{});S.qflags=o.qflags||{};S.baits=o.baits||{};S.foods=o.foods||{}}
+ else{
+  const oldRaw=localStorage.getItem("danau-senja-save-v1")||localStorage.getItem("pulau-mancing-save-v1");
+  if(oldRaw){const o=JSON.parse(oldRaw);
+   S.name=o.name||S.name;S.level=o.level||1;S.xp=o.xp||0;S.coins=(o.coins??150);
+   S.rod=clamp(o.rod||0,0,RODS.length-1);S.muted=!!o.muted;S.started=!!o.started;
+   S.inventory=Array.isArray(o.inventory)?o.inventory.filter(f=>FISH_BY_ID[f.id]):[];
+   S.dex=o.dex||{};
+   if(typeof o.bait==="number")S.baits={"cacing-tanah":o.bait,"pelet":4};
+   if(o.custom){const c=o.custom;
+    if(HAIR_STYLES.some(h=>h[0]===c.hair))S.custom.hair=c.hair;
+    if(HAIR_COLORS.includes(c.hairColor))S.custom.hairColor=c.hairColor;
+    if(SKINS.includes(c.skin))S.custom.skin=c.skin;
+    if(EYES.some(e=>e[0]===c.eyes))S.custom.eyes=c.eyes;
+    if(typeof c.shirt==="number")S.custom.shirt=clamp(c.shirt,0,SHIRT_COLORS.length-1);
+    if(typeof c.pants==="number")S.custom.pants=clamp(c.pants,0,PANTS_COLORS.length-1);}
+   if(S.started)S.tutorialDone=true; /* pemain lama tidak dipaksa tutorial */
+  }
+ }
+}catch(e){}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 function xpNeed(lv){return 40+(lv-1)*35}
 function titleOf(lv){let t=TITLES[0][1];for(const[a,b]of TITLES)if(lv>=a)t=b;return t}
-function gainXp(n){S.xp+=n;while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;
- toast("Naik level! Lv"+S.level+" · "+titleOf(S.level));sfx("level")}updateHud();save()}
+function gainXp(n){S.xp+=n;let up=false;
+ while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;up=true}
+ if(up){toast("Naik level! Lv"+S.level+" · "+titleOf(S.level));sfx("level");
+  const un=[...RODS.filter(r=>r.lv===S.level).map(r=>r.name),...BAITS.filter(b=>b.lv===S.level).map(b=>b.name),
+   ...RECIPES.filter(r=>r.lv===S.level).map(r=>r.name)];
+  if(un.length)setTimeout(()=>toast("Terbuka: "+un.join(", ")),2600)}
+ updateHud();save()}
 
 /* ================= AUDIO ================= */
 let AC=null;
@@ -279,75 +367,145 @@ function sfx(k){if(k==="click")beep(660,.06);
  else if(k==="catch"){beep(523,.12);beep(659,.12,"square",.05,.1);beep(784,.2,"square",.06,.2)}
  else if(k==="escape")beep(220,.3,"sawtooth",.04);
  else if(k==="coin"){beep(988,.08);beep(1318,.16,"square",.05,.07)}
- else if(k==="level"){beep(523,.14);beep(659,.14,"square",.05,.12);beep(784,.14,"square",.05,.24);beep(1046,.3,"square",.06,.36)}}
+ else if(k==="eat"){beep(392,.1,"triangle",.07);beep(523,.14,"triangle",.07,.1)}
+ else if(k==="cook"){beep(240,.2,"sawtooth",.03);beep(480,.15,"triangle",.05,.12)}
+ else if(k==="level"){[523,659,784,1046].forEach((f,i)=>beep(f,.16,"square",.05,i*.12))}}
 
-/* ================= PIXEL SPRITES ================= */
-function pxRect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
-function shade(hex,f){if(hex[0]!=="#")return hex;const n=parseInt(hex.slice(1),16);
+/* ================= SPRITE PIXEL ================= */
+function px(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function shade(hex,f){if(!hex||hex[0]!=="#")return hex;const n=parseInt(hex.slice(1),16);
  const r=clamp(((n>>16)&255)*f,0,255),g=clamp(((n>>8)&255)*f,0,255),b=clamp((n&255)*f,0,255);
  return `rgb(${r|0},${g|0},${b|0})`}
-/* karakter per-pixel: 4 arah, walk cycle 4 frame, pose mancing */
-function drawPlayer(c,x,y,dir,frame,custom,pose){
- const skin=custom.skin,shirt=SHIRTS[custom.shirt],pants=PANTS[custom.pants],hair=custom.hairColor;
+/* karakter per-pixel 4 arah, walk 4 frame, pose: cast|reel|hoe|water|snow|sit */
+function drawChar(c,x,y,dir,frame,cu,pose,time){
+ const skin=cu.skin,shirt=SHIRT_COLORS[cu.shirt]||cu.shirt,pants=PANTS_COLORS[cu.pants]||cu.pants,
+  hair=cu.hairColor,shoe=cu.shoeColor||"#3a2a1e";
  const walking=frame>=0,f=walking?frame%4:0;
- const bob=walking?[0,-1,0,-1][f]:(Math.sin(performance.now()/600)>0?0:-1);
- const lean=pose==="reel"?1:0, top=y-22+bob, side=(dir==="left"||dir==="right");
- pxRect(c,x-6,y-1,12,2,"rgba(20,10,10,.35)");pxRect(c,x-4,y+1,8,1,"rgba(20,10,10,.25)");
+ const bob=walking?[0,-1,0,-1][f]:(Math.sin((time||0)*2.4+x*.01)>0?0:-1);
+ const lean=pose==="reel"?1:pose==="hoe"?1:0,top=y-23+bob,side=(dir==="left"||dir==="right");
+ const s=dir==="left"?-1:1;
+ px(c,x-6,y-1,12,2,"rgba(30,40,70,.30)");px(c,x-4,y+1,8,1,"rgba(30,40,70,.20)");
  let l1=0,l2=0;
  if(walking){if(f===1){l1=side?2:-1;l2=side?-2:1}else if(f===3){l1=side?-2:1;l2=side?2:-1}}
- const legY=top+15;
- if(side){const s=dir==="right"?1:-1;
-   pxRect(c,x-2+l1*s,legY,3,6-Math.abs(l1),shade(pants,.85));
-   pxRect(c,x-1+l2*s,legY,3,6-Math.abs(l2),pants);
-   pxRect(c,x-2+l1*s+(s>0?1:-1),y-2,4,2,"#3a2a1e");
-   pxRect(c,x-1+l2*s+(s>0?1:-1),y-2,4,2,"#3a2a1e");
+ const legY=top+15, skirt=cu.pantsModel==="rok";
+ if(skirt){px(c,x-6,legY-2,12,6,pants);px(c,x-6,legY+3,12,1,shade(pants,.75));
+  px(c,x-4,legY+4+l1,3,4,skin);px(c,x+1,legY+4+l2,3,4,skin);
+  px(c,x-4,legY+7+l1,4,2,shoe);px(c,x+1,legY+7+l2,4,2,shoe);
+ }else if(side){
+  px(c,x-2+l1*s,legY,3,6-Math.abs(l1),shade(pants,.85));
+  px(c,x-1+l2*s,legY,3,6-Math.abs(l2),pants);
+  if(cu.pantsModel==="cargo"){px(c,x-1+l2*s,legY+2,3,2,shade(pants,.7))}
+  if(cu.pantsModel==="short"){px(c,x-2+l1*s,legY+3,3,3,skin);px(c,x-1+l2*s,legY+3,3,3,skin)}
+  px(c,x-2+l1*s+(s>0?1:-1),y-2,4,2,shoe);px(c,x-1+l2*s+(s>0?1:-1),y-2,4,2,shoe);
+  if(cu.shoes==="boot"){px(c,x-2+l1*s,y-5,3,3,shade(shoe,1.15));px(c,x-1+l2*s,y-5,3,3,shade(shoe,1.15))}
  }else{
-   pxRect(c,x-4,legY+l1,3,7-Math.abs(l1),pants);
-   pxRect(c,x+1,legY+l2,3,7-Math.abs(l2),shade(pants,.88));
-   pxRect(c,x-4,legY+6+l1,4,2,"#3a2a1e");pxRect(c,x+1,legY+6+l2,4,2,"#3a2a1e");
+  px(c,x-4,legY+l1,3,7-Math.abs(l1),pants);
+  px(c,x+1,legY+l2,3,7-Math.abs(l2),shade(pants,.88));
+  if(cu.pantsModel==="jeans"){px(c,x-4,legY+l1,1,6,shade(pants,1.3));px(c,x+3,legY+l2,1,6,shade(pants,1.3))}
+  if(cu.pantsModel==="cargo"){px(c,x-4,legY+2+l1,3,2,shade(pants,.7));px(c,x+1,legY+2+l2,3,2,shade(pants,.7))}
+  if(cu.pantsModel==="short"){px(c,x-4,legY+3+l1,3,4,shade(pants,.55));px(c,x+1,legY+3+l2,3,4,shade(pants,.55))}
+  px(c,x-4,legY+6+l1,4,2,shoe);px(c,x+1,legY+6+l2,4,2,shoe);
+  if(cu.shoes==="boot"){px(c,x-4,legY+4+l1,3,3,shade(shoe,1.15));px(c,x+1,legY+4+l2,3,3,shade(shoe,1.15))}
+  if(cu.shoes==="sneakers"){px(c,x-4,legY+7+l1,4,1,"#ffffff");px(c,x+1,legY+7+l2,4,1,"#ffffff")}
  }
- pxRect(c,x-5+lean,top+8,10,8,shirt);
- pxRect(c,x-5+lean,top+14,10,2,shade(shirt,.75));
- pxRect(c,x-5+lean,top+8,10,1,shade(shirt,1.18));
- if(dir==="down")pxRect(c,x-1+lean,top+10,2,4,shade(shirt,1.25));
+ /* badan per model baju */
+ const longCoat=cu.shirtModel==="mantel";
+ px(c,x-5+lean,top+8,10,longCoat?11:8,shirt);
+ px(c,x-5+lean,top+8,10,1,shade(shirt,1.18));
+ px(c,x-5+lean,top+(longCoat?17:14),10,2,shade(shirt,.72));
+ if(cu.shirtModel==="hoodie"){px(c,x-3+lean,top+12,6,3,shade(shirt,.82));
+  if(dir==="down"){px(c,x-1+lean,top+8,1,3,"#fff");px(c,x+1+lean,top+8,1,3,"#fff")}}
+ if(cu.shirtModel==="jaket"){px(c,x-1+lean,top+8,2,7,shade(shirt,.65));
+  px(c,x-5+lean,top+10,10,1,shade(shirt,1.25));px(c,x-5+lean,top+7,10,2,"#eef4fa")}
+ if(cu.shirtModel==="sweater"){for(let i=0;i<3;i++)px(c,x-5+lean,top+10+i*2,10,1,shade(shirt,.8))}
+ if(cu.shirtModel==="kemeja"&&dir==="down"){px(c,x-1+lean,top+8,2,7,"#fff8ea");
+  px(c,x,top+10,1,1,"#333");px(c,x,top+12,1,1,"#333")}
+ if(cu.shirtModel==="rompi"){px(c,x-5+lean,top+8,3,7,shade(shirt,.7));px(c,x+2+lean,top+8,3,7,shade(shirt,.7));
+  px(c,x-2+lean,top+9,4,6,"#e8e0cc")}
+ if(cu.shirtModel==="batik"){for(let i=0;i<4;i++)px(c,x-4+lean+(i%2)*5,top+9+((i/2)|0)*3,2,2,"#ffd76e")}
+ if(cu.shirtModel==="flanel"){px(c,x-3+lean,top+8,2,7,shade(shirt,.7));px(c,x+2+lean,top+8,2,7,shade(shirt,.7));
+  px(c,x-5+lean,top+11,10,2,shade(shirt,.75))}
+ if(cu.shirtModel==="kaos"&&dir==="down")px(c,x-2+lean,top+10,4,3,shade(shirt,1.35));
+ /* lengan */
  const swing=walking?[0,2,0,-2][f]:0;
- if(pose){const s=dir==="left"?-1:1;
-   pxRect(c,x+(side?3*s:-6)+lean,top+9,3,6,shade(shirt,.9));
-   pxRect(c,x+(side?3*s:-6)+lean,top+14,3,2,skin);
-   pxRect(c,x+(side?5*s:3)+lean,top+(pose==="cast"?5:8),3,5,shirt);
-   pxRect(c,x+(side?6*s:4)+lean,top+(pose==="cast"?4:12),3,2,skin);
- }else if(side){const s=dir==="right"?1:-1;
-   pxRect(c,x-2+swing*s,top+9,3,6,shade(shirt,.88));
-   pxRect(c,x-2+swing*s,top+14,3,2,skin);
- }else{
-   pxRect(c,x-8,top+9+swing,3,6,shade(shirt,.9));pxRect(c,x-8,top+14+swing,3,2,skin);
-   pxRect(c,x+5,top+9-swing,3,6,shirt);pxRect(c,x+5,top+14-swing,3,2,skin);
- }
- pxRect(c,x-4+lean,top,9,8,skin);
- pxRect(c,x-4+lean,top+7,9,1,shade(skin,.82));
+ const arm=(ax,ay,len,col)=>{px(c,ax,ay,3,len,col);px(c,ax,ay+len,3,2,skin)};
+ if(pose==="cast"||pose==="reel"||pose==="hoe"||pose==="water"){
+  const raise=pose==="cast"?-4:pose==="hoe"?(Math.sin((time||0)*6)>0?-3:2):0;
+  arm(x+(side?3*s:-7)+lean,top+9,5,shade(shirt,.9));
+  arm(x+(side?5*s:4)+lean,top+8+raise,5,shirt);
+ }else if(pose==="snow"){
+  arm(x-8,top+9,5,shade(shirt,.9));
+  const raise=Math.sin((time||0)*5)>0?-4:1;
+  arm(x+5,top+8+raise,5,shirt);
+  px(c,x+5,top+6+raise,3,3,"#ffffff");
+ }else if(side){arm(x-2+swing*s,top+9,6,shade(shirt,.9))}
+ else{arm(x-8,top+9+swing,6,shade(shirt,.9));arm(x+5,top+9-swing,6,shirt)}
+ /* syal */
+ if(cu.scarf&&cu.scarf!=="none"){const sc=cu.scarfColor||"#d9a441";
+  px(c,x-5+lean,top+6,10,3,sc);
+  if(cu.scarf==="garis"){px(c,x-3+lean,top+6,2,3,"#fff");px(c,x+2+lean,top+6,2,3,"#fff")}
+  if(cu.scarf==="kotak"){px(c,x-5+lean,top+7,10,1,shade(sc,.65));px(c,x-1+lean,top+6,2,3,shade(sc,.65))}
+  if(dir!=="up")px(c,x+2+lean,top+9,3,5,shade(sc,.9))}
+ /* kepala + muka */
+ px(c,x-4+lean,top,9,8,skin);
+ px(c,x-4+lean,top+7,9,1,shade(skin,.82));
  if(dir==="down"||side){const ex=side?(dir==="right"?2:-3):0;
-   if(custom.eyes==="sipit"){pxRect(c,x-3+ex+lean,top+4,2,1,"#241a14");if(!side)pxRect(c,x+2+lean,top+4,2,1,"#241a14")}
-   else if(custom.eyes==="bulat"){pxRect(c,x-3+ex+lean,top+3,2,3,"#241a14");if(!side)pxRect(c,x+2+lean,top+3,2,3,"#241a14");
-     pxRect(c,x-3+ex+lean,top+3,1,1,"#fff");if(!side)pxRect(c,x+2+lean,top+3,1,1,"#fff")}
-   else{pxRect(c,x-3+ex+lean,top+3,2,2,"#241a14");if(!side)pxRect(c,x+2+lean,top+3,2,2,"#241a14")}
-   if(dir==="down")pxRect(c,x-1+lean,top+6,3,1,shade(skin,.6));
+  const eye=(exx)=>{if(cu.eyes==="sipit")px(c,exx,top+4,2,1,"#241a14");
+   else if(cu.eyes==="bulat"){px(c,exx,top+3,2,3,"#241a14");px(c,exx,top+3,1,1,"#fff")}
+   else if(cu.eyes==="bintang"){px(c,exx,top+3,2,2,"#d9a441");px(c,exx,top+2,1,1,"#ffd76e")}
+   else if(cu.eyes==="ngantuk"){px(c,exx,top+4,2,1,"#241a14");px(c,exx,top+2,2,1,shade(skin,.7))}
+   else px(c,exx,top+3,2,2,"#241a14")};
+  eye(x-3+ex+lean);if(!side)eye(x+2+lean);
+  if(cu.blush&&dir==="down"){px(c,x-4+lean,top+5,2,1,"#e89aa8");px(c,x+3+lean,top+5,2,1,"#e89aa8")}
+  if(dir==="down"){const m=cu.mouth||"senyum";
+   if(m==="senyum")px(c,x-1+lean,top+6,3,1,shade(skin,.55));
+   else if(m==="datar")px(c,x-1+lean,top+6,3,1,"#8a5a4a");
+   else if(m==="kecil")px(c,x+lean,top+6,1,1,"#8a5a4a");
+   else{px(c,x-2+lean,top+6,5,1,"#8a5a4a");px(c,x-1+lean,top+7,3,1,"#c97a6b")}}
+  if(cu.glasses&&cu.glasses!=="none"){const gc=cu.glasses==="hitam"?"#16121a":"#4a3a2a";
+   if(side){px(c,x-3+ex+lean,top+2,4,4,gc);px(c,x-2+ex+lean,top+3,2,2,cu.glasses==="hitam"?"#33415e":"rgba(180,220,240,.6)")}
+   else{px(c,x-4+lean,top+2,4,4,gc);px(c,x+1+lean,top+2,4,4,gc);px(c,x+lean,top+3,1,1,gc);
+    if(cu.glasses!=="hitam"){px(c,x-3+lean,top+3,2,2,"rgba(180,220,240,.55)");px(c,x+2+lean,top+3,2,2,"rgba(180,220,240,.55)")}}}
  }
- const hs=custom.hair;
- if(hs==="topi"){pxRect(c,x-7+lean,top+1,15,2,"#d9b96a");pxRect(c,x-4+lean,top-2,9,4,"#e8cc82");
-   pxRect(c,x-4+lean,top+1,9,1,"#b84a2b")}
- else if(hs==="botak"){pxRect(c,x-4+lean,top,9,1,shade(skin,1.12))}
- else{
-   pxRect(c,x-5+lean,top-1,11,3,hair);
-   if(dir!=="down")pxRect(c,x-5+lean,top+2,11,dir==="up"?6:3,hair);
-   else{pxRect(c,x-5+lean,top+2,2,3,hair);pxRect(c,x+4+lean,top+2,2,3,hair)}
-   if(hs==="jambul")pxRect(c,x-1+lean,top-4,4,3,hair);
-   if(hs==="panjang"){pxRect(c,x-6+lean,top+2,3,11,hair);pxRect(c,x+4+lean,top+2,3,11,shade(hair,.9))}
-   if(hs==="kuncir"){const s=dir==="left"?1:-1;pxRect(c,x+(side?5*s:3)+lean,top,3,9,hair);
-     pxRect(c,x+(side?5*s:3)+lean,top,3,2,"#b84a2b")}
-   pxRect(c,x-5+lean,top-1,11,1,shade(hair,1.35));
- }
+ /* rambut */
+ const hs=cu.hair;
+ if(hs!=="botak"){
+  px(c,x-5+lean,top-1,11,3,hair);
+  if(dir!=="down")px(c,x-5+lean,top+2,11,dir==="up"?6:3,hair);
+  else{px(c,x-5+lean,top+2,2,3,hair);px(c,x+4+lean,top+2,2,3,hair)}
+  if(hs==="jambul")px(c,x-1+lean,top-4,4,3,hair);
+  if(hs==="spiky"){px(c,x-4+lean,top-3,2,2,hair);px(c,x-1+lean,top-4,2,3,hair);px(c,x+2+lean,top-3,2,2,hair)}
+  if(hs==="mohawk")px(c,x-1+lean,top-5,3,4,hair);
+  if(hs==="belah"&&dir==="down"){px(c,x-5+lean,top+1,4,2,hair);px(c,x+2+lean,top+1,4,2,hair)}
+  if(hs==="panjang"){px(c,x-6+lean,top+2,3,12,hair);px(c,x+4+lean,top+2,3,12,shade(hair,.9));
+   if(dir==="up")px(c,x-5+lean,top+2,11,12,hair)}
+  if(hs==="kuncir"){const ss=dir==="left"?1:-1;px(c,x+(side?5*ss:3)+lean,top,3,10,hair);
+   px(c,x+(side?5*ss:3)+lean,top,3,2,"#b84a2b")}
+  if(hs==="kepang"){px(c,x+4+lean,top+2,3,4,hair);px(c,x+3+lean,top+6,3,4,shade(hair,.9));
+   px(c,x+4+lean,top+10,3,4,hair);px(c,x+4+lean,top+14,3,2,"#d9a441")}
+  if(hs==="bob"){px(c,x-6+lean,top+1,3,8,hair);px(c,x+4+lean,top+1,3,8,shade(hair,.9));
+   if(dir==="up")px(c,x-5+lean,top+1,11,8,hair)}
+  if(hs==="sanggul"){px(c,x-2+lean,top-4,5,4,hair);px(c,x,top-5,2,2,"#d9a441")}
+  if(hs==="keriting"){for(let i=0;i<5;i++)px(c,x-5+lean+i*2,top-3+(i%2),3,3,hair);
+   px(c,x-6+lean,top+1,2,4,hair);px(c,x+5+lean,top+1,2,4,hair)}
+  px(c,x-5+lean,top-1,11,1,shade(hair,1.35));
+ }else px(c,x-4+lean,top,9,1,shade(skin,1.12));
+ /* topi / aksesoris kepala */
+ const hat=cu.hat, hc=cu.hatColor||"#b84a2b";
+ if(hat==="kupluk"){px(c,x-5+lean,top-2,11,4,hc);px(c,x-5+lean,top+1,11,2,shade(hc,.75));
+  px(c,x-1+lean,top-5,3,3,"#ffffff")}
+ else if(hat==="santa"){px(c,x-5+lean,top-1,11,3,"#ffffff");px(c,x-4+lean,top-5,9,4,"#c0392b");
+  px(c,x+3+lean,top-4,4,3,"#c0392b");px(c,x+6+lean,top-2,3,3,"#ffffff")}
+ else if(hat==="cap"){px(c,x-5+lean,top-2,11,4,hc);
+  if(dir==="down")px(c,x-4+lean,top+2,9,2,shade(hc,.8));
+  else if(side)px(c,x+(s>0?4:-9)+lean,top+1,6,2,shade(hc,.8))}
+ else if(hat==="earmuff"){px(c,x-5+lean,top-2,11,2,hc);px(c,x-6+lean,top+1,3,5,hc);px(c,x+4+lean,top+1,3,5,hc)}
+ else if(hat==="hood"){px(c,x-6+lean,top-2,13,4,shirt);px(c,x-6+lean,top+2,2,6,shirt);px(c,x+5+lean,top+2,2,6,shirt)}
+ else if(hat==="jerami"){px(c,x-7+lean,top+1,15,2,"#d9b96a");px(c,x-4+lean,top-2,9,4,"#e8cc82");
+  px(c,x-4+lean,top+1,9,1,"#b84a2b")}
+ else if(hat==="pita"){px(c,x-4+lean,top-4,4,3,hc);px(c,x+1+lean,top-4,4,3,hc);px(c,x-1+lean,top-3,3,2,shade(hc,.75))}
 }
-/* ikan: sprite pixel unik per spesies 56x28, digambar per pixel */
+/* ikan pixel unik per spesies 56x28 */
 const fishCache={};
 function fishCanvas(sp){
  if(fishCache[sp.id])return fishCache[sp.id];
@@ -368,499 +526,1524 @@ function fishCanvas(sp){
    if(sp.pattern==="spots"&&hash(x*3,y*7+sp.id.length)>.86&&y<=h*.4)col=accent;
    if(sp.pattern==="patch"&&hash((x/6)|0,((y+14)/5)|0+sp.id.length)>.62)col=accent;
    if(sp.pattern==="glow"&&hash(x,y+sp.id.length)>.9)col=accent;
-   pxRect(c,x,cy+y,1,1,col)}}
+   px(c,x,cy+y,1,1,col)}}
  const tailH=flat?9:sp.shape==="eel"?4:8;
  for(let i=1;i<10;i++){const hh=Math.round(tailH*(i/10));
   for(let y=-hh;y<=hh;y++){if(sp.shape!=="eel"&&Math.abs(y)<hh*.35&&i>5)continue;
-   pxRect(c,x0-i,cy+y,1,1,i>7?shade(fin,.8):fin)}}
+   px(c,x0-i,cy+y,1,1,i>7?shade(fin,.8):fin)}}
  for(let i=0;i<12;i++){const hh=Math.round((flat?5:4)*Math.sin(Math.PI*i/12));
-  if(hh>0)pxRect(c,x0+10+i,cy-maxH+2-hh,1,hh,fin)}
- for(let i=0;i<6;i++)pxRect(c,x1-13+i,cy+2+i,2,2,fin);
+  if(hh>0)px(c,x0+10+i,cy-maxH+2-hh,1,hh,fin)}
+ for(let i=0;i<6;i++)px(c,x1-13+i,cy+2+i,2,2,fin);
  if(sp.shape==="cat")for(let i=0;i<5;i++){
-   pxRect(c,x1+i,cy+2+(i>>2),1,1,accent);pxRect(c,x1+i,cy-3-(i>>2),1,1,accent)}
- if(sp.shape==="koi")for(let i=0;i<7;i++)pxRect(c,x0+4+i,cy-3+(i>>1),2,2,accent);
- pxRect(c,x1-6,cy-3,3,3,"#fff");pxRect(c,x1-5,cy-2,2,2,"#16121a");
- for(let y=-5;y<=5;y++)pxRect(c,x1-10+Math.round(Math.abs(y)/3),cy+y,1,1,shade(body,.65));
- pxRect(c,x1-2,cy+2,2,1,shade(body,.55));
+   px(c,x1+i,cy+2+(i>>2),1,1,accent);px(c,x1+i,cy-3-(i>>2),1,1,accent)}
+ if(sp.shape==="koi")for(let i=0;i<7;i++)px(c,x0+4+i,cy-3+(i>>1),2,2,accent);
+ px(c,x1-6,cy-3,3,3,"#fff");px(c,x1-5,cy-2,2,2,"#16121a");
+ for(let y=-5;y<=5;y++)px(c,x1-10+Math.round(Math.abs(y)/3),cy+y,1,1,shade(body,.65));
+ px(c,x1-2,cy+2,2,1,shade(body,.55));
  fishCache[sp.id]=cv;return cv;
 }
 function fishImg(sp){return fishCanvas(sp).toDataURL()}
-const ICONS={
- bag:["....######....","...#......#...","..##########..","..#........#..","..#.######.#..","..#.#....#.#..","..#.######.#..","..#........#..","..##########.."],
- book:["..##########..","..#...##...#..","..#..####..#..","..#...##...#..","..##########..","..#........#..","..#.######.#..","..#........#..","..##########.."],
- shop:["...########...","..##########..","..#.#.#.#.#.#.","...########...","...#......#...","...#.####.#...","...#.#..#.#...","...#.####.#...","...########..."],
- help:["....######....","...##....##...","...#......#...",".......##.....","......##......","......#.......","..............","......##......","......##......"],
- gear:["......##......","..#...##...#..","...#######....","....#####.....",".###########..","....#####.....","...#######....","..#...##...#..","......##......"]};
-function drawIcon(cv,name,col){const c=cv.getContext("2d");c.clearRect(0,0,16,16);
- ICONS[name].forEach((r,y)=>{[...r].forEach((ch,x)=>{if(ch==="#")pxRect(c,x+1,y+3,1,1,col)})})}
 
-/* ================= MAP: danau senja rancangan sendiri ================= */
-const T=16,MW=96,MH=64;
-/* tile: 0 rumput 1 rumput gelap 2 bunga 3 pasir 4 danau 5 danau dalam 6 sungai 7 muara
-         8 tebing 9 jalan tanah 10 dermaga 11 jembatan 12 tanah pondok */
-const map=new Uint8Array(MW*MH), trees=[], rocks=[], reeds=[], lilies=[], tufts=[];
+/* ================= MAP DESA MUSIM DINGIN ================= */
+const T=16,MW=112,MH=74;
+const map=new Uint8Array(MW*MH);
 const tileAt=(tx,ty)=>(tx<0||ty<0||tx>=MW||ty>=MH)?8:map[ty*MW+tx];
-const isWater=t=>t>=4&&t<=7;
+const isWaterT=t=>t>=4&&t<=7;
+const BUILDINGS=[
+ {x:57,y:11,w:9,h:6,type:"pondok",label:"PONDOK KAKEK",wall:"#8a6a4a",roof:"#7a3b2e"},
+ {x:70,y:11,w:10,h:6,type:"warung",label:"WARUNG SENJA",wall:"#a87a52",roof:"#2e6b8a"},
+ {x:84,y:10,w:8,h:6,type:"rumah",label:"RUMAH BU RATNA",wall:"#c9b18c",roof:"#5a4632"},
+ {x:96,y:12,w:8,h:6,type:"rumah",label:"RUMAH PAK RT",wall:"#b8c4b0",roof:"#7a3b2e"},
+ {x:57,y:35,w:8,h:6,type:"rumah",label:"RUMAH NELAYAN",wall:"#9ab8c9",roof:"#33415e"},
+ {x:88,y:21,w:8,h:6,type:"rumah",label:"RUMAH MBAK LILIS",wall:"#e0c9a8",roof:"#94455e"},
+ {x:99,y:32,w:8,h:6,type:"rumah",label:"RUMAH PAK JOKO",wall:"#c9a87a",roof:"#40513b"},
+ {x:66,y:44,w:7,h:5,type:"gudang",label:"GUDANG KAYU",wall:"#7a5a3d",roof:"#4a3a2a"}];
+const objects=[]; /* {kind,x,y,...} x,y px kaki objek */
+function addObj(kind,tx,ty,extra){objects.push(Object.assign({kind,x:tx*T+8,y:ty*T+14,tx,ty},extra||{}))}
 function genMap(){
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
-  let t=hash(x,y)>.5?0:1;
-  if(y<5+Math.round(hash(x,3)*3)||x<3+Math.round(hash(7,y)*2))t=8; /* tebing utara & barat */
-  /* danau organik: tiga gumpalan menyatu */
+  let t=hash(x,y)>.45?0:1;
+  if(y<4+Math.round(hash(x,3)*3)||x<3+Math.round(hash(7,y)*2)||y>MH-4-Math.round(hash(x,9)*2))t=8;
   const lake=(cx,cy,rx,ry)=>{const dx=(x-cx)/rx,dy=(y-cy)/ry;
-    return dx*dx+dy*dy+ (hash(x>>1,y>>1)-.5)*.35<1};
-  if(lake(34,29,19,13)||lake(22,22,10,8)||lake(46,37,11,8))t=4;
-  if(lake(34,29,12,8))t=5;
-  /* pulau kecil di tengah danau */
-  const ix=(x-34)/4.2,iy=(y-28)/3; if(ix*ix+iy*iy<1)t=hash(x,y)>.4?0:2;
-  /* sungai berkelok ke timur, melebar jadi muara */
-  const riverY=40+Math.round(Math.sin((x-50)/9)*4+(x-50)*.08);
-  if(x>=50&&Math.abs(y-riverY)<=(x>80?4:2))t=x>80?7:6;
-  if(x>=88&&Math.abs(y-riverY)<=6)t=7;
-  /* ladang bunga selatan */
-  if(y>50&&x>18&&x<44&&hash(x,y)>.45)t=2;
+   return dx*dx+dy*dy+(hash(x>>1,y>>1)-.5)*.32<1};
+  if(lake(29,30,21,16)||lake(18,20,10,8)||lake(42,38,10,8))t=4;
+  if(lake(29,30,13,9))t=5;
+  const ix=(x-23)/3.6,iy=(y-23)/2.6; if(ix*ix+iy*iy<1)t=0; /* pulau kecil bersalju */
+  const riverY=52+Math.round(Math.sin((x-46)/10)*3+(x-46)*.05);
+  if(x>=44&&Math.abs(y-riverY)<=(x>88?4:2))t=x>88?7:6;
+  if(x>=96&&Math.abs(y-riverY)<=6)t=7;
+  /* jalan desa dibersihkan dari salju */
+  if(y>=26&&y<=28&&x>=50)t=9;                 /* jalan utama timur-barat */
+  if(x>=63&&x<=65&&y>=16&&y<=54)t=9;          /* jalan utara-selatan */
+  if(x>=90&&x<=91&&y>=16&&y<=40)t=9;
+  if(y>=18&&y<=19&&x>=57&&x<=104)t=15;        /* trotoar depan rumah */
+  if(y>=30&&y<=31&&x>=50&&x<=66)t=15;         /* jalan ke dermaga & plaza */
+  if(x>=68&&x<=78&&y>=29&&y<=36)t=12;         /* plaza pohon natal */
+  if(x>=80&&x<=102&&y>=38&&y<=47)t=14;        /* kebun */
+  if(x>=74&&x<=76&&y>=46&&y<=58)t=11;         /* jembatan sungai */
+  if(y>=30&&y<=31&&x>=44&&x<=52)t=10;         /* dermaga ke danau */
   map[y*MW+x]=t;
  }
- /* pasir di tepi air */
- for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=tileAt(x,y);
-  if(!isWater(t)&&t!==8&&(isWater(tileAt(x+1,y))||isWater(tileAt(x-1,y))||isWater(tileAt(x,y+1))||isWater(tileAt(x,y-1))))
-   if(t!==2||hash(x,y)>.5)map[y*MW+x]=3;}
- /* pondok kecil barat daya + tanahnya */
- for(let y=44;y<49;y++)for(let x=10;x<17;x++)map[y*MW+x]=12;
- /* jalan tanah: pondok -> dermaga -> ladang -> jembatan sungai */
- const path=(x0,y0,x1,y1)=>{let x=x0,y=y0;while(x!==x1||y!==y1){
-   if(!isWater(tileAt(x,y)))map[y*MW+x]=9;
-   if(x!==x1)x+=Math.sign(x1-x);else y+=Math.sign(y1-y)}};
- path(16,46,30,46);path(30,46,30,43);path(16,48,28,54);path(30,46,52,46);
- path(52,46,66,46);path(66,46,66,44);
- /* dermaga kayu menjorok ke danau dari selatan */
- for(let y=38;y<44;y++){map[y*MW+30]=10;map[y*MW+31]=10}
- /* jembatan di atas sungai */
- const by=40+Math.round(Math.sin((66-50)/9)*4+(66-50)*.08);
- for(let y=by-3;y<=by+3;y++){map[y*MW+66]=11;map[y*MW+67]=11}
- /* pohon, batu, alang-alang, teratai, rumput liar */
- for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){const t=tileAt(x,y),h=hash(x*31+7,y*17+3),forest=(x>56&&y<32)||(x<15&&y>28&&y<42)||(y>52&&x>46);
-  if((t===0||t===1)&&h>(forest?.76:.9)&&!(x>8&&x<19&&y>42&&y<51))trees.push({x,y,k:h>.95?1:0});
-  else if((t===0||t===1||t===3)&&h<.018)rocks.push({x,y});
-  else if(t===3&&h>.55)reeds.push({x,y});
-  else if((t===4||t===6)&&h>.93)lilies.push({x,y});
-  else if((t===0||t===1||t===2)&&h>.6)tufts.push({x,y});}
- trees.push({x:34,y:27,k:1}); /* pohon besar di pulau */
+ /* tepi danau membeku: air dangkal dekat darat jadi es */
+ for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){
+  const t=map[y*MW+x];
+  if(t===4){const near=[map[y*MW+x-1],map[(y-1)*MW+x],map[y*MW+x+1],map[(y+1)*MW+x]]
+    .some(n=>!isWaterT(n)&&n!==10);
+   if(near&&hash(x,y)>.25)map[y*MW+x]=13}
+ }
+ /* bangunan menimpa tile jadi tanah padat */
+ for(const b of BUILDINGS)for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)map[y*MW+x]=15;
+ /* pohon pinus bersalju: hutan tepi + tersebar, hindari jalan/desa inti */
+ for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){
+  const t=tileAt(x,y);if(t!==0&&t!==1&&t!==8)continue;
+  const inVillage=x>54&&x<108&&y>8&&y<50;
+  const density=t===8?.5:inVillage?.035:.14;
+  if(hash(x*3+1,y*5+2)<density&&!BUILDINGS.some(b=>x>=b.x-1&&x<b.x+b.w+1&&y>=b.y-1&&y<b.y+b.h+2))
+   addObj("pine",x,y,{s:.8+hash(x,y)*.7});
+ }
+ /* ornamen desa */
+ addObj("christmas",73,32);addObj("snowman",69,34);addObj("snowman",95,30,{s:.8});
+ addObj("campfire",60,21);addObj("boat",52,36);addObj("boat",84,49,{flip:true});
+ [[55,25],[62,25],[70,25],[79,25],[88,25],[97,25],[104,25],[64,20],[64,38],[64,46],[75,46],[75,57],[53,29],[73,29]]
+  .forEach(([x,y])=>addObj("lamp",x,y));
+ [[67,30],[79,30],[67,35],[79,35],[71,17],[79,17]].forEach(([x,y])=>addObj("lampion",x,y));
+ [[58,24],[76,24],[92,29],[66,33],[84,36],[100,20]].forEach(([x,y])=>addObj("bench",x,y));
+ [[54,29,"Dermaga"],[66,25,"Plaza"],[80,37,"Kebun"],[74,45,"Jembatan"],[62,18,"Pondok"],[90,25,"Warung"]]
+  .forEach(([x,y,txt])=>addObj("sign",x,y,{txt}));
+ [[67,15],[82,16],[95,18],[65,40],[98,38]].forEach(([x,y])=>addObj("woodpile",x,y));
+ [[71,18],[72,18],[78,18],[79,18]].forEach(([x,y])=>addObj("crate",x,y));
+ [[80,18],[56,20],[87,27]].forEach(([x,y])=>addObj("barrel",x,y));
+ for(let x=80;x<=102;x+=2){addObj("fence",x,37);addObj("fence",x,48)}
+ for(let y=38;y<=47;y+=2){addObj("fence",79,y);addObj("fence",103,y)}
+ for(let x=56;x<=66;x+=2)addObj("fence",x,23);
+ [[70,34],[76,34],[72,35],[75,33]].forEach(([x,y])=>addObj("gift",x,y));
+ addObj("sled",67,36);addObj("well",85,30);addObj("mailbox",66,18);addObj("mailbox",81,18);
+ [[50,33],[54,33],[46,27]].forEach(([x,y])=>addObj("reeds",x,y));
 }
 genMap();
-const treeSet=new Set(trees.map(t=>t.x+","+t.y));
-function solidAt(px,py){const tx=Math.floor(px/T),ty=Math.floor(py/T),t=tileAt(tx,ty);
- if(isWater(t)||t===8)return true;
- if(treeSet.has(tx+","+ty))return true;
- if(tx>=11&&tx<=15&&ty>=44&&ty<=47)return true; /* pondok */
- return false}
-
-/* ================= GAME STATE ================= */
-const cv=$("game"),ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=false;
-const player={x:17.5*T,y:46.5*T,dir:"right",frame:-1,frameT:0,moving:false};
-let state="explore"; /* explore|charge|castFly|wait|bite|reel|jump|card */
-let cam={x:0,y:0}, keys={}, joyVec={x:0,y:0}, actionHeld=false;
-let charge=0,chargeDir=1,bobber=null,flyT=0,waitT=0,biteT=0,spot="danau";
-let reel=null,caught=null,jumpT=0,particles=[],fireflies=[];
-for(let i=0;i<36;i++)fireflies.push({x:Math.random()*MW*T,y:Math.random()*MH*T,p:Math.random()*9});
-const DIRV={down:[0,1],up:[0,-1],left:[-1,0],right:[1,0]};
-function nearestWater(){const[dx,dy]=DIRV[player.dir];
- for(let d=14;d<=30;d+=8){const tx=Math.floor((player.x+dx*d)/T),ty=Math.floor((player.y+dy*d)/T);
-  const t=tileAt(tx,ty);if(isWater(t))return t===6?"sungai":t===7?"muara":"danau"}
- for(const[dx2,dy2]of[[1,0],[-1,0],[0,1],[0,-1]]){
-  const t=tileAt(Math.floor(player.x/T)+dx2,Math.floor(player.y/T)+dy2);
-  if(isWater(t))return t===6?"sungai":t===7?"muara":"danau"}
- return null}
-function toast(msg){const el=$("toast");el.textContent=msg;el.style.opacity=1;
- clearTimeout(toast._t);toast._t=setTimeout(()=>el.style.opacity=0,2600)}
-function setHint(m){if($("hint").textContent!==m)$("hint").textContent=m}
-function updateHud(){$("pName").textContent=S.name;
- $("pTitle").textContent="Lv"+S.level+" · "+titleOf(S.level);
- $("xpfill").style.width=clamp(S.xp/xpNeed(S.level)*100,0,100)+"%";
- $("coins").textContent="◆ "+fmt(S.coins)+" · umpan "+S.bait}
-
-/* ================= FISHING ================= */
-function rollFish(habitat){
- const pool=FISH.filter(f=>f.habitat===habitat);
- const baitBonus=S.bait>0?1:0.55;
- let total=0;const weights=pool.map(f=>{let w=RAR[f.rarity].w;
-  if(RAR[f.rarity].diff>=2)w*=baitBonus;total+=w;return w});
- let r=Math.random()*total;
- for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0)return pool[i]}
- return pool[0]}
-function actionDown(){if(actionHeld)return;actionHeld=true;$("actionBtn").classList.add("held");
- if(anyOverlay())return;
- if(state==="explore"){const w=nearestWater();
-  if(w){spot=w;state="charge";charge=0;chargeDir=1;$("charge").style.display="block"}
-  else setHint("Dekati air dulu — danau, sungai, atau muara.")}
- else if(state==="bite")startReel();
+const solidRects=[];
+for(const b of BUILDINGS)solidRects.push({x:b.x*T+2,y:b.y*T+18,w:b.w*T-4,h:b.h*T-20});
+for(const o of objects){
+ if(o.kind==="pine")solidRects.push({x:o.x-4,y:o.y-8,w:8,h:8});
+ if(o.kind==="christmas")solidRects.push({x:o.x-10,y:o.y-10,w:20,h:10});
+ if(o.kind==="snowman"||o.kind==="well"||o.kind==="campfire"||o.kind==="lamp"||o.kind==="lampion")
+  solidRects.push({x:o.x-5,y:o.y-6,w:10,h:6});
+ if(o.kind==="fence")solidRects.push({x:o.x-8,y:o.y-6,w:16,h:5});
+ if(o.kind==="boat")solidRects.push({x:o.x-14,y:o.y-8,w:28,h:9});
 }
-function actionUp(){actionHeld=false;$("actionBtn").classList.remove("held");
- if(state==="charge")castLine()}
-function castLine(){$("charge").style.display="none";sfx("cast");
- const[dx,dy]=DIRV[player.dir],dist=30+charge*54;
- const tx=player.x+dx*dist,ty=player.y+dy*dist;
- bobber={x:player.x+dx*10,y:player.y-16,fx:player.x+dx*10,fy:player.y-16,tx,ty,t:0};
- state="castFly";flyT=0}
-function splash(x,y,n=14,col="#cfeef2"){for(let i=0;i<n;i++)
- particles.push({x,y,vx:(Math.random()-.5)*46,vy:-Math.random()*52-12,life:.55,col,s:Math.random()>.5?2:1})}
-function startReel(){const sp=rollFish(spot);if(S.bait>0)S.bait--;
- const d=RAR[sp.rarity].diff;
- reel={sp,fishY:.5,target:.5,zoneY:.5,
-  zoneH:clamp(.46-d*.035+RODS[S.rod].zone,.24,.62), /* common: zona 46% tinggi bar */
-  fishSpeed:.22+d*.085,                              /* ikan common bergerak lambat */
-  progress:38,grace:1.4,t:0,retarget:0};
- state="reel";$("reel").classList.add("open");$("reelLabel").classList.add("open");
- $("reelFish").src=fishImg(sp);sfx("bite");updateHud();save()}
-function endReel(ok){$("reel").classList.remove("open");$("reelLabel").classList.remove("open");
- if(ok){state="jump";jumpT=0;sfx("catch");
-  const sp=reel.sp,grams=Math.round(sp.wMin+Math.random()*(sp.wMax-sp.wMin));
-  const sizeF=(grams-sp.wMin)/Math.max(1,sp.wMax-sp.wMin);
-  const value=Math.max(1,Math.round(sp.value*(0.6+sizeF*0.9)));
-  caught={sp,grams,value,xp:RAR[sp.rarity].xp+Math.round(sizeF*6),isNew:!S.dex[sp.id]};
-  S.inventory.push({id:sp.id,grams,value});
-  S.dex[sp.id]=(S.dex[sp.id]||0)+1;save();
- }else{state="explore";bobber=null;sfx("escape");setHint("Ikannya lepas… coba lempar lagi, santai saja.")}
- reel=null}
-function showCaught(){state="card";const{sp,grams,value,xp,isNew}=caught;
- $("caughtHead").textContent=isNew?"Spesies baru!":"Dapat ikan!";
- const rar=RAR[sp.rarity];$("caughtRar").textContent=rar.name;
- $("caughtRar").style.background=rar.color;
- $("caughtImg").src=fishImg(sp);$("caughtName").textContent=sp.name;
- $("caughtSub").textContent={danau:"dari Danau Senja",sungai:"dari sungai",muara:"dari muara"}[sp.habitat];
- const kg=grams>=1000?(grams/1000).toLocaleString("id-ID",{maximumFractionDigits:2})+" kg":fmt(grams)+" gr";
- $("caughtChips").innerHTML=`<span class="chip">${kg}</span><span class="chip">Nilai ◆ ${fmt(value)}</span>`+
-  `<span class="chip">XP +${xp}</span>${isNew?'<span class="chip">Koleksi baru!</span>':""}`;
- $("caught").classList.add("open");gainXp(xp)}
-$("caughtOk").onclick=()=>{$("caught").classList.remove("open");state="explore";bobber=null;sfx("click")};
-
-/* ================= UPDATE ================= */
-function update(dt){
- /* gerak */
- let mx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+joyVec.x;
- let my=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0)+joyVec.y;
- const canMove=state==="explore"&&!anyOverlay();
- player.moving=canMove&&(Math.abs(mx)>.15||Math.abs(my)>.15);
- if(player.moving){const len=Math.hypot(mx,my);mx/=len;my/=len;
-  if(Math.abs(mx)>Math.abs(my))player.dir=mx>0?"right":"left";
-  else player.dir=my>0?"down":"up";
-  const sp=64*dt;
-  if(!solidAt(player.x+mx*sp,player.y))player.x+=mx*sp;
-  if(!solidAt(player.x,player.y+my*sp))player.y+=my*sp;
-  player.frameT+=dt;if(player.frameT>.16){player.frameT=0;player.frame=(player.frame+1)%4}
- }else player.frame=-1;
- /* mancing */
- if(state==="charge"){charge+=chargeDir*dt*1.15;
-  if(charge>=1){charge=1;chargeDir=-1}if(charge<=0){charge=0;chargeDir=1}
-  $("chargeFill").style.width=(charge*100)+"%"}
- else if(state==="castFly"){flyT+=dt/.65;const t=clamp(flyT,0,1);
-  bobber.x=lerp(bobber.fx,bobber.tx,t);
-  bobber.y=lerp(bobber.fy,bobber.ty,t)-Math.sin(t*Math.PI)*34;
-  if(flyT>=1){const t2=tileAt(Math.floor(bobber.tx/T),Math.floor(bobber.ty/T));
-   if(isWater(t2)){spot=t2===6?"sungai":t2===7?"muara":"danau";
-    state="wait";waitT=1.4+Math.random()*2.6;splash(bobber.tx,bobber.ty);sfx("splash")}
-   else{state="explore";bobber=null;setHint("Pelampung jatuh di darat. Arahkan ke air, tahan lebih lama buat lemparan jauh.")}}}
- else if(state==="wait"){waitT-=dt;
-  if(waitT<=0){state="bite";biteT=1.9;sfx("bite");splash(bobber.tx,bobber.ty,10);
-   $("actionBtn").classList.add("ready")}}
- else if(state==="bite"){biteT-=dt;
-  if(biteT<=0){state="explore";bobber=null;$("actionBtn").classList.remove("ready");
-   setHint("Ikan kabur sebelum ditarik. Lempar lagi saja.")}}
- else if(state==="reel"&&reel){const r=reel;r.t+=dt;r.retarget-=dt;
-  if(r.retarget<=0){r.retarget=.8+Math.random()*.9;
-   r.target=clamp(r.fishY+(Math.random()-.5)*(.55+RAR[r.sp.rarity].diff*.1),.06,.94)}
-  const dy=r.target-r.fishY,step=r.fishSpeed*dt;
-  r.fishY+=clamp(dy,-step,step);
-  r.zoneY=clamp(r.zoneY+(actionHeld?.8:-.52)*dt,r.zoneH/2,1-r.zoneH/2);
-  const inZone=Math.abs(r.fishY-r.zoneY)<=r.zoneH/2;
-  if(inZone)r.progress+=42*dt;
-  else if(r.t>r.grace)r.progress-=(5+RAR[r.sp.rarity].diff*1.7)*dt;
-  r.progress=clamp(r.progress,0,100);
-  $("reelZone").style.height=(r.zoneH*100)+"%";
-  $("reelZone").style.bottom=((r.zoneY-r.zoneH/2)*100)+"%";
-  $("reelFish").style.bottom=(r.fishY*100)+"%";
-  $("reelFill").style.height=r.progress+"%";
-  if(r.progress>=100)endReel(true);else if(r.progress<=0)endReel(false)}
- else if(state==="jump"){jumpT+=dt/.95;
-  if(jumpT>=1)showCaught()}
- /* partikel & kunang-kunang */
- particles=particles.filter(p=>(p.life-=dt)>0);
- for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=150*dt}
- for(const f of fireflies){f.p+=dt;f.x+=Math.sin(f.p)*6*dt;f.y+=Math.cos(f.p*.8)*4*dt}
- /* hint kontekstual + label tombol */
- const btn=$("actionBtn");
- if(state==="explore"){btn.textContent="MANCING";btn.classList.remove("ready");
-  const w=nearestWater();
-  setHint(w?`Spot ${w} — tahan ${document.body.classList.contains("touch")?"tombol MANCING":"Space"} buat lempar kail.`
-           :"Jelajahi sendiri: danau di utara, sungai & muara di timur. WASD/panah buat jalan.")}
- else if(state==="charge"){btn.textContent="LEPAS!";setHint("Lepas buat melempar — makin penuh, makin jauh.")}
- else if(state==="wait"){btn.textContent="…";setHint("Menunggu ikan menyambar…")}
- else if(state==="bite"){btn.textContent="TARIK!";setHint("Nyangkut! Tekan sekarang!")}
- else if(state==="reel"){btn.textContent="TAHAN";btn.classList.remove("ready");
-  setHint("Jaga ikan tetap di zona hijau sampai meter penuh.")}
- cam.x=clamp(player.x-240,0,MW*T-480);cam.y=clamp(player.y-150,0,MH*T-270);
+function blocked(x,y){
+ const tx=Math.floor(x/T),ty=Math.floor(y/T),t=tileAt(tx,ty);
+ if(isWaterT(t)||t===13||t===8)return true;
+ for(const r of solidRects)if(x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h)return true;
+ return false;
 }
-
-/* ================= RENDER (resolusi internal 480x270, upscale pixelated) ================= */
-const TILE_COL={0:"#6f9e52",1:"#5f8f47",2:"#79a857",3:"#e0c491",4:"#2e7d8c",5:"#256b7d",
- 6:"#35909b",7:"#2a6b7d",8:"#6e5a52",9:"#b08a5e",10:"#8a6238",11:"#9a7040",12:"#a87e54"};
-function drawTile(tx,ty,sx,sy,time){
- const t=tileAt(tx,ty),h=hash(tx,ty);
- pxRect(ctx,sx,sy,16,16,TILE_COL[t]);
- if(t===0||t===1){for(let i=0;i<4;i++){const gx=sx+((hash(tx*3+i,ty)*14)|0),gy=sy+((hash(tx,ty*3+i)*14)|0);
-   pxRect(ctx,gx,gy,1,2,h>.5?"#86b364":"#4f7d3c")}}
- else if(t===2){const cols=["#e88bb0","#f2d06b","#e8e0f0","#e07a4a"];
-   for(let i=0;i<4;i++){const gx=sx+2+((hash(tx+i*9,ty)*12)|0),gy=sy+2+((hash(tx,ty+i*9)*12)|0);
-    pxRect(ctx,gx,gy,2,2,cols[(h*10+i)%4|0]);pxRect(ctx,gx,gy+2,1,2,"#4f7d3c")}}
- else if(t===3){for(let i=0;i<5;i++)pxRect(ctx,sx+((hash(tx+i,ty*2)*15)|0),sy+((hash(tx*2,ty+i)*15)|0),2,1,"#c9a96e")}
- else if(isWater(t)){
-   const ph=Math.floor(time*1.6+hash(tx,ty)*4)%4;
-   pxRect(ctx,sx+2+ph*2,sy+4+((h*8)|0),5,1,"rgba(190,235,240,.55)");
-   pxRect(ctx,sx+8-ph,sy+11-((h*5)|0),4,1,"rgba(150,210,220,.4)");
-   if(t===5)pxRect(ctx,sx,sy+14,16,2,"rgba(10,40,55,.35)");
-   /* buih tepi */
-   if(!isWater(tileAt(tx,ty-1)))pxRect(ctx,sx,sy,16,2,"rgba(240,250,248,.75)");
-   if(!isWater(tileAt(tx,ty+1)))pxRect(ctx,sx,sy+14,16,2,"rgba(240,250,248,.6)");
-   if(!isWater(tileAt(tx-1,ty)))pxRect(ctx,sx,sy,2,16,"rgba(240,250,248,.55)");
-   if(!isWater(tileAt(tx+1,ty)))pxRect(ctx,sx+14,sy,2,16,"rgba(240,250,248,.55)");
-   /* pantulan senja */
-   if(hash(tx,ty*5)>.8)pxRect(ctx,sx+3+ph,sy+7,6,1,"rgba(255,178,107,.5)");
+/* tanah diprarender */
+const groundCv=document.createElement("canvas");groundCv.width=MW*T;groundCv.height=MH*T;
+function renderGround(){
+ const c=groundCv.getContext("2d");
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+  const t=map[y*MW+x],pxx=x*T,pyy=y*T,h=hash(x,y);
+  let col;
+  if(t===0)col=h>.5?"#eef4fa":"#e6eff7";
+  else if(t===1)col="#dbe8f2";
+  else if(t===4)col="#3d7a94";else if(t===5)col="#2c5f7d";
+  else if(t===6)col="#4a8aa8";else if(t===7)col="#3d7d8f";
+  else if(t===8)col="#cfdfec";
+  else if(t===9)col="#9a8a76";else if(t===15)col="#cbb99c";
+  else if(t===12)col="#b8c4d4";else if(t===14)col=h>.5?"#8a7358":"#96805f";
+  else if(t===13)col="#cfe8f4";
+  else if(t===10||t===11)col="#8a6a4a";
+  else col="#eef4fa";
+  px(c,pxx,pyy,T,T,col);
+  if(t===0||t===1||t===8){ /* kilau salju + jejak */
+   if(h>.72)px(c,pxx+3+(h*40|0)%9,pyy+4+(h*70|0)%8,2,1,"#ffffff");
+   if(h<.14)px(c,pxx+4,pyy+9,3,2,"#c9d9e8");
+   if(h>.93){px(c,pxx+7,pyy+6,2,4,"#2e5a3e");px(c,pxx+6,pyy+4,4,3,"#ffffff")}}
+  if(t===9){px(c,pxx,pyy,T,2,"#eef4fa");px(c,pxx,pyy+T-2,T,2,"#eef4fa");
+   if(x%2===0)px(c,pxx+2,pyy+7,7,2,"#e8e0cc");
+   if(h>.6)px(c,pxx+3,pyy+4,4,2,"#8a7a64")}
+  if(t===15){px(c,pxx+1,pyy+1,6,3,"#d8c8ac");px(c,pxx+9,pyy+8,6,3,"#d8c8ac");
+   if(h>.55)px(c,pxx+2,pyy+10,5,2,"#ffffff")}
+  if(t===12){px(c,pxx,pyy,T,1,"#9fb2c9");px(c,pxx,pyy,1,T,"#9fb2c9");
+   if(h>.5)px(c,pxx+3,pyy+3,5,3,"#ffffff")}
+  if(t===14){px(c,pxx,pyy,T,3,"#eef4fa");px(c,pxx,pyy+13,T,3,"#dbe8f2");
+   px(c,pxx,pyy+5,T,2,"#5a4630");px(c,pxx,pyy+10,T,2,"#5a4630");
+   if(h>.35){px(c,pxx+4,pyy+5,3,4,"#4a7a3e");px(c,pxx+3,pyy+4,5,2,"#ffffff")}
+   if(h>.8)px(c,pxx+10,pyy+11,3,3,"#c96a3d")}
+  if(isWaterT(t)){
+   px(c,pxx,pyy,T,1,shade(col,1.15));
+   if(h>.62)px(c,pxx+2+(h*50|0)%8,pyy+5+(h*90|0)%7,5,1,"rgba(220,240,250,.55)");
+   if(h<.1)px(c,pxx+6,pyy+8,4,2,"rgba(255,255,255,.35)")}
+  if(t===13){px(c,pxx+2,pyy+4,9,1,"#ffffff");px(c,pxx+5,pyy+10,7,1,"#a8d0e4");
+   if(h>.5)px(c,pxx+3,pyy+7,4,1,"#ffffff")}
+  if(t===10||t===11){px(c,pxx,pyy,T,2,"#a87f56");px(c,pxx,pyy+7,T,2,"#75552f");
+   px(c,pxx+7,pyy,2,T,"#75552f");px(c,pxx+1,pyy+1,5,1,"#ffffff");
+   if(t===11){px(c,pxx,pyy,2,T,"#5a4632");px(c,pxx+T-2,pyy,2,T,"#5a4632")}}
  }
- else if(t===8){pxRect(ctx,sx,sy,16,4,"#857065");pxRect(ctx,sx,sy+4,16,2,"#54423c");
-   pxRect(ctx,sx+3+((h*8)|0),sy+8,4,3,"#5d4a42");pxRect(ctx,sx+10,sy+11,3,2,"#7d665c");
-   if(!isWater(tileAt(tx,ty+1))&&tileAt(tx,ty+1)!==8)pxRect(ctx,sx,sy+14,16,2,"#3d2f2a")}
- else if(t===9||t===12){for(let i=0;i<4;i++)
-   pxRect(ctx,sx+((hash(tx+i*4,ty)*14)|0),sy+((hash(tx,ty+i*4)*14)|0),2,1,"#96754e")}
- else if(t===10||t===11){pxRect(ctx,sx,sy,16,2,"#6e4c2a");pxRect(ctx,sx,sy+7,16,1,"#75522e");
-   pxRect(ctx,sx,sy+14,16,2,"#5f4124");pxRect(ctx,sx+2,sy+3,2,2,"#4a341e");pxRect(ctx,sx+12,sy+10,2,2,"#4a341e")}
+ /* pagar dermaga */
+ const c2=c;
+ for(let x=44;x<=52;x++){px(c2,x*T,30*T-3,3,7,"#5a4632");px(c2,x*T,32*T-2,3,7,"#5a4632")}
+ px(c2,44*T,30*T-2,9*T,2,"#75552f");
 }
-function drawTree(sx,sy,k,time){
- pxRect(ctx,sx+6,sy+10,4,7,"#5a4030");pxRect(ctx,sx+7,sy+10,1,7,"#75543c");
- const sway=Math.sin(time*1.2+sx*.05)>0.6?1:0;
- const greens=k?["#2e5d3a","#3d7a4a","#57a05e"]:["#3a6e42","#4c8a52","#6cae66"];
- const rows=k?[[4,2,8],[2,4,12],[1,7,14],[2,10,12]]:[[5,1,6],[3,3,10],[2,6,12],[3,9,10]];
- rows.forEach((r,i)=>{pxRect(ctx,sx+r[0]+sway,sy+r[1]-4,r[2],4,greens[Math.min(i,2)]);
-   pxRect(ctx,sx+r[0]+sway,sy+r[1]-4,r[2],1,shade(greens[Math.min(i,2)],1.25))});
- pxRect(ctx,sx+4+sway,sy+1,2,2,"#ffb26b");pxRect(ctx,sx+10+sway,sy+4,2,2,"#e07a4a");
+renderGround();
+
+/* ================= GAMBAR BANGUNAN & ORNAMEN ================= */
+let smokeP=[];
+function drawBuilding(c,b,time,night){
+ const x=b.x*T,y=b.y*T,w=b.w*T,h=b.h*T;
+ px(c,x+3,y+h-4,w-2,5,"rgba(30,40,70,.28)");
+ px(c,x+4,y+26,w-8,h-26,b.wall);
+ for(let i=0;i<w-8;i+=12)px(c,x+4+i,y+26,2,h-26,shade(b.wall,.86));
+ px(c,x+4,y+h-8,w-8,4,shade(b.wall,.7));
+ /* atap bersalju */
+ for(let i=0;i<16;i++){const inset=i*1.4;
+  px(c,x+inset,y+26-i,w-inset*2,2,i<4?"#ffffff":shade(b.roof,1-i*.02))}
+ px(c,x+6,y+8,w-12,4,"#ffffff");px(c,x+10,y+5,w-20,3,"#ffffff");
+ /* cerobong + asap */
+ const chx=x+w-24;px(c,chx,y+2,9,16,"#7a4a3d");px(c,chx-1,y,11,4,"#ffffff");
+ if(Math.random()<.25)smokeP.push({x:chx+4,y:y-2,r:2+Math.random()*2,vy:-9-Math.random()*6,vx:3+Math.random()*4,life:2.4});
+ /* jendela menyala sore/malam */
+ const winCol=night?"#ffd76e":"#bfe3f2";
+ const wins=b.type==="warung"?[14,34,54]:[14,w-30];
+ for(const wx of wins){px(c,x+wx,y+36,14,15,"#4a3a2a");px(c,x+wx+2,y+38,10,11,winCol);
+  px(c,x+wx+6,y+38,2,11,"#4a3a2a");px(c,x+wx+2,y+42,10,2,"#4a3a2a");
+  px(c,x+wx,y+34,14,3,"#ffffff");
+  if(night)px(c,x+wx-3,y+33,20,21,"rgba(255,200,90,.16)")}
+ /* pintu */
+ const dx=x+w/2-8;px(c,dx,y+h-28,16,28,"#5a3d26");px(c,dx+2,y+h-26,12,24,"#75552f");
+ px(c,dx+11,y+h-15,3,3,"#ffd76e");px(c,dx-2,y+h-30,20,3,"#ffffff");
+ /* papan nama */
+ c.font="bold 8px monospace";c.textAlign="center";
+ const tw=c.measureText(b.label).width+10;
+ px(c,x+w/2-tw/2,y+27,tw,11,"#4a3a2a");px(c,x+w/2-tw/2,y+27,tw,2,"#ffffff");
+ c.fillStyle="#ffe9c4";c.fillText(b.label,x+w/2,y+35);
+ if(b.type==="warung"){
+  /* tenda + meja dagangan + lampion + lampu */
+  for(let i=0;i<w-16;i+=10)px(c,x+8+i,y+h-2,10,7,(i/10)%2?"#c0392b":"#f6ead2");
+  px(c,x+8,y+h-4,w-16,3,"#ffffff");
+  px(c,x+12,y+h+5,w-24,4,"#8a6a4a");
+  const goods=["#c96a3d","#8fd45e","#ffd76e","#c94f6d","#7fd4ea","#e8e0cc"];
+  goods.forEach((g,i)=>{px(c,x+16+i*13,y+h,9,6,g);px(c,x+17+i*13,y+h-2,7,2,"#ffffff")});
+  for(let i=0;i<5;i++){const lx=x+14+i*(w-28)/4,ly=y+h+13+Math.sin(time*2+i)*1.5;
+   px(c,lx,ly,2,3,"#4a3a2a");px(c,lx-3,ly+3,8,8,i%2?"#ff9e3d":"#c94f6d");
+   px(c,lx-1,ly+5,4,4,"#ffe9a8");
+   if(night)px(c,lx-8,ly-2,18,18,"rgba(255,170,80,.20)")}
+ }
+ if(b.type==="pondok"){
+  px(c,x+10,y+h+2,20,3,"#8a6a4a"); /* teras */
+  px(c,x+w-26,y+40,12,10,"#2e6b8a");px(c,x+w-24,y+42,8,6,"#bfe3f2"); /* cermin jendela */
+ }
 }
-function drawHut(sx,sy,time){
- /* pondok kayu 5x4 tile di (11,44) */
- pxRect(ctx,sx,sy+22,80,34,"#8a6238");
- for(let i=0;i<5;i++)pxRect(ctx,sx,sy+26+i*6,80,1,"#75522e");
- pxRect(ctx,sx-4,sy+8,88,16,"#7a3b2e");pxRect(ctx,sx-4,sy+8,88,3,"#94492f");
- for(let i=0;i<8;i++)pxRect(ctx,sx+i*11,sy+12,2,10,"#65301f");
- pxRect(ctx,sx+34,sy+32,13,24,"#4a341e");pxRect(ctx,sx+43,sy+43,2,2,"#ffd76e");
- const glow=Math.sin(time*3)>0?"#ffd76e":"#ffbe4d";
- pxRect(ctx,sx+10,sy+30,12,11,glow);pxRect(ctx,sx+15,sy+30,2,11,"#5a4030");pxRect(ctx,sx+10,sy+35,12,1,"#5a4030");
- pxRect(ctx,sx+58,sy+30,12,11,glow);pxRect(ctx,sx+63,sy+30,2,11,"#5a4030");
- pxRect(ctx,sx+62,sy-2,7,12,"#6e5a52"); /* cerobong + asap pixel */
- const ph=Math.floor(time*2)%3;
- pxRect(ctx,sx+63,sy-6-ph*3,4,3,"rgba(240,235,230,.8)");
- pxRect(ctx,sx+65,sy-11-ph*3,5,3,"rgba(240,235,230,.55)");
+function drawPine(c,o,time){
+ const s=o.s||1,x=o.x,y=o.y;
+ px(c,x-8*s,y-2,16*s,3,"rgba(30,40,70,.25)");
+ px(c,x-2*s,y-8*s,4*s,8*s,"#5a3d26");
+ const layers=[[15,10],[12,18],[9,26],[6,33]];
+ layers.forEach(([w,hh],i)=>{
+  const ly=y-hh*s;
+  for(let r=0;r<8*s;r++){const ww=w*s*(1-r/(10*s));
+   px(c,x-ww/2,ly+r,ww,1.6,i%2?"#2e5a3e":"#356b48")}
+  px(c,x-w*s/2,ly,w*s*.55,2.2,"#ffffff");
+  px(c,x+1,ly+2,w*s*.3,1.6,"#e8f2fa");
+ });
+ px(c,x-1,y-38*s,2,3,"#ffffff");
 }
-function drawRodAndLine(time){
- if(state==="explore"||state==="card")return;
- const[dx,dy]=DIRV[player.dir];
- const hx=player.x-cam.x+(player.dir==="left"?-6:6),hy=player.y-cam.y-12;
- let tipX,tipY;
- if(state==="charge"){const a=-2.2+charge*.9;
-  tipX=hx+Math.cos(a)*(dx||.4)*26;tipY=hy+Math.sin(a)*26-8}
- else if(bobber){const bend=state==="reel"?7+Math.sin(time*22)*2:state==="bite"?5:3;
-  tipX=lerp(hx,bobber.x-cam.x,.42);tipY=hy-24+bend}
- else{tipX=hx+dx*22;tipY=hy-22}
- /* joran: segmen pixel melengkung */
- const steps=14;
- for(let i=0;i<=steps;i++){const t=i/steps;
-  const bendY=Math.sin(t*Math.PI)*(state==="reel"?5:2);
-  pxRect(ctx,lerp(hx,tipX,t),lerp(hy,tipY,t)+bendY,2,2,i<3?"#4a341e":"#8a6238")}
- if(bobber&&(state==="castFly"||state==="wait"||state==="bite"||state==="reel"||state==="jump")){
-  const bx=bobber.x-cam.x,by=(state==="castFly"?bobber.y:bobber.ty)-cam.y;
-  /* senar */
-  for(let i=0;i<=20;i++){const t=i/20;
-   pxRect(ctx,lerp(tipX,bx,t),lerp(tipY,by,t)+Math.sin(t*Math.PI)*6,1,1,"rgba(255,248,230,.85)")}
-  if(state!=="jump"){
-   const dip=state==="bite"?3:Math.sin(time*3)*1;
-   pxRect(ctx,bx-2,by-3+dip,5,3,"#e84a3a");pxRect(ctx,bx-2,by-1+dip,5,2,"#fff3df");
-   pxRect(ctx,bx,by-6+dip,1,3,"#33241a");
-   if(state==="wait"&&Math.floor(time*2)%2===0){
-     ctx.strokeStyle="rgba(220,245,248,.7)";ctx.lineWidth=1;
-     ctx.strokeRect(bx-6.5,by-2.5,13,5)}
-   if(state==="bite"){pxRect(ctx,bx-1,by-20,3,8,"#ffd76e");pxRect(ctx,bx-1,by-10,3,3,"#ffd76e");
-     ctx.strokeStyle="#ffd76e";ctx.strokeRect(bx-1.5,by-20.5,3,8)}
+function drawObject(c,o,time,night){
+ const x=o.x,y=o.y;
+ switch(o.kind){
+ case "pine":drawPine(c,o,time);break;
+ case "christmas":{
+  px(c,x-16,y-2,32,4,"rgba(30,40,70,.3)");
+  px(c,x-3,y-12,6,12,"#5a3d26");
+  [[40,14],[32,30],[23,45],[14,58]].forEach(([w,hh],i)=>{
+   const ly=y-hh;
+   for(let r=0;r<15;r++){const ww=w*(1-r/20);px(c,x-ww/2,ly+r,ww,1.6,i%2?"#2e6b48":"#35805a")}
+   px(c,x-w/2,ly,w*.5,2.4,"#ffffff")});
+  const cols=["#ff5a5a","#ffd76e","#7fd4ea","#ff9ee2","#8fd45e"];
+  for(let i=0;i<26;i++){const a=hash(i,7)*6.28,rr=4+hash(i,3)*17,ly=y-12-hash(i,5)*44;
+   const on=Math.sin(time*4+i*1.7)>-0.2;
+   px(c,x+Math.cos(a)*rr,ly,3,3,on?cols[i%5]:"#5a6e5a");
+   if(on&&night)px(c,x+Math.cos(a)*rr-3,ly-3,9,9,"rgba(255,220,120,.14)")}
+  /* bintang */
+  px(c,x-1,y-72,3,9,"#ffd76e");px(c,x-4,y-69,9,3,"#ffd76e");px(c,x-2,y-71,5,5,"#fff3b0");
+  break}
+ case "snowman":{const s=o.s||1;
+  px(c,x-9*s,y-2,18*s,3,"rgba(30,40,70,.25)");
+  px(c,x-8*s,y-13*s,16*s,12*s,"#ffffff");px(c,x-6*s,y-23*s,12*s,11*s,"#ffffff");
+  px(c,x-8*s,y-4*s,16*s,2*s,"#dbe8f2");
+  px(c,x-3*s,y-20*s,2,2,"#222");px(c,x+2*s,y-20*s,2,2,"#222");
+  px(c,x,y-17*s,6*s,2,"#e07a2e");
+  px(c,x-6*s,y-25*s,12*s,3,"#c0392b");px(c,x-4*s,y-30*s,8*s,6*s,"#c0392b");
+  px(c,x-5*s,y-13*s,10*s,3,"#2e6b8a");px(c,x+3*s,y-10*s,3,6*s,"#2e6b8a");
+  px(c,x-14*s,y-16*s,7*s,2,"#7a5a3d");px(c,x+7*s,y-18*s,7*s,2,"#7a5a3d");
+  px(c,x-1,y-9*s,2,2,"#222");px(c,x-1,y-6*s,2,2,"#222");break}
+ case "lamp":{
+  px(c,x-2,y-26,4,26,"#33415e");px(c,x-4,y-2,8,3,"#22242e");
+  px(c,x-5,y-33,10,8,"#22242e");px(c,x-3,y-31,6,5,night?"#ffd76e":"#c9d9e8");
+  px(c,x-6,y-35,12,3,"#ffffff");
+  if(night){px(c,x-16,y-40,32,32,"rgba(255,205,100,.15)");px(c,x-9,y-36,18,18,"rgba(255,220,140,.18)")}
+  break}
+ case "lampion":{
+  px(c,x-1,y-30,3,30,"#7a3b2e");px(c,x-8,y-31,17,2,"#7a3b2e");
+  const cols=["#c94f6d","#ff9e3d","#ffd76e"];
+  for(let i=0;i<3;i++){const lx=x-7+i*7,ly=y-29+Math.sin(time*2.4+i+x)*1.4;
+   px(c,lx,ly,2,3,"#4a3a2a");px(c,lx-3,ly+3,8,8,cols[i]);px(c,lx-1,ly+5,4,4,"#ffe9a8");
+   if(night)px(c,lx-7,ly,16,16,"rgba(255,180,90,.16)")}
+  break}
+ case "bench":
+  px(c,x-11,y-8,22,3,"#8a6a4a");px(c,x-11,y-13,22,3,"#a87f56");
+  px(c,x-11,y-14,22,2,"#ffffff");px(c,x-9,y-5,3,5,"#4a3a2a");px(c,x+6,y-5,3,5,"#4a3a2a");break;
+ case "sign":
+  px(c,x-2,y-16,4,16,"#5a3d26");
+  c.font="bold 7px monospace";c.textAlign="center";
+  const tw=Math.max(30,c.measureText(o.txt).width+8);
+  px(c,x-tw/2,y-26,tw,11,"#8a6a4a");px(c,x-tw/2,y-27,tw,2,"#ffffff");
+  c.fillStyle="#fff3df";c.fillText(o.txt,x,y-18);break;
+ case "woodpile":
+  for(let r=0;r<3;r++)for(let i=0;i<4-r;i++){
+   px(c,x-12+i*7+r*3,y-6-r*6,7,6,"#a87f56");px(c,x-11+i*7+r*3,y-5-r*6,5,4,"#d8b98a");
+   px(c,x-9+i*7+r*3,y-4-r*6,2,2,"#8a6a4a")}
+  px(c,x-13,y-20,24,3,"#ffffff");break;
+ case "crate":
+  px(c,x-7,y-12,14,12,"#a87f56");px(c,x-7,y-12,14,3,"#ffffff");
+  px(c,x-7,y-7,14,2,"#75552f");px(c,x-1,y-12,2,12,"#75552f");break;
+ case "barrel":
+  px(c,x-6,y-14,12,14,"#7a5a3d");px(c,x-6,y-15,12,3,"#ffffff");
+  px(c,x-6,y-10,12,2,"#4a3a2a");px(c,x-6,y-4,12,2,"#4a3a2a");break;
+ case "fence":
+  px(c,x-8,y-9,3,9,"#8a6a4a");px(c,x+5,y-9,3,9,"#8a6a4a");
+  px(c,x-8,y-8,16,2,"#a87f56");px(c,x-8,y-4,16,2,"#a87f56");px(c,x-8,y-10,16,2,"#ffffff");break;
+ case "gift":{const cols=["#c94f6d","#2e6b8a","#3d7a5a","#d9a441"];const g=cols[Math.abs(o.tx+o.ty)%4];
+  px(c,x-6,y-9,12,9,g);px(c,x-1,y-9,3,9,"#ffd76e");px(c,x-6,y-11,12,3,shade(g,1.2));
+  px(c,x-4,y-14,3,3,"#ffd76e");px(c,x+1,y-14,3,3,"#ffd76e");break}
+ case "sled":
+  px(c,x-12,y-4,24,3,"#c0392b");px(c,x-12,y-1,24,2,"#8a8a8a");
+  px(c,x+10,y-7,4,4,"#c0392b");px(c,x-8,y-9,12,5,"#8a6a4a");px(c,x-8,y-10,12,2,"#ffffff");break;
+ case "well":
+  px(c,x-10,y-10,20,10,"#8a94a4");px(c,x-10,y-12,20,3,"#6e7a8a");
+  px(c,x-8,y-9,16,4,"#2c4a5e");px(c,x-11,y-24,3,14,"#7a5a3d");px(c,x+8,y-24,3,14,"#7a5a3d");
+  px(c,x-13,y-27,26,4,"#7a3b2e");px(c,x-13,y-29,26,3,"#ffffff");break;
+ case "mailbox":
+  px(c,x-2,y-12,4,12,"#5a3d26");px(c,x-7,y-20,14,9,"#2e6b8a");
+  px(c,x-7,y-22,14,3,"#ffffff");px(c,x+4,y-18,3,5,"#c0392b");break;
+ case "boat":{const f=o.flip?-1:1;
+  px(c,x-16,y-3,32,3,"rgba(30,40,70,.25)");
+  for(let i=0;i<6;i++)px(c,x-15+i*1.5,y-9+i,30-i*3,2,i<2?"#a87f56":"#8a6a4a");
+  px(c,x-13,y-11,26,3,"#75552f");px(c,x-13,y-12,26,2,"#ffffff");
+  px(c,x-2,y-24,3,14,"#5a3d26");px(c,x+1,y-23,9*f,10,"#e8e0cc");
+  px(c,x+8,y-12,5,4,"#c94f6d");break}
+ case "campfire":{
+  px(c,x-11,y-2,22,3,"rgba(30,40,70,.3)");
+  for(let i=0;i<6;i++){const a=i/6*6.28;px(c,x+Math.cos(a)*9-2,y-4+Math.sin(a)*3,5,4,"#8a94a4")}
+  px(c,x-8,y-5,16,3,"#5a3d26");px(c,x-6,y-8,12,3,"#7a5a3d");
+  const fl=1+Math.sin(time*11+x)*.25;
+  px(c,x-5,y-8-9*fl,10,10*fl,"#e07a2e");px(c,x-3,y-8-13*fl,7,13*fl,"#ffb26b");
+  px(c,x-1,y-8-9*fl,3,9*fl,"#fff3b0");
+  px(c,x-18,y-26,36,30,"rgba(255,170,80,.14)");
+  if(Math.random()<.3)smokeP.push({x:x+(Math.random()*6-3),y:y-20,r:1.5,vy:-14,vx:2,life:1.4,ember:true});
+  /* panci gantung */
+  px(c,x-10,y-22,2,16,"#5a3d26");px(c,x+8,y-22,2,16,"#5a3d26");px(c,x-10,y-23,20,2,"#5a3d26");
+  px(c,x-5,y-17,10,7,"#33415e");px(c,x-5,y-18,10,2,"#8a94a4");
+  break}
+ case "reeds":
+  for(let i=0;i<5;i++){const rx=x-8+i*4,sw=Math.sin(time*2+i)*1.5;
+   px(c,rx+sw,y-16-(i%3)*4,2,16+(i%3)*4,"#5a7a4a");px(c,rx+sw-1,y-20-(i%3)*4,4,5,"#8a6a4a");
+   px(c,rx+sw-1,y-21-(i%3)*4,4,2,"#ffffff")}
+  break;
+ }
+}
+
+/* ================= NPC WARGA (bot, tanpa level) ================= */
+function npcCustom(o){return Object.assign({...DEFAULT_CUSTOM},o)}
+const NPC_DEFS=[
+ {id:"sari",name:"Bu Sari",role:"Penjaga Warung Senja",kind:"warung",x:75,y:19.5,dir:"down",
+  cu:npcCustom({hair:"sanggul",hairColor:"#3a2a1e",skin:SKINS[2],shirtModel:"batik",shirt:7,pantsModel:"rok",pants:5,hat:"none",scarf:"polos",scarfColor:"#c94f6d",blush:true})},
+ {id:"bimo",name:"Pak Bimo",role:"Petani Kebun",kind:"petani",x:88,y:42,dir:"down",
+  cu:npcCustom({hair:"pendek",skin:SKINS[3],shirtModel:"flanel",shirt:6,pants:1,hat:"jerami",scarf:"none",shoes:"boot"})},
+ {id:"ratna",name:"Bu Ratna",role:"Petani & Penjual Sayur",kind:"petani2",x:96,y:44,dir:"left",
+  cu:npcCustom({hair:"kepang",hairColor:"#2b1d16",skin:SKINS[2],shirtModel:"sweater",shirt:9,pantsModel:"rok",pants:0,hat:"kupluk",hatColor:"#3d7a5a",blush:true})},
+ {id:"joko",name:"Pak Joko",role:"Nelayan Dermaga",kind:"nelayan",x:46.5,y:29.4,dir:"left",
+  cu:npcCustom({hair:"botak",skin:SKINS[3],shirtModel:"jaket",shirt:8,pants:2,hat:"kupluk",hatColor:"#33415e",glasses:"kotak"})},
+ {id:"rt",name:"Pak RT Darma",role:"Ketua RT Desa",kind:"jalan",x:72,y:27.5,dir:"right",
+  cu:npcCustom({hair:"belah",hairColor:"#5a4632",skin:SKINS[2],shirtModel:"kemeja",shirt:5,pants:4,hat:"cap",hatColor:"#33415e",scarf:"garis",scarfColor:"#2e6b8a",glasses:"bulat"}),
+  route:[[68,27.5],[80,27.5],[80,33],[70,33],[64,27.5],[64,20]]},
+ {id:"lilis",name:"Mbak Lilis",role:"Guru & Pengurus Festival",kind:"jalan",x:66,y:32,dir:"down",
+  cu:npcCustom({hair:"panjang",hairColor:"#4a2c17",skin:SKINS[1],shirtModel:"mantel",shirt:4,pantsModel:"rok",pants:7,hat:"earmuff",hatColor:"#c94f6d",scarf:"kotak",scarfColor:"#94455e",blush:true,eyes:"bulat"}),
+  route:[[66,32],[78,32],[78,35],[68,35],[64,27.5],[70,19.5]]},
+ {id:"nenek",name:"Nek Wulan",role:"Sesepuh Desa",kind:"jalan",x:84,y:19.5,dir:"left",
+  cu:npcCustom({hair:"sanggul",hairColor:"#d9d9d9",skin:SKINS[2],shirtModel:"sweater",shirt:7,pantsModel:"rok",pants:3,hat:"none",scarf:"polos",scarfColor:"#7a4a7e",eyes:"sipit",mouth:"senyum"}),
+  route:[[84,19.5],[76,19.5],[68,19.5],[64,27.5],[72,33],[82,27.5]]},
+ {id:"dimas",name:"Dimas",role:"Warga · Kurir Sepeda",kind:"sepeda",x:58,y:26.6,dir:"right",speed:52,
+  cu:npcCustom({hair:"spiky",skin:SKINS[2],shirtModel:"hoodie",shirt:0,pantsModel:"jeans",pants:7,hat:"cap",hatColor:"#b84a2b",scarf:"garis",scarfColor:"#ffd76e",shoes:"sneakers",shoeColor:"#b84a2b"})},
+ {id:"putri",name:"Putri",role:"Warga · Bersepeda",kind:"sepeda",x:102,y:28.4,dir:"left",speed:44,
+  cu:npcCustom({hair:"kuncir",hairColor:"#7a4a21",skin:SKINS[1],shirtModel:"jaket",shirt:9,pantsModel:"jeans",pants:2,hat:"kupluk",hatColor:"#c94f6d",scarf:"polos",scarfColor:"#ffffff",eyes:"bulat",blush:true,shoes:"sneakers",shoeColor:"#e8e0cc"})},
+ {id:"ojan",name:"Bang Ojan",role:"Warga · Ojek Motor",kind:"motor",x:96,y:26.6,dir:"left",speed:88,
+  cu:npcCustom({hair:"pendek",skin:SKINS[3],shirtModel:"jaket",shirt:0,pants:4,hat:"cap",hatColor:"#22242e",scarf:"none",glasses:"hitam"})},
+ {id:"sinta",name:"Sinta",role:"Warga · Motor Antar Paket",kind:"motor",x:60,y:28.4,dir:"right",speed:76,
+  cu:npcCustom({hair:"bob",hairColor:"#8a3324",skin:SKINS[1],shirtModel:"jaket",shirt:3,pantsModel:"jeans",pants:2,hat:"kupluk",hatColor:"#d9a441",scarf:"garis",scarfColor:"#b84a2b",blush:true})},
+ {id:"eca",name:"Eca",role:"Anak Desa · Main Salju",kind:"anak",x:68,y:34.5,dir:"right",
+  cu:npcCustom({hair:"kuncir",hairColor:"#2b1d16",skin:SKINS[1],shirtModel:"jaket",shirt:10,pants:7,hat:"santa",scarf:"garis",scarfColor:"#c94f6d",eyes:"bulat",blush:true,shoes:"boot",shoeColor:"#c94f6d"})},
+ {id:"raka",name:"Raka Kecil",role:"Anak Desa · Main Salju",kind:"anak",x:78,y:34.5,dir:"left",
+  cu:npcCustom({hair:"jambul",skin:SKINS[2],shirtModel:"hoodie",shirt:1,pantsModel:"cargo",pants:3,hat:"kupluk",hatColor:"#2e6b8a",scarf:"polos",scarfColor:"#8fd45e",shoes:"boot",shoeColor:"#33415e"})},
+ {id:"tami",name:"Bu Tami",role:"Warga · Jalan Pagi",kind:"jalan",x:92,y:27.5,dir:"left",
+  cu:npcCustom({hair:"keriting",hairColor:"#2b1d16",skin:SKINS[4],shirtModel:"mantel",shirt:2,pants:0,hat:"pita",hatColor:"#ffd76e",scarf:"kotak",scarfColor:"#3d7a5a",glasses:"bulat",blush:true}),
+  route:[[92,27.5],[84,27.5],[90,33],[90,40],[98,40],[98,27.5]]},
+];
+const npcs=NPC_DEFS.map(d=>({...d,x:d.x*T,y:d.y*T,homeX:d.x*T,homeY:d.y*T,frame:-1,wp:0,t:Math.random()*4,
+ visible:true,pose:null,vx:d.dir==="left"?-1:1,shelterX:0,shelterY:0}));
+const SHELTERS={warung:[75,20.5],petani:[84,36.5],petani2:[84,36.5],nelayan:[61,37.5],jalan:[75,20.5],anak:[75,20.5]};
+function hourOf(){return Math.floor(S.minutes/60)%24}
+function timePhase(){const h=S.minutes/60;return h<5?"malam":h<10?"pagi":h<15?"siang":h<18.5?"sore":"malam"}
+function isNight(){const h=S.minutes/60;return h>=18.5||h<5.5}
+function updateNpcs(dt,time){
+ const h=S.minutes/60, night=h>=22||h<6, rain=S.weather==="hujan";
+ for(const n of npcs){
+  n.t+=dt;
+  if(night){n.visible=false;continue}
+  n.visible=true;
+  const vehicle=n.kind==="sepeda"||n.kind==="motor";
+  if(rain&&!vehicle&&SHELTERS[n.kind]){
+   const sx=SHELTERS[n.kind][0]*T,sy=SHELTERS[n.kind][1]*T;
+   moveNpcToward(n,sx,sy,34,dt);n.pose=null;continue;
+  }
+  if(n.kind==="warung"){n.x=n.homeX;n.y=n.homeY;n.dir="down";n.frame=-1;n.pose=null}
+  else if(n.kind==="petani"||n.kind==="petani2"){
+   const cyc=Math.floor(n.t/7)%3;
+   if(cyc===2){const tx=(n.kind==="petani"?92:100)*T,ty=n.homeY;
+    moveNpcToward(n,tx,ty,26,dt);if(Math.abs(n.x-tx)<3)n.pose=null}
+   else{moveNpcToward(n,n.homeX,n.homeY,26,dt);
+    if(dist(n,{x:n.homeX,y:n.homeY})<4){n.frame=-1;n.pose=cyc===0?"hoe":"water";n.dir="down"}}
+  }
+  else if(n.kind==="nelayan"){n.x=n.homeX;n.y=n.homeY;n.dir="left";n.frame=-1;n.pose="reel"}
+  else if(n.kind==="anak"){
+   const tx=n.homeX+Math.sin(n.t*.55+(n.id==="eca"?0:3.1))*38;
+   const ty=n.homeY+Math.cos(n.t*.4+(n.id==="eca"?0:2))*10;
+   if(Math.floor(n.t/3.2)%2===0)moveNpcToward(n,tx,ty,30,dt);
+   else{n.frame=-1;n.pose="snow";n.dir=n.id==="eca"?"right":"left"}
+  }
+  else if(vehicle){
+   const sp=n.speed*(rain?.55:S.weather==="salju"?.75:1);
+   n.x+=n.vx*sp*dt;
+   const laneY=(n.vx>0?28.4:26.6)*T;
+   n.y=lerp(n.y,laneY,dt*2);
+   n.dir=n.vx>0?"right":"left";n.frame=Math.floor(time*9)%4;
+   if(n.x>106*T)n.vx=-1;if(n.x<54*T)n.vx=1;
+  }
+  else if(n.route){
+   const target=n.route[n.wp%n.route.length];
+   if(moveNpcToward(n,target[0]*T,target[1]*T,30,dt)<6)n.wp++;
   }
  }
- if(state==="jump"&&caught){ /* ikan melompat keluar air ke tangan pemain */
-  const t=clamp(jumpT,0,1);
-  const jx=lerp(bobber.tx,player.x,t)-cam.x;
-  const jy=lerp(bobber.ty,player.y-18,t)-Math.sin(t*Math.PI)*46-cam.y;
-  const fc=fishCanvas(caught.sp);
-  ctx.save();ctx.translate(Math.round(jx),Math.round(jy));
-  ctx.rotate(Math.sin(t*Math.PI*2)*.5);
-  ctx.drawImage(fc,-20,-10,40,20);ctx.restore();
+}
+function moveNpcToward(n,tx,ty,sp,dt){
+ const dx=tx-n.x,dy=ty-n.y,d=Math.hypot(dx,dy);
+ if(d<3){n.frame=-1;return d}
+ n.x+=dx/d*sp*dt;n.y+=dy/d*sp*dt;
+ n.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
+ n.frame=Math.floor(performance.now()/170)%4;n.pose=null;
+ return d;
+}
+function drawVehicle(c,n,time,night){
+ const x=n.x,y=n.y,s=n.dir==="left"?-1:1;
+ px(c,x-16,y-2,32,3,"rgba(30,40,70,.3)");
+ if(n.kind==="sepeda"){
+  const wob=Math.sin(time*9)*1;
+  for(const wx of[-11,11]){px(c,x+wx-5,y-11,10,10,"#22242e");px(c,x+wx-3,y-9,6,6,"#dbe8f2");
+   px(c,x+wx-1,y-10,2,8,"#8a94a4");px(c,x+wx-4,y-7,8,2,"#8a94a4")}
+  px(c,x-11,y-16,22,3,"#c0392b");px(c,x-4,y-22,3,8,"#c0392b");px(c,x+8*s,y-24,3,10,"#8a94a4");
+  px(c,x+6*s,y-26,7,2,"#33415e");px(c,x-8,y-24,8,3,"#5a3d26");
+  px(c,x+12*s,y-18,7,6,"#a87f56");px(c,x+12*s,y-19,7,2,"#ffffff"); /* keranjang */
+  /* pengendara */
+  drawChar(c,x-2*s,y-14,n.dir,Math.floor(time*9)%4,n.cu,null,time);
+ }else{
+  px(c,x-13,y-9,11,9,"#22242e");px(c,x+4,y-9,11,9,"#22242e");
+  px(c,x-10,y-7,5,5,"#8a94a4");px(c,x+7,y-7,5,5,"#8a94a4");
+  for(let i=0;i<5;i++)px(c,x-13+i*2,y-16+i,26-i*3,3,i<2?"#2e7d6b":"#256b5a");
+  px(c,x-12,y-19,16,4,"#22242e"); /* jok */
+  px(c,x+11*s,y-24,4,12,"#33415e");px(c,x+9*s,y-27,9,3,"#22242e"); /* stang */
+  px(c,x+14*s,y-20,5,5,night?"#fff3b0":"#e8e0cc"); /* lampu */
+  if(night)px(c,x+(s>0?19:-37),y-24,18,12,"rgba(255,240,170,.22)");
+  px(c,x-16*s,y-14,6,5,"#d9a441"); /* box paket */
+  drawChar(c,x-3*s,y-16,n.dir,-1,n.cu,"reel",time);
+  /* helm */
+  px(c,x-3*s-6,y-42,13,8,"#c0392b");px(c,x-3*s-6,y-36,13,3,"#ffffff");
+  px(c,x-3*s+(s>0?3:-9),y-38,7,4,"rgba(160,210,240,.85)");
+ }
+ /* label nama+peran saat dekat */
+ if(dist(n,player)<70)drawNpcLabel(c,n);
+}
+function drawNpcLabel(c,n){
+ c.font="bold 7px monospace";c.textAlign="center";
+ const txt=n.name+" · "+n.role,tw=c.measureText(txt).width+8;
+ const ly=n.y-(n.kind==="sepeda"||n.kind==="motor"?52:34);
+ px(c,n.x-tw/2,ly-8,tw,11,"rgba(20,18,38,.82)");
+ c.fillStyle="#ffe9c4";c.fillText(txt,n.x,ly);
+}
+function drawNpc(c,n,time,night){
+ if(!n.visible)return;
+ if(n.kind==="sepeda"||n.kind==="motor"){drawVehicle(c,n,time,night);return}
+ drawChar(c,n.x,n.y,n.dir,n.frame,n.cu,n.pose,time);
+ if(n.kind==="petani"||n.kind==="petani2"){
+  if(n.pose==="hoe"){const sw=Math.sin(time*6)>0?-6:4;
+   px(c,n.x+6,n.y-20+sw,3,16,"#8a6a4a");px(c,n.x+3,n.y-6+sw,9,3,"#8a94a4")}
+  if(n.pose==="water"){px(c,n.x+6,n.y-14,8,7,"#2e6b8a");
+   for(let i=0;i<4;i++)px(c,n.x+13+i*2,n.y-8+i*2+((time*20+i*3)%4),2,2,"#7fd4ea")}
+ }
+ if(n.kind==="nelayan"){
+  const bx=n.x-46,by=n.y+8+Math.sin(time*2.2)*1.6;
+  c.strokeStyle="#5a3d26";c.lineWidth=2;c.beginPath();
+  c.moveTo(n.x-4,n.y-14);c.lineTo(n.x-26,n.y-30);c.stroke();
+  c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=1;c.beginPath();
+  c.moveTo(n.x-26,n.y-30);c.lineTo(bx,by);c.stroke();
+  px(c,bx-2,by-2,4,4,"#c0392b");px(c,bx-2,by-3,4,2,"#ffffff");
+  px(c,bx-6,by+2,12,1,"rgba(220,240,250,.6)");
+ }
+ if(dist(n,player)<70)drawNpcLabel(c,n);
+}
+
+/* ================= PEMAIN & WAKTU ================= */
+const player={x:62*T,y:20.5*T,dir:"down",frame:-1,moving:false};
+let state="play"; /* play|charge|cast|wait|bite|reel|dialog|panel|creator|caught|sleep */
+const keys={};let joyVec={x:0,y:0},actionHeld=false;
+let weatherTimer=0,sleepWarnedDay=-1,hungerWarned=false;
+function phaseName(){return{pagi:"Pagi",siang:"Siang",sore:"Sore",malam:"Malam"}[timePhase()]}
+function clockStr(){const m=Math.floor(S.minutes)%(24*60);
+ return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function rollWeather(){
+ const r=Math.random();
+ S.weather=r<.42?"salju":r<.62?"mendung":r<.78?"cerah":r<.9?"kabut":"hujan";
+}
+function newDaily(){
+ const opts=[
+  {id:"catch3",txt:"Quest harian: tangkap 3 ikan",need:3,prog:0,reward:70},
+  {id:"sell2",txt:"Quest harian: jual 2 ikan di warung",need:2,prog:0,reward:60},
+  {id:"cook1",txt:"Quest harian: masak 1 hidangan",need:1,prog:0,reward:55},
+  {id:"catchRare",txt:"Quest harian: tangkap ikan UNCOMMON ke atas",need:1,prog:0,reward:110}];
+ S.daily=pick(opts);
+}
+function dailyEvent(kind,fish){
+ const d=S.daily;if(!d||d.done)return;
+ if((d.id==="catch3"&&kind==="catch")||(d.id==="sell2"&&kind==="sell")||
+    (d.id==="cook1"&&kind==="cook")||(d.id==="catchRare"&&kind==="catch"&&fish&&RAR[fish.rarity].diff>=1)){
+  d.prog++;
+  if(d.prog>=d.need){d.done=true;S.coins+=d.reward;gainXp(18);
+   toast("Quest harian selesai! +"+d.reward+" koin");sfx("coin")}
+ }
+ updateTracker();save();
+}
+function updateTime(dt){
+ /* 1 jam game = 35 detik nyata -> sehari penuh ~14 menit */
+ S.minutes+=dt*(60/35);
+ if(S.minutes>=24*60){S.minutes-=24*60;S.day++;rollWeather();newDaily();
+  toast("Hari baru: "+S.day+" Desember · "+WEATHERS[S.weather].name)}
+ weatherTimer+=dt;
+ if(weatherTimer>150){weatherTimer=0;const old=S.weather;rollWeather();
+  if(S.weather!==old)toast("Cuaca berubah: "+WEATHERS[S.weather].name+" "+WEATHERS[S.weather].icon)}
+ /* lapar: turun oleh waktu & aktivitas, lebih cepat begadang */
+ const h=S.minutes/60;
+ let drain=dt*(100/620); /* ~10 menit sampai kosong dari penuh */
+ if(player.moving)drain*=1.35;
+ if(h>=22||h<5)drain*=1.8;
+ S.hunger=clamp(S.hunger-drain,0,100);
+ if(S.hunger<=0&&!hungerWarned){hungerWarned=true;
+  toast("Kamu kelaparan! Jalan melambat, zona hijau mengecil. Makan/masak dulu!")}
+ if(S.hunger>25)hungerWarned=false;
+ if(h>=22&&sleepWarnedDay!==S.day){sleepWarnedDay=S.day;
+  toast("Sudah jam 22:00 — waktunya tidur di pondok. Begadang bikin cepat lapar!")}
+}
+
+/* ================= HUD & TRACKER ================= */
+let toastTimer=null;
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.opacity=1;
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,3200)}
+function updateHud(){
+ $("pName").textContent=S.name;
+ $("pTitle").textContent="Lv"+S.level+" · "+titleOf(S.level);
+ $("xpfill").style.width=clamp(S.xp/xpNeed(S.level)*100,0,100)+"%";
+ $("hungerfill").style.width=S.hunger+"%";
+ $("hungerfill").style.background=S.hunger<25?"repeating-linear-gradient(90deg,#e05a4a 0 6px,#b83a2e 6px 12px)":"";
+ $("hungerTxt").textContent=S.hunger<25?"LAPAR!":S.hunger<55?"Mulai lapar":"Kenyang "+Math.round(S.hunger);
+ $("coins").textContent="◆ "+fmt(S.coins);
+ $("clockTxt").textContent=clockStr()+" "+phaseName();
+ $("weatherTxt").textContent=S.day+" Desember · "+WEATHERS[S.weather].icon+" "+WEATHERS[S.weather].name;
+ updateTracker();
+}
+const QUESTS=[
+ {title:"Pulang ke Desa",obj:"Bicara dengan Bu Sari di Warung Senja",reward:40,xp:15},
+ {title:"Ikan Pertama",obj:"Tangkap 1 ikan di dermaga/danau",reward:80,xp:20},
+ {title:"Hidupkan Warung",obj:"Jual 1 ikan, lalu beli joran tingkat 2 di warung",reward:120,xp:25},
+ {title:"Masakan untuk Warga",obj:"Masak 1 hidangan, lalu antar ke warga mana pun",reward:140,xp:30},
+ {title:"Bantu Petani & Nelayan",obj:"Beri 2 ikan ke petani dan 3 umpan ke Pak Joko",reward:200,xp:40},
+ {title:"Ikan Hujan & Malam",obj:"Tangkap ikan RARE ke atas saat hujan atau malam",reward:300,xp:55},
+ {title:"Persiapan Festival",obj:"Serahkan 5 ikan ke Bu Sari & hias pohon natal plaza",reward:450,xp:75},
+ {title:"Legenda Penjaga Danau",obj:"Tangkap Belut Naga Senja (SECRET): malam, salju/kabut, umpan emas, di danau",reward:1500,xp:160},
+ {title:"Festival Ikan Musim Dingin",obj:"Rayakan festival: bicara dengan Bu Sari di plaza/warung",reward:800,xp:120}];
+function questProgress(){
+ const q=S.quest,f=S.qflags;
+ switch(q){
+  case 0:return f.talkSari?"1/1":"0/1";
+  case 1:return Math.min(f.qCatch||0,1)+"/1 ikan";
+  case 2:return "jual "+Math.min(f.qSold||0,1)+"/1 · joran Lv"+(S.rod+1)+"/2";
+  case 3:return "masak "+Math.min(f.qCook||0,1)+"/1 · antar "+(f.qDeliver?"1":"0")+"/1";
+  case 4:return "petani "+(f.helpFarmer?"✓":"…")+" · nelayan "+(f.helpFisher?"✓":"…");
+  case 5:return f.qRare?"1/1":"0/1";
+  case 6:return "ikan "+Math.min(f.festFish||0,5)+"/5 · pohon "+(f.festTree?"✓":"…");
+  case 7:return S.dex["naga-danau"]?"1/1":"0/1";
+  case 8:return f.festival?"1/1":"0/1";
+  default:return "selesai";
  }
 }
-function render(time){
- ctx.imageSmoothingEnabled=false;
- const x0=Math.floor(cam.x/T),y0=Math.floor(cam.y/T);
- for(let ty=y0;ty<y0+19;ty++)for(let tx=x0;tx<x0+32;tx++)
-  drawTile(tx,ty,tx*T-cam.x,ty*T-cam.y,time);
- for(const l of lilies){const sx=l.x*T-cam.x,sy=l.y*T-cam.y;
-  if(sx<-20||sy<-20||sx>500||sy>290)continue;
-  pxRect(ctx,sx+3,sy+6,9,5,"#3d7a4a");pxRect(ctx,sx+5,sy+5,5,2,"#57a05e");
-  if(hash(l.x,l.y)>.6)pxRect(ctx,sx+6,sy+4,3,3,"#e88bb0")}
- for(const r of reeds){const sx=r.x*T-cam.x,sy=r.y*T-cam.y;
-  if(sx<-20||sy<-20||sx>500||sy>290)continue;
-  for(let i=0;i<3;i++){const gx=sx+3+i*5,sw=Math.sin(time*2+r.x+i)>0.5?1:0;
-   pxRect(ctx,gx+sw,sy+2,1,12,"#5a7d46");pxRect(ctx,gx+sw,sy,2,4,"#8a6238")}}
- for(const t of tufts){const sx=t.x*T-cam.x,sy=t.y*T-cam.y;
-  if(sx<-20||sy<-20||sx>500||sy>290)continue;
-  pxRect(ctx,sx+4,sy+10,1,4,"#4f7d3c");pxRect(ctx,sx+7,sy+8,1,6,"#5f8f47");pxRect(ctx,sx+10,sy+10,1,4,"#4f7d3c")}
- /* objek berurutan y supaya tumpang-tindih benar */
- const objs=[];
- for(const t of trees)objs.push({y:t.y*T+16,f:()=>drawTree(t.x*T-cam.x,t.y*T-cam.y,t.k,time)});
- for(const r of rocks)objs.push({y:r.y*T+14,f:()=>{const sx=r.x*T-cam.x,sy=r.y*T-cam.y;
-   pxRect(ctx,sx+2,sy+8,12,6,"#7d7a72");pxRect(ctx,sx+4,sy+5,8,4,"#97938a");pxRect(ctx,sx+5,sy+5,3,2,"#b8b4aa")}});
- objs.push({y:48*T,f:()=>drawHut(11*T-cam.x,44*T-cam.y,time)});
- objs.push({y:player.y+2,f:()=>{
-   const pose=state==="charge"?"cast":(state==="wait"||state==="bite")?"wait":
-     (state==="reel"||state==="jump")?"reel":null;
-   drawPlayer(ctx,player.x-cam.x,player.y-cam.y,player.dir,player.frame,S.custom,pose);
-   drawRodAndLine(time)}});
- objs.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
- for(const p of particles)pxRect(ctx,p.x-cam.x,p.y-cam.y,p.s,p.s,p.col);
- for(const f of fireflies){const sx=f.x-cam.x,sy=f.y-cam.y;
-  if(sx<0||sy<0||sx>480||sy>270)continue;
-  if(Math.sin(f.p*2.4)>0.25){pxRect(ctx,sx,sy,2,2,"#ffe9a8");pxRect(ctx,sx-1,sy-1,4,4,"rgba(255,214,110,.18)")}}
- /* gradasi senja berundak (tetap pixel, bukan blur) */
- const bands=["rgba(255,140,80,.10)","rgba(255,120,90,.07)","rgba(120,60,110,.08)","rgba(40,25,70,.14)"];
- bands.forEach((col,i)=>{ctx.fillStyle=col;ctx.fillRect(0,i*14,480,14)});
- ctx.fillStyle="rgba(30,18,50,.12)";ctx.fillRect(0,252,480,18);
+function checkQuest(){
+ if(S.quest>=QUESTS.length)return;
+ const q=S.quest,f=S.qflags;let done=false;
+ if(q===0)done=!!f.talkSari;
+ else if(q===1)done=(f.qCatch||0)>=1;
+ else if(q===2)done=(f.qSold||0)>=1&&S.rod>=1;
+ else if(q===3)done=(f.qCook||0)>=1&&!!f.qDeliver;
+ else if(q===4)done=!!f.helpFarmer&&!!f.helpFisher;
+ else if(q===5)done=!!f.qRare;
+ else if(q===6)done=(f.festFish||0)>=5&&!!f.festTree;
+ else if(q===7)done=!!S.dex["naga-danau"];
+ else if(q===8)done=!!f.festival;
+ updateTracker();
+ if(done){
+  const def=QUESTS[q];S.quest++;S.coins+=def.reward;gainXp(def.xp);sfx("level");
+  toast("Quest selesai: "+def.title+"! +"+def.reward+" koin");
+  if(S.quest<QUESTS.length)setTimeout(()=>toast("Quest baru: "+QUESTS[S.quest].title),3000);
+  else setTimeout(()=>toast("Story selesai! Festival berhasil. Free play selamanya 🎣"),3000);
+  save();updateHud();
+ }
+}
+const TUTORIAL=[
+ {txt:"Jalan ke Warung Senja (ikuti garis titik-titik)",target:()=>[75*T,20*T]},
+ {txt:"Bicara dengan Bu Sari (E / tombol BICARA)",target:()=>[75*T,20*T]},
+ {txt:"Pergi ke dermaga di tepi danau",target:()=>[45.5*T,30.5*T]},
+ {txt:"Pilih umpan, tahan Space lalu lepas untuk melempar",target:()=>[45.5*T,30.5*T]},
+ {txt:"Tunggu tanda ! lalu tekan Space, jaga ikan di zona hijau",target:()=>[44*T,30.5*T]},
+ {txt:"Tangkap ikan pertamamu!",target:()=>[44*T,30.5*T]},
+ {txt:"Masak ikan di api unggun dekat pondok, lalu makan dari Tas",target:()=>S.inventory.length?[60*T,21*T]:[48*T,30.5*T]},
+ {txt:"Jual ikan di warung Bu Sari",target:()=>S.inventory.length?[75*T,20*T]:[48*T,30.5*T]},
+ {txt:"Beli umpan di warung",target:()=>[75*T,20*T]},
+ {txt:"Tidur di pondok Kakek (interaksi pintu pondok)",target:()=>[61.5*T,17.5*T]}];
+function tutorialTarget(){
+ if(S.tutorialDone||S.tutorial>=TUTORIAL.length)return null;
+ return TUTORIAL[S.tutorial].target();
+}
+function tutEvent(kind){
+ if(S.tutorialDone)return;
+ const step=S.tutorial;let adv=false;
+ if(step===0&&kind==="nearWarung")adv=true;
+ else if(step===1&&kind==="talkSari")adv=true;
+ else if(step===2&&kind==="nearDock")adv=true;
+ else if(step===3&&kind==="cast")adv=true;
+ else if(step===4&&kind==="hook")adv=true;
+ else if(step===5&&kind==="catch")adv=true;
+ else if(step===6&&kind==="eat")adv=true;
+ else if(step===7&&kind==="sell")adv=true;
+ else if(step===8&&kind==="buyBait")adv=true;
+ else if(step===9&&kind==="sleep")adv=true;
+ if(adv){S.tutorial++;
+  if(S.tutorial>=TUTORIAL.length){S.tutorialDone=true;toast("Tutorial selesai! Selamat memancing 🎣");gainXp(20)}
+  else toast("Tutorial: "+TUTORIAL[S.tutorial].txt);
+  save();updateTracker()}
+}
+function updateTracker(){
+ const el=$("tracker");let html="";
+ if(S.quest<QUESTS.length){
+  const q=QUESTS[S.quest];
+  html+="<b>★ "+q.title+"</b><br>"+q.obj+" <span style='color:#a8e6a1'>("+questProgress()+")</span>";
+ }else html+="<b>★ Festival berhasil!</b><br>Free play: lengkapi dex "+Object.keys(S.dex).length+"/"+FISH.length+" ikan.";
+ if(S.daily&&!S.daily.done)html+="<br><span style='color:#ffd76e'>"+S.daily.txt+" ("+S.daily.prog+"/"+S.daily.need+")</span>";
+ if(!S.tutorialDone&&S.tutorial<TUTORIAL.length){
+  html+="<br><span class='tut'>Tutorial "+(S.tutorial+1)+"/"+TUTORIAL.length+": "+TUTORIAL[S.tutorial].txt+"</span>"+
+   "<br><button id='tutSkip'>Lewati tutorial</button>";
+ }
+ el.innerHTML=html;
+ const sk=$("tutSkip");
+ if(sk)sk.onclick=()=>{S.tutorialDone=true;save();updateTracker();toast("Tutorial dilewati. Bisa diulang dari Bantuan.")};
 }
 
-/* ================= UI PANELS ================= */
-function anyOverlay(){return document.querySelector(".overlay.open")!==null}
-function openPanel(title,html){$("panelTitle").textContent=title;$("panelBody").innerHTML=html;
- $("panelOv").classList.add("open");sfx("click")}
-$("panelClose").onclick=()=>{$("panelOv").classList.remove("open");sfx("click")};
-const spById=id=>FISH.find(f=>f.id===id);
-function fishRowHtml(item,i){const sp=spById(item.id),rar=RAR[sp.rarity];
- const kg=item.grams>=1000?(item.grams/1000).toLocaleString("id-ID",{maximumFractionDigits:2})+" kg":fmt(item.grams)+" gr";
- return `<div class="fishRow"><img class="px" src="${fishImg(sp)}" alt="">
-  <div class="grow"><b>${sp.name}</b> <span class="rar" style="background:${rar.color}">${rar.name}</span>
-  <div class="muted">${kg} · nilai ◆ ${fmt(item.value)}</div></div>
-  <button class="btn alt" data-sell="${i}">Jual</button></div>`}
-function openBag(){let html="";
- if(!S.inventory.length)html=`<p class="muted">Tasmu kosong. Pergi ke tepi danau, sungai, atau muara, lalu lempar kailmu.</p>`;
- else{html=S.inventory.map(fishRowHtml).join("");
-  const total=S.inventory.reduce((a,i)=>a+i.value,0);
-  html+=`<div class="row" style="margin-top:12px"><button class="btn" id="sellAll">Jual semua (◆ ${fmt(total)})</button>
-   <span class="muted">Koinmu ◆ ${fmt(S.coins)}</span></div>`}
- openPanel("Tas Ikan",html);
- document.querySelectorAll("[data-sell]").forEach(b=>b.onclick=()=>{
-  const[it]=S.inventory.splice(+b.dataset.sell,1);S.coins+=it.value;sfx("coin");
-  save();updateHud();openBag()});
- const sa=$("sellAll");if(sa)sa.onclick=()=>{
-  S.coins+=S.inventory.reduce((a,i)=>a+i.value,0);S.inventory=[];sfx("coin");
-  save();updateHud();openBag()}}
-function openDex(){const got=FISH.filter(f=>S.dex[f.id]).length;
- let html=`<p class="muted">Koleksi ${got} dari ${FISH.length} spesies. Ikan danau, sungai, dan muara berbeda — jelajahi ketiganya.</p><div class="dexGrid">`;
- for(const sp of FISH){const n=S.dex[sp.id]||0,rar=RAR[sp.rarity];
-  html+=`<div class="dexCell ${n?"":"unknown"}"><img class="px" src="${fishImg(sp)}" alt="">
-   <div><b>${n?sp.name:"???"}</b></div>
-   <div class="muted">${n?rar.name+" · "+sp.habitat+" · ×"+n:sp.habitat}</div></div>`}
- openPanel("Koleksi Ikan",html+"</div>")}
-function openShop(){let html=`<p class="muted">Koinmu <b>◆ ${fmt(S.coins)}</b> · umpan <b>${S.bait}</b>. Umpan menaikkan peluang ikan langka; tanpa umpan tetap bisa mancing, tapi ikan bagusnya jarang mampir.</p>
- <div class="fishRow"><div class="grow"><b>Umpan cacing ×5</b><div class="muted">◆ 30</div></div>
- <button class="btn" id="buyBait" ${S.coins<30?"disabled":""}>Beli</button></div>`;
- RODS.forEach((r,i)=>{if(i===0)return;
-  html+=`<div class="fishRow"><div class="grow"><b>${r.name}</b>
-   <div class="muted">Zona hijau lebih besar · ◆ ${fmt(r.price)}</div></div>
-   ${S.rod>=i?'<span class="chip">Dimiliki</span>':
-     `<button class="btn" data-rod="${i}" ${S.coins<r.price||S.rod<i-1?"disabled":""}>Beli</button>`}</div>`});
- html+=`<p class="muted">Joranmu sekarang: <b>${RODS[S.rod].name}</b></p>`;
- openPanel("Toko Pinggir Danau",html);
- const bb=$("buyBait");if(bb)bb.onclick=()=>{S.coins-=30;S.bait+=5;sfx("coin");save();updateHud();openShop()};
- document.querySelectorAll("[data-rod]").forEach(b=>b.onclick=()=>{
-  const i=+b.dataset.rod;S.coins-=RODS[i].price;S.rod=i;sfx("coin");save();updateHud();openShop();
-  toast("Joran baru: "+RODS[i].name)})}
-function openHelp(){openPanel("Cara Main",`
- <p><b>Danau Senja</b> adalah game mancing sendirian. Tidak ada pemain lain, tidak ada bot — cuma kamu, danau, sungai, dan muara.</p>
- <p class="muted"><b>Jalan:</b> WASD / tombol panah, atau joystick di HP.<br>
- <b>Mancing:</b> berdiri di tepi air, tahan <b>Space</b> (atau tombol MANCING) buat mengayun joran, lepas buat melempar. Makin lama ditahan, makin jauh lemparannya.<br>
- <b>Nyangkut:</b> tanda seru kuning muncul — tekan sekali buat mulai menarik.<br>
- <b>Narik ikan:</b> tahan buat menaikkan zona hijau, lepas buat menurunkannya. Jaga ikan tetap di dalam zona sampai meter kuning penuh. Ikan biasa sangat jinak; yang langka melawan lebih keras.<br>
- <b>Spot:</b> danau (termasuk dermaga kayu), sungai di timur lewat jembatan, dan muara di ujung timur — masing-masing punya ikan sendiri.<br>
- <b>Ekonomi:</b> jual ikan dari tas, beli umpan dan joran yang lebih baik. Progres tersimpan otomatis di browser ini.</p>`)}
-function openSettings(){openPanel("Pengaturan",`
- <div class="row"><button class="btn alt" id="muteBtn">${S.muted?"Suara: mati":"Suara: nyala"}</button>
- <button class="btn alt" id="redoChar">Ubah karakter</button></div>
- <p class="muted" style="margin-top:16px">Mulai ulang menghapus level, koin, tas, dan koleksi di browser ini.</p>
- <button class="btn warn" id="resetBtn">Hapus save &amp; mulai ulang</button>`);
- $("muteBtn").onclick=()=>{S.muted=!S.muted;save();openSettings()};
- $("redoChar").onclick=()=>{$("panelOv").classList.remove("open");showCreator()};
- $("resetBtn").onclick=()=>{if(confirm("Hapus semua progres Danau Senja?")){
-  localStorage.removeItem(SAVE_KEY);localStorage.removeItem("pulau-mancing-save-v1");location.reload()}}}
-$("btnBag").onclick=openBag;$("btnDex").onclick=openDex;$("btnShop").onclick=openShop;
-$("btnHelp").onclick=openHelp;$("btnSet").onclick=openSettings;
-drawIcon($("btnBag").querySelector("canvas"),"bag","#ffb26b");
-drawIcon($("btnDex").querySelector("canvas"),"book","#a8c686");
-drawIcon($("btnShop").querySelector("canvas"),"shop","#ffd76e");
-drawIcon($("btnHelp").querySelector("canvas"),"help","#7fd4ea");
-drawIcon($("btnSet").querySelector("canvas"),"gear","#e8e0cc");
+/* ================= DIALOG & STORY ================= */
+let dlgQueue=[],dlgNpc=null;
+function showDialog(name,role,lines,buttons){
+ state="dialog";dlgQueue=lines.slice();dlgNpc=name;
+ $("dlgName").textContent=name;$("dlgRole").textContent=role||"";
+ $("dialogBox").classList.add("open");
+ const renderBtns=(last)=>{
+  const box=$("dlgBtns");box.innerHTML="";
+  if(!last){
+   const b=document.createElement("button");b.className="btn";b.textContent="Lanjut ▶";
+   b.onclick=next;b.focus();box.appendChild(b);
+  }else{
+   (buttons||[]).forEach(([label,fn,cls])=>{
+    const b=document.createElement("button");b.className="btn "+(cls||"");b.textContent=label;
+    b.onclick=()=>{closeDialog();fn&&fn()};box.appendChild(b)});
+   const b=document.createElement("button");b.className="btn alt";b.textContent="Tutup";
+   b.onclick=closeDialog;box.appendChild(b);
+  }
+ };
+ const next=()=>{
+  $("dlgText").textContent=dlgQueue.shift();
+  renderBtns(dlgQueue.length===0);
+ };
+ dlgNext=next;next();
+}
+let dlgNext=null;
+function closeDialog(){$("dialogBox").classList.remove("open");if(state==="dialog")state="play"}
+function weatherLine(){
+ return{cerah:"Langit cerah, salju berkilau. Ikan sore nanti pasti galak.",
+  mendung:"Mendung begini gabus dan betik suka keluar.",
+  hujan:"Hujan! Lele, baung, kakap — ikan malam hujan semua bangun.",
+  salju:"Salju lebat khas Desember. Ikan es dan sturgeon muncul di danau.",
+  kabut:"Kabut tebal… sidat dan koi arang suka suasana begini."}[S.weather];
+}
+function timeLine(){
+ return{pagi:"Pagi yang dingin. Wader dan seluang ramai di sungai.",
+  siang:"Siang begini nila dan gurame aktif di danau.",
+  sore:"Sore senja, jamnya koi dan arwana.",
+  malam:"Sudah malam. Hati-hati, jangan lupa tidur sebelum larut."}[timePhase()];
+}
+function talkNpc(n){
+ const f=S.qflags;
+ if(n.id==="sari"){
+  f.talkSari=true;tutEvent("talkSari");
+  let lines;
+  if(S.quest===0)lines=[
+   "Lho… "+S.name+"? Kamu pulang! Terakhir ke sini kamu masih setinggi meja warung.",
+   "Pondok dan warung Kakekmu sudah kosong sejak beliau berpulang. Desa ini rindu festival ikan musim dinginnya.",
+   "Dengar: tangkap ikan, jual di warungku, beli joran dan umpan yang lebih baik. Kita hidupkan lagi desa ini, ya?",
+   "Mulai dari dermaga di barat. Ikuti garis titik-titik tutorialmu. Dan jangan lupa makan — perut kosong, zona hijau mengecil!"];
+  else if(S.quest===6)lines=[
+   "Persiapan festival: aku butuh 5 ikan segar untuk jamuan desa, dan pohon natal plaza harus dihias.",
+   "Ikan di tasmu: "+S.inventory.length+" ekor. Serahkan lewat tombol di bawah kalau sudah cukup."];
+  else if(S.quest===8)lines=[
+   "Lihat desa ini, "+S.name+". Lampu menyala, warung ramai, dan legenda penjaga danau terbukti nyata.",
+   "Kakekmu pasti bangga. Festival Ikan Musim Dingin resmi dibuka! 🎄🎣"];
+  else lines=["Warung Senja buka jam 06.00–22.00. Jual ikanmu di sini, harga berubah tiap hari lho.",
+   weatherLine(),timeLine(),
+   S.quest<QUESTS.length?"Questmu sekarang: "+QUESTS[S.quest].obj:"Dex ikanmu "+Object.keys(S.dex).length+" dari "+FISH.length+". Terus lengkapi!"];
+  const btns=[];
+  const h=S.minutes/60;
+  if(h>=6&&h<22)btns.push(["Buka Warung (jual/beli)",()=>openShop(),"blue"]);
+  if(S.quest===6&&(f.festFish||0)<5)btns.push(["Serahkan ikan festival ("+Math.min(S.inventory.length,5-(f.festFish||0))+" ekor)",()=>{
+    const give=Math.min(S.inventory.length,5-(f.festFish||0));
+    S.inventory.splice(0,give);f.festFish=(f.festFish||0)+give;save();checkQuest();updateHud();
+    toast("Menyerahkan "+give+" ikan untuk festival ("+f.festFish+"/5)")}]);
+  if(S.quest===8)btns.push(["Rayakan festival! 🎄",()=>{f.festival=true;checkQuest()}]);
+  showDialog(n.name,n.role,lines,btns);
+  checkQuest();return;
+ }
+ if(n.id==="bimo"||n.id==="ratna"){
+  const lines=["Kebun musim dingin itu soal sabar: cangkul, siram, tutup salju tipis-tipis.",
+   weatherLine(),
+   S.quest===4&&!f.helpFarmer?"Eh, kami butuh 2 ikan untuk pupuk dan lauk pekerja kebun. Ada di tasmu?":"Kalau dapat lele atau baung, cacing tanah itu kuncinya. Ikan berkumis suka yang amis."];
+  const btns=[];
+  if(S.quest===4&&!f.helpFarmer)btns.push(["Beri 2 ikan ("+S.inventory.length+" di tas)",()=>{
+    if(S.inventory.length<2){toast("Ikan di tas kurang dari 2");return}
+    S.inventory.splice(0,2);f.helpFarmer=true;save();checkQuest();toast("Petani berterima kasih! Sayur segar untukmu.")}]);
+  showDialog(n.name,n.role,lines,btns);return;
+ }
+ if(n.id==="joko"){
+  const lines=["Sstt… ikan di dermaga ini dengar langkah kaki. Pelan-pelan saja.",
+   "Rahasia nelayan: tiap ikan punya jam dan cuaca favorit. Cek Dex setelah kamu menangkapnya.",
+   "Lele/baung: cacing, malam, hujan. Koi/gurame: pelet/roti. Gabus/toman: udang/jangkrik.",
+   S.quest===4&&!f.helpFisher?"Umpanku habis. Boleh minta 3 umpan apa saja?":"Belut Naga Senja? Malam bersalju atau berkabut, umpan emas, di tengah danau. Kakekmu pernah melihatnya."];
+  const btns=[];
+  if(S.quest===4&&!f.helpFisher)btns.push(["Beri 3 umpan",()=>{
+    let need=3;
+    for(const b of BAITS){const have=S.baits[b.id]||0;const give=Math.min(have,need);
+     S.baits[b.id]=have-give;need-=give;if(!need)break}
+    if(need>0){toast("Umpanmu kurang! Beli dulu di warung.");return}
+    f.helpFisher=true;save();checkQuest();toast("Pak Joko tersenyum: 'Nah, ini baru pemancing desa.'")}]);
+  showDialog(n.name,n.role,lines,btns);return;
+ }
+ if(n.id==="lilis"){
+  showDialog(n.name,n.role,[
+   "Aku mengurus Festival Ikan Musim Dingin tahun ini. Pohon natal plaza itu pusatnya.",
+   S.quest>=6?"Hias pohonnya dengan berinteraksi di dekatnya, ya. Anak-anak menunggu.":"Nanti kalau persiapan festival mulai, bantu hias pohon natal plaza ya.",
+   timeLine()]);return;
+ }
+ if(n.id==="nenek"){
+  showDialog(n.name,n.role,[
+   "Dulu Kakekmu memancing di dermaga itu setiap Desember, nak.",
+   "Katanya ikan penjaga danau hanya menampakkan diri pada yang merawat desa, bukan yang serakah.",
+   weatherLine()]);return;
+ }
+ if(n.id==="eca"||n.id==="raka"){
+  showDialog(n.name,n.role,[
+   "Ayo main salju! Snowman kami paling keren se-desa!",
+   S.weather==="salju"?"Saljunya lebat! Bola salju terbaik dibuat sekarang!":"Kalau salju turun lebat, ikan es kecil muncul di danau, kata Pak Joko!",
+   "Kamu sudah lihat pohon natal plaza? Lampunya warna-warni!"]);return;
+ }
+ if(n.kind==="sepeda"||n.kind==="motor"){
+  showDialog(n.name,n.role,[
+   n.kind==="sepeda"?"Permisi! Jalanan bersalju, sepedaku pelan-pelan saja.":"Ngeeeng… hati-hati di jalan bersalju, ya!",
+   weatherLine()]);return;
+ }
+ /* warga jalan lain: antar masakan quest 3 */
+ const lines=["Halo, "+S.name+"! Desa terasa hidup lagi sejak kamu pulang.",weatherLine(),timeLine()];
+ const btns=[];
+ if(S.quest===3&&(f.qCook||0)>=1&&!f.qDeliver){
+  const cooked=Object.keys(S.foods).filter(id=>RECIPE_BY_ID[id]&&(S.foods[id]||0)>0);
+  if(cooked.length)btns.push(["Antar masakan: "+RECIPE_BY_ID[cooked[0]].name,()=>{
+    S.foods[cooked[0]]--;f.qDeliver=true;save();checkQuest();
+    toast(n.name+" makan dengan lahap. 'Rasanya seperti masakan Kakekmu!'")}]);
+ }
+ showDialog(n.name,n.role,lines,btns);
+}
 
-/* ================= CREATOR ================= */
-function optGroup(label,items,get,set,swatch){
+/* ================= PANEL ================= */
+function openPanel(title,html){state="panel";$("panelTitle").textContent=title;
+ $("panelBody").innerHTML=html;$("panelOv").classList.add("open")}
+function closePanel(){$("panelOv").classList.remove("open");if(state==="panel")state="play"}
+$("panelClose").onclick=closePanel;
+function fishPrice(fish,w){
+ const sp=FISH_BY_ID[fish.id]||fish;
+ const daily=.8+hash(S.day,sp.id.length*7+sp.name.charCodeAt(0))*.5;
+ const sizeF=.7+(w-sp.wMin)/Math.max(1,(sp.wMax-sp.wMin))*.9;
+ return Math.max(2,Math.round(sp.value*sizeF*daily));
+}
+let shopTab="jual";
+function openShop(tab){
+ shopTab=tab||shopTab;
+ const tabs=[["jual","Jual Ikan"],["joran","Joran"],["umpan","Umpan"],["makanan","Makanan"]];
+ let html="<p class='muted'>Warung Senja · koinmu <b>◆ "+fmt(S.coins)+"</b> · harga ikan hari ini berubah-ubah ("+S.day+" Des).</p>"+
+  "<div class='tabs'>"+tabs.map(([id,label])=>"<button class='tab"+(shopTab===id?" sel":"")+"' data-tab='"+id+"'>"+label+"</button>").join("")+"</div><div id='shopBody'>";
+ if(shopTab==="jual"){
+  if(!S.inventory.length)html+="<p class='muted'>Tas ikan kosong. Mancing dulu di dermaga, sungai, atau muara.</p>";
+  else{
+   const total=S.inventory.reduce((a,f)=>a+fishPrice(f,f.w),0);
+   html+="<div class='row' style='margin-bottom:10px'><button class='btn' id='sellAll'>Jual semua ("+S.inventory.length+" ekor · ◆"+fmt(total)+")</button></div>";
+   S.inventory.forEach((f,i)=>{const sp=FISH_BY_ID[f.id];
+    html+="<div class='itemRow'><img class='px' src='"+fishImg(sp)+"'><div class='grow'><div class='nm2'>"+sp.name+
+     " <span class='rar' style='background:"+RAR[sp.rarity].color+"'>"+RAR[sp.rarity].name+"</span></div>"+
+     "<div class='ds'>"+fmt(f.w)+" gram · "+sp.habitat+"</div></div>"+
+     "<span class='price'>◆"+fmt(fishPrice(f,f.w))+"</span>"+
+     "<button class='btn alt' data-sell='"+i+"'>Jual</button></div>"});
+  }
+ }else if(shopTab==="joran"){
+  const cur=RODS[S.rod];
+  html+="<p class='muted'>Joranmu: <b>"+cur.name+"</b> (zona +"+Math.round(cur.zone*100)+"%, meter +"+Math.round(cur.meter*100)+
+   "%, langka +"+Math.round(cur.rare*100)+"%, ikan besar +"+Math.round(cur.big*100)+"%). Perbandingan di tiap baris.</p>";
+  RODS.forEach((r,i)=>{
+   const owned=i<=S.rod,locked=S.level<r.lv;
+   html+="<div class='itemRow'><div class='grow'><div class='nm2'>"+(i===S.rod?"★ ":"")+r.name+
+    " <span class='muted'>Lv"+r.lv+"</span></div><div class='ds'>"+r.desc+"<br>Zona +"+Math.round(r.zone*100)+
+    "% ("+(r.zone>=cur.zone?"+":"")+Math.round((r.zone-cur.zone)*100)+") · meter +"+Math.round(r.meter*100)+
+    "% · langka +"+Math.round(r.rare*100)+"% · besar +"+Math.round(r.big*100)+"%</div></div>"+
+    (owned?"<span class='price'>"+(i===S.rod?"Dipakai":"Dimiliki")+"</span>":
+     "<span class='price'>◆"+fmt(r.price)+"</span><button class='btn' data-rod='"+i+"' "+(locked||S.coins<r.price?"disabled":"")+">"+
+     (locked?"Lv"+r.lv:"Beli")+"</button>")+"</div>"});
+ }else if(shopTab==="umpan"){
+  html+="<p class='muted'>Umpan habis pakai. Spesialisasi: lele/baung→cacing, koi/gurame→pelet/roti, gabus/toman→udang/jangkrik.</p>";
+  BAITS.forEach(b=>{
+   const locked=S.level<b.lv;
+   html+="<div class='itemRow'><div class='grow'><div class='nm2'>"+b.name+" <span class='muted'>stok "+(S.baits[b.id]||0)+
+    " · Lv"+b.lv+"</span></div><div class='ds'>"+b.desc+"<br>Kecepatan gigit +"+Math.round(b.speed*100)+
+    "% · langka +"+Math.round(b.rare*100)+"% · keluarga: "+b.fam.join(", ")+"</div></div>"+
+    "<span class='price'>◆"+b.price+"</span>"+
+    "<button class='btn alt' data-bait='"+b.id+"' "+(locked||S.coins<b.price?"disabled":"")+">Beli 1</button>"+
+    "<button class='btn' data-bait5='"+b.id+"' "+(locked||S.coins<b.price*5?"disabled":"")+">Beli 5</button></div>"});
+ }else{
+  html+="<p class='muted'>Makanan matang Bu Sari. Makan dari Tas untuk memulihkan lapar.</p>";
+  FOODS.forEach(fd=>{
+   html+="<div class='itemRow'><div class='grow'><div class='nm2'>"+fd.name+" <span class='muted'>punya "+(S.foods[fd.id]||0)+
+    "</span></div><div class='ds'>"+fd.desc+"</div></div><span class='price'>◆"+fd.price+"</span>"+
+    "<button class='btn' data-food='"+fd.id+"' "+(S.coins<fd.price?"disabled":"")+">Beli</button></div>"});
+ }
+ html+="</div>";
+ openPanel("WARUNG SENJA",html);
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>openShop(b.dataset.tab));
+ const sellOne=i=>{const f=S.inventory.splice(i,1)[0];const p=fishPrice(f,f.w);
+  S.coins+=p;S.stats.sold++;S.qflags.qSold=(S.qflags.qSold||0)+1;
+  sfx("coin");toast("Terjual "+FISH_BY_ID[f.id].name+" +◆"+fmt(p));
+  dailyEvent("sell");tutEvent("sell");checkQuest();save();updateHud();openShop("jual")};
+ document.querySelectorAll("[data-sell]").forEach(b=>b.onclick=()=>sellOne(+b.dataset.sell));
+ const sa=$("sellAll");if(sa)sa.onclick=()=>{
+  const n=S.inventory.length,total=S.inventory.reduce((a,f)=>a+fishPrice(f,f.w),0);
+  S.inventory=[];S.coins+=total;S.stats.sold+=n;S.qflags.qSold=(S.qflags.qSold||0)+n;
+  sfx("coin");toast("Menjual "+n+" ikan +◆"+fmt(total));
+  for(let i=0;i<n;i++)dailyEvent("sell");
+  tutEvent("sell");checkQuest();save();updateHud();openShop("jual")};
+ document.querySelectorAll("[data-rod]").forEach(b=>b.onclick=()=>{
+  const r=RODS[+b.dataset.rod];if(S.coins<r.price)return;
+  S.coins-=r.price;S.rod=+b.dataset.rod;sfx("coin");
+  toast("Joran baru: "+r.name+"! Zona hijau membesar.");
+  checkQuest();save();updateHud();openShop("joran")});
+ const buyBait=(id,n)=>{const b=BAIT_BY_ID[id];if(S.coins<b.price*n)return;
+  S.coins-=b.price*n;S.baits[id]=(S.baits[id]||0)+n;S.stats.boughtBait+=n;
+  if(S.selBait==="none")S.selBait=id;
+  sfx("coin");toast("Beli "+n+" "+b.name);tutEvent("buyBait");save();updateHud();openShop("umpan")};
+ document.querySelectorAll("[data-bait]").forEach(b=>b.onclick=()=>buyBait(b.dataset.bait,1));
+ document.querySelectorAll("[data-bait5]").forEach(b=>b.onclick=()=>buyBait(b.dataset.bait5,5));
+ document.querySelectorAll("[data-food]").forEach(b=>b.onclick=()=>{
+  const fd=FOOD_BY_ID[b.dataset.food];if(S.coins<fd.price)return;
+  S.coins-=fd.price;S.foods[fd.id]=(S.foods[fd.id]||0)+1;sfx("coin");
+  toast("Beli "+fd.name);save();updateHud();openShop("makanan")});
+}
+function eatFood(id){
+ const def=FOOD_BY_ID[id]||RECIPE_BY_ID[id];if(!def||!(S.foods[id]>0))return;
+ S.foods[id]--;S.hunger=clamp(S.hunger+def.hunger,0,100);
+ if(def.buff){S.buffZone=def.buff;S.buffUntil=performance.now()/1000+180}
+ S.stats.eaten++;sfx("eat");tutEvent("eat");
+ toast("Makan "+def.name+". Kenyang +"+def.hunger+(def.buff?" · zona +"+Math.round(def.buff*100)+"% (3 mnt)":""));
+ save();updateHud();
+}
+function openBag(){
+ let html="<p class='muted'>Koin ◆"+fmt(S.coins)+" · Joran: <b>"+RODS[S.rod].name+"</b> · Lapar/kenyang: "+Math.round(S.hunger)+"/100</p>";
+ html+="<div class='optLabel'>MAKANAN (klik untuk makan)</div>";
+ const foodIds=Object.keys(S.foods).filter(id=>S.foods[id]>0);
+ if(!foodIds.length)html+="<p class='muted'>Belum ada makanan. Masak ikan di api unggun/kompor, atau beli di warung.</p>";
+ foodIds.forEach(id=>{const def=FOOD_BY_ID[id]||RECIPE_BY_ID[id];if(!def)return;
+  html+="<div class='itemRow'><div class='grow'><div class='nm2'>"+def.name+" ×"+S.foods[id]+"</div>"+
+   "<div class='ds'>"+def.desc+"</div></div><button class='btn' data-eat='"+id+"'>Makan</button></div>"});
+ html+="<div class='optLabel'>UMPAN</div><p class='muted'>"+
+  BAITS.map(b=>b.name+": <b>"+(S.baits[b.id]||0)+"</b>").join(" · ")+
+  "<br>Umpan terpilih: <b>"+(S.selBait==="none"?"Tanpa umpan":BAIT_BY_ID[S.selBait]?.name)+"</b> (ganti di dekat air / tombol Q)</p>";
+ html+="<div class='optLabel'>IKAN DI TAS ("+S.inventory.length+")</div>";
+ if(!S.inventory.length)html+="<p class='muted'>Kosong. Ayo mancing!</p>";
+ S.inventory.forEach(f=>{const sp=FISH_BY_ID[f.id];
+  html+="<div class='itemRow'><img class='px' src='"+fishImg(sp)+"'><div class='grow'><div class='nm2'>"+sp.name+
+   " <span class='rar' style='background:"+RAR[sp.rarity].color+"'>"+RAR[sp.rarity].name+"</span></div>"+
+   "<div class='ds'>"+fmt(f.w)+" gram · harga warung hari ini ◆"+fmt(fishPrice(f,f.w))+"</div></div></div>"});
+ openPanel("TAS",html);
+ document.querySelectorAll("[data-eat]").forEach(b=>b.onclick=()=>{eatFood(b.dataset.eat);openBag()});
+}
+function openDex(){
+ const found=Object.keys(S.dex).length;
+ let html="<p class='muted'>Koleksi "+found+"/"+FISH.length+" spesies. Ciri ikan yang sudah tertangkap tampil lengkap; yang belum, hanya petunjuk habitat.</p><div class='dexGrid'>";
+ for(const sp of FISH){
+  const d=S.dex[sp.id];
+  html+="<div class='dexCell"+(d?"":" unknown")+"'><img class='px' src='"+fishImg(sp)+"'>"+
+   "<div><b>"+(d?sp.name:"???")+"</b></div>"+
+   "<span class='rar' style='background:"+RAR[sp.rarity].color+"'>"+RAR[sp.rarity].name+"</span>"+
+   (d?"<div>"+sp.habitat+" · aktif "+sp.time+"<br>suka cuaca "+sp.weather+"<br>umpan: "+(BAIT_BY_ID[sp.bait]?.name||sp.bait)+
+      "<br>tertangkap ×"+d.count+" · terbesar "+fmt(d.best)+"g<br><i>"+sp.note+"</i></div>"
+     :"<div>habitat: "+sp.habitat+"<br>petunjuk: aktif "+sp.time+", cuaca "+sp.weather+"</div>")+
+   "</div>";
+ }
+ html+="</div>";
+ openPanel("DEX IKAN DANAU SENJA",html);
+}
+function openCook(where){
+ let html="<p class='muted'>Masak di "+where+" memakai 1 ikan dari tas ("+S.inventory.length+" ekor). Hasil masuk Tas, makan untuk pulih lapar + buff zona.</p>";
+ RECIPES.forEach(r=>{
+  const locked=S.level<r.lv;
+  html+="<div class='itemRow'><div class='grow'><div class='nm2'>"+r.name+" <span class='muted'>Lv"+r.lv+
+   " · punya "+(S.foods[r.id]||0)+"</span></div><div class='ds'>"+r.desc+"</div></div>"+
+   "<button class='btn' data-cook='"+r.id+"' "+(locked||!S.inventory.length?"disabled":"")+">"+
+   (locked?"Lv"+r.lv:"Masak")+"</button></div>"});
+ if(!S.inventory.length)html+="<p class='muted'>Tidak ada ikan untuk dimasak. Mancing dulu!</p>";
+ openPanel("MASAK",html);
+ document.querySelectorAll("[data-cook]").forEach(b=>b.onclick=()=>{
+  const r=RECIPE_BY_ID[b.dataset.cook];if(!S.inventory.length)return;
+  const fish=S.inventory.shift();
+  S.foods[r.id]=(S.foods[r.id]||0)+1;S.stats.cooked++;
+  S.qflags.qCook=(S.qflags.qCook||0)+1;
+  sfx("cook");gainXp(10);dailyEvent("cook");
+  toast("Memasak "+r.name+" dari "+FISH_BY_ID[fish.id].name+"!");
+  checkQuest();save();updateHud();openCook(where)});
+}
+function openQuest(){
+ let html="<p class='muted'>Story: pulang ke Desa Danau Senja di bulan Desember, hidupkan pondok & warung mendiang Kakek, siapkan Festival Ikan Musim Dingin, dan buktikan legenda Belut Naga Senja.</p>";
+ QUESTS.forEach((q,i)=>{
+  const st=i<S.quest?"✓ selesai":i===S.quest?"★ berjalan ("+questProgress()+")":"🔒 terkunci";
+  html+="<div class='itemRow'><div class='grow'><div class='nm2'>"+(i+1)+". "+q.title+"</div>"+
+   "<div class='ds'>"+q.obj+"<br>Hadiah ◆"+q.reward+" + "+q.xp+" XP · "+st+"</div></div></div>"});
+ if(S.daily)html+="<p class='muted'>"+S.daily.txt+" ("+S.daily.prog+"/"+S.daily.need+") — hadiah ◆"+S.daily.reward+(S.daily.done?" · selesai":"")+"</p>";
+ html+="<p class='muted'>Free play tidak pernah terkunci: mancing, masak, dan jelajah bebas kapan pun.</p>";
+ openPanel("QUEST & STORY",html);
+}
+function openHelp(){
+ openPanel("CARA MAIN",
+ "<p><b>Jalan:</b> WASD/panah atau joystick HP.<br>"+
+ "<b>Interaksi/bicara:</b> E atau tombol BICARA.<br>"+
+ "<b>Mancing:</b> di tepi air pilih umpan (klik chip / Q), tahan Space/tombol MANCING untuk tenaga lemparan, lepas untuk melempar. Saat tanda <b>!</b> tekan Space, lalu tahan/lepas menjaga ikan di zona hijau sampai meter penuh.</p>"+
+ "<p><b>Desa hidup:</b> Bu Sari jaga warung (06–22), petani berkebun, Pak Joko mancing di dermaga, warga jalan, naik sepeda & motor, anak main salju. Malam mereka pulang tidur; hujan mereka berteduh.</p>"+
+ "<p><b>Lapar & tidur:</b> lapar turun oleh waktu/aktivitas; kosong = jalan lambat + zona mengecil. Masak di api unggun/kompor pondok, makan dari Tas, beli makanan di warung. Lewat 22:00 tidur di pondok untuk pagi berikutnya.</p>"+
+ "<p><b>Jam & cuaca:</b> pagi/siang/sore/malam dan cerah/mendung/hujan/salju lebat/kabut memengaruhi ikan. Cek Dex untuk ciri tiap spesies.</p>"+
+ "<p><b>Ekonomi:</b> jual ikan di warung (harga harian), beli joran berlevel, umpan berspesialisasi, dan makanan.</p>"+
+ "<div class='row'><button class='btn blue' id='helpTut'>Ulangi tutorial</button>"+
+ "<button class='btn alt' id='helpLook'>Ganti penampilan (di pondok)</button></div>");
+ $("helpTut").onclick=()=>{S.tutorial=0;S.tutorialDone=false;save();closePanel();updateTracker();
+  toast("Tutorial diulang: "+TUTORIAL[0].txt)};
+ $("helpLook").onclick=()=>{closePanel();showCreator(true)};
+}
+function openSettings(){
+ openPanel("PENGATURAN",
+ "<div class='row'><button class='btn alt' id='setMute'>Suara: "+(S.muted?"MATI":"NYALA")+"</button>"+
+ "<button class='btn blue' id='setLook'>Ganti penampilan</button>"+
+ "<button class='btn blue' id='setTut'>Ulangi tutorial</button></div>"+
+ "<p class='muted'>Progres tersimpan otomatis di browser (save Danau Senja lama termigrasi: nama/level/koin/joran/ikan).</p>"+
+ "<p class='muted'>Statistik: ikan tertangkap "+S.stats.caught+" · terjual "+S.stats.sold+" · dimasak "+S.stats.cooked+" · dimakan "+S.stats.eaten+".</p>"+
+ "<button class='btn warn' id='setReset'>Hapus save & mulai baru</button>");
+ $("setMute").onclick=()=>{S.muted=!S.muted;save();openSettings()};
+ $("setLook").onclick=()=>{closePanel();showCreator(true)};
+ $("setTut").onclick=()=>{S.tutorial=0;S.tutorialDone=false;save();closePanel();updateTracker()};
+ $("setReset").onclick=()=>{if(confirm("Hapus semua progres Danau Senja?")){
+  localStorage.removeItem(SAVE_KEY);localStorage.removeItem("danau-senja-save-v1");
+  localStorage.removeItem("pulau-mancing-save-v1");location.reload()}};
+}
+$("btnBag").onclick=()=>{sfx("click");openBag()};
+$("btnDex").onclick=()=>{sfx("click");openDex()};
+$("btnQuest").onclick=()=>{sfx("click");openQuest()};
+$("btnHelp").onclick=()=>{sfx("click");openHelp()};
+$("btnSet").onclick=()=>{sfx("click");openSettings()};
+$("caughtOk").onclick=()=>{$("caught").classList.remove("open");if(state==="caught")state="play"};
+
+/* ================= KREATOR KARAKTER ================= */
+let creatorEdit=false,previewT0=0;
+function optGroup(label,options,get,set,isSwatch){
  const wrap=document.createElement("div");
- wrap.innerHTML=`<div class="optLabel">${label}</div>`;
+ const lab=document.createElement("div");lab.className="optLabel";lab.textContent=label;wrap.appendChild(lab);
  const row=document.createElement("div");row.className="opts";
- items.forEach(it=>{const b=document.createElement("button");
-  b.className="opt"+(swatch?" swatch":"")+(get()===it.v?" sel":"");
-  if(swatch)b.style.background=it.v;else b.textContent=it.label;
-  b.onclick=()=>{set(it.v);sfx("click");
-   row.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));b.classList.add("sel")};
-  row.appendChild(b)});
- wrap.appendChild(row);return wrap}
-function buildCreator(){const box=$("creatorOpts");box.innerHTML="";
- const C=S.custom;
- box.appendChild(optGroup("RAMBUT",HAIR_STYLES.map(([v,label])=>({v,label})),()=>C.hair,v=>C.hair=v));
- box.appendChild(optGroup("WARNA RAMBUT",HAIR_COLORS.map(v=>({v})),()=>C.hairColor,v=>C.hairColor=v,true));
- box.appendChild(optGroup("WARNA KULIT",SKINS.map(v=>({v})),()=>C.skin,v=>C.skin=v,true));
- box.appendChild(optGroup("MATA",EYES.map(([v,label])=>({v,label})),()=>C.eyes,v=>C.eyes=v));
- box.appendChild(optGroup("BAJU",SHIRTS.map((v,i)=>({v:i,c:v})).map(o=>({v:o.v})),()=>C.shirt,v=>C.shirt=v));
- /* swatch baju/celana perlu warna asli */
- const shirtRow=box.lastChild.querySelector(".opts");
- [...shirtRow.children].forEach((b,i)=>{b.style.background=SHIRTS[i];b.classList.add("swatch");b.textContent=""});
- box.appendChild(optGroup("CELANA",PANTS.map((v,i)=>({v:i})),()=>C.pants,v=>C.pants=v));
- const pantsRow=box.lastChild.querySelector(".opts");
- [...pantsRow.children].forEach((b,i)=>{b.style.background=PANTS[i];b.classList.add("swatch");b.textContent=""});
- $("nameInput").value=S.name}
-function showCreator(){buildCreator();$("creator").classList.add("open")}
-$("startBtn").onclick=()=>{S.name=($("nameInput").value.trim()||"Pemancing").slice(0,16);
- S.started=true;save();updateHud();$("creator").classList.remove("open");sfx("catch");
- toast("Selamat datang di Danau Senja, "+S.name)};
-/* preview: karakter berjalan di tempat, berganti arah */
+ options.forEach(o=>{
+  const b=document.createElement("button");b.className="opt"+(isSwatch?" swatch":"");
+  if(isSwatch)b.style.background=o.c||o.v;else b.textContent=o.label;
+  b.title=o.label||o.v;
+  const refresh=()=>b.classList.toggle("sel",get()===o.v);
+  refresh();b._refresh=refresh;
+  b.onclick=()=>{set(o.v);row.querySelectorAll(".opt").forEach(x=>x._refresh&&x._refresh());sfx("click")};
+  row.appendChild(b);
+ });
+ wrap.appendChild(row);return wrap;
+}
+function buildCreator(){
+ const box=$("creatorOpts");box.innerHTML="";const C=S.custom;
+ const pairs=a=>a.map(([v,label])=>({v,label}));
+ const colors=a=>a.map(v=>({v,c:v}));
+ const idxColors=a=>a.map((v,i)=>({v:i,c:v}));
+ box.appendChild(optGroup("RAMBUT (cowok/cewek)",pairs(HAIR_STYLES),()=>C.hair,v=>C.hair=v));
+ box.appendChild(optGroup("WARNA RAMBUT",colors(HAIR_COLORS),()=>C.hairColor,v=>C.hairColor=v,true));
+ box.appendChild(optGroup("WARNA KULIT",colors(SKINS),()=>C.skin,v=>C.skin=v,true));
+ box.appendChild(optGroup("MATA",pairs(EYES),()=>C.eyes,v=>C.eyes=v));
+ box.appendChild(optGroup("MULUT",pairs(MOUTHS),()=>C.mouth,v=>C.mouth=v));
+ box.appendChild(optGroup("PIPI MERAH",[{v:true,label:"Ya"},{v:false,label:"Tidak"}],()=>!!C.blush,v=>C.blush=v));
+ box.appendChild(optGroup("MODEL BAJU",pairs(SHIRT_MODELS),()=>C.shirtModel,v=>C.shirtModel=v));
+ box.appendChild(optGroup("WARNA BAJU",idxColors(SHIRT_COLORS),()=>C.shirt,v=>C.shirt=v,true));
+ box.appendChild(optGroup("MODEL CELANA/ROK",pairs(PANTS_MODELS),()=>C.pantsModel,v=>C.pantsModel=v));
+ box.appendChild(optGroup("WARNA CELANA",idxColors(PANTS_COLORS),()=>C.pants,v=>C.pants=v,true));
+ box.appendChild(optGroup("TOPI MUSIM DINGIN",pairs(HATS),()=>C.hat,v=>C.hat=v));
+ box.appendChild(optGroup("WARNA TOPI",colors(HAT_COLORS),()=>C.hatColor,v=>C.hatColor=v,true));
+ box.appendChild(optGroup("SYAL",pairs(SCARVES),()=>C.scarf,v=>C.scarf=v));
+ box.appendChild(optGroup("WARNA SYAL",colors(HAT_COLORS),()=>C.scarfColor,v=>C.scarfColor=v,true));
+ box.appendChild(optGroup("KACAMATA",pairs(GLASSES),()=>C.glasses,v=>C.glasses=v));
+ box.appendChild(optGroup("SEPATU",pairs(SHOES),()=>C.shoes,v=>C.shoes=v));
+ box.appendChild(optGroup("WARNA SEPATU",colors(SHOE_COLORS),()=>C.shoeColor,v=>C.shoeColor=v,true));
+ $("nameInput").value=S.name;
+ $("creatorTitle").textContent=creatorEdit?"CERMIN PONDOK — GANTI PENAMPILAN":"DANAU SENJA — MUSIM DINGIN";
+ $("startBtn").textContent=creatorEdit?"Simpan penampilan":"Tiba di desa ▶";
+ $("creatorCancel").style.display=creatorEdit?"":"none";
+ $("nameInput").disabled=creatorEdit;
+}
+function showCreator(edit){
+ creatorEdit=!!edit;state="creator";previewT0=performance.now()/1000;buildCreator();
+ $("creator").classList.add("open");
+}
+$("creatorCancel").onclick=()=>{$("creator").classList.remove("open");state="play"};
+$("startBtn").onclick=()=>{
+ if(!creatorEdit)S.name=($("nameInput").value.trim()||"Pemancing").slice(0,16);
+ const first=!S.started;S.started=true;save();updateHud();
+ $("creator").classList.remove("open");state="play";sfx("catch");
+ toast(creatorEdit?"Penampilan baru tersimpan!":"Selamat datang di Desa Danau Senja, "+S.name+"!");
+ if(first&&!S.tutorialDone)setTimeout(()=>toast("Tutorial: "+TUTORIAL[0].txt),2600);
+};
 const pv=$("preview"),pvCtx=pv.getContext("2d");pvCtx.imageSmoothingEnabled=false;
 function drawPreview(time){
  if(!$("creator").classList.contains("open"))return;
  pvCtx.clearRect(0,0,64,80);
+ /* salju preview */
+ pvCtx.fillStyle="#ffffff";
+ for(let i=0;i<14;i++){const sx=(hash(i,3)*64+time*6)%64,sy=(hash(i,7)*80+time*16)%80;
+  pvCtx.fillRect(sx,sy,2,2)}
  const dirs=["down","right","up","left"];
- const dir=dirs[Math.floor(time/1.6)%4];
- const frame=Math.floor(time*6)%4;
- const off=document.createElement("canvas");off.width=32;off.height=32;
- drawPlayer(off.getContext("2d"),16,30,dir,frame,S.custom,null);
- pvCtx.drawImage(off,-16,-4,96,96);
+ const pt=time-previewT0;
+ const dir=dirs[Math.floor(pt/1.6)%4];
+ const frame=Math.floor(pt*6)%4;
+ pvCtx.save();pvCtx.translate(32,76);pvCtx.scale(2.3,2.3);
+ drawChar(pvCtx,0,0,dir,frame,S.custom,null,time);pvCtx.restore();
 }
 
-/* ================= INPUT ================= */
-addEventListener("keydown",e=>{keys[e.code]=true;
- if(e.code==="Space"){e.preventDefault();if(!e.repeat)actionDown()}
- if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault()});
+/* ================= MANCING ================= */
+let charge=0,chargeDir=1,castInfo=null,waitT=0,biteT=0,reel=null;
+function facingVec(){return{up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[player.dir]}
+function nearestWater(){
+ const[fx,fy]=facingVec();
+ let ice=null;
+ for(let d=1;d<=8;d++){
+  const tx=Math.floor((player.x+fx*d*T)/T),ty=Math.floor((player.y-6+fy*d*T)/T);
+  const t=tileAt(tx,ty);
+  if(isWaterT(t))return{tx,ty,t,habitat:t===7?"muara":t===6?"sungai":"danau",dist:d};
+  if(t===13&&!ice)ice={tx,ty,t,habitat:"danau",dist:d};
+  if(t!==10&&t!==11&&t!==13&&d>2)break; /* dermaga/jembatan/es boleh dilewati pandangan */
+ }
+ return ice;
+}
+function zoneSize(rarity){
+ const rod=RODS[S.rod];
+ const buff=performance.now()/1000<S.buffUntil?S.buffZone:0;
+ const hungerPen=S.hunger<=0?.08:S.hunger<25?.03:0;
+ return clamp(.36+rod.zone+buff-hungerPen-RAR[rarity].diff*.025,.15,.60);
+}
+function baitFit(habitat){
+ if(S.selBait==="none")return{txt:"Tanpa umpan: lambat, ikan kecil",good:false};
+ const b=BAIT_BY_ID[S.selBait];
+ const here=FISH.filter(f=>f.habitat===habitat);
+ const match=here.some(f=>f.bait===b.id||b.fam.includes(f.family));
+ const fav=here.filter(f=>f.bait===b.id).map(f=>f.name);
+ return{txt:match?"Cocok di "+habitat+(fav.length?" · favorit "+fav.slice(0,2).join(", "):" · keluarga "+b.fam.join("/"))
+   :"Kurang cocok di "+habitat+" — coba umpan lain",good:match};
+}
+function refreshBaitBar(){
+ const bar=$("baitBar");
+ const water=state==="play"?nearestWater():null;
+ if(!water){bar.classList.remove("open");return}
+ bar.classList.add("open");
+ let html="<span class='lab'>Umpan ("+water.habitat+"):</span>";
+ html+="<button class='baitChip"+(S.selBait==="none"?" sel":"")+"' data-bait-sel='none'>Tanpa umpan</button>";
+ for(const b of BAITS){
+  const n=S.baits[b.id]||0;if(!n&&S.selBait!==b.id)continue;
+  html+="<button class='baitChip"+(S.selBait===b.id?" sel":"")+"' data-bait-sel='"+b.id+"' "+(n?"":"disabled")+">"+
+   b.name+" ×"+n+"</button>";
+ }
+ const fit=baitFit(water.habitat);
+ html+="<span id='baitFit' style='color:"+(fit.good?"#a8e6a1":"#ffb26b")+"'>"+fit.txt+"</span>";
+ bar.innerHTML=html;
+ bar.querySelectorAll("[data-bait-sel]").forEach(btn=>btn.onclick=()=>{
+  S.selBait=btn.dataset.baitSel;save();sfx("click");refreshBaitBar()});
+}
+function cycleBait(){
+ const opts=["none",...BAITS.filter(b=>(S.baits[b.id]||0)>0).map(b=>b.id)];
+ let i=opts.indexOf(S.selBait);i=(i+1)%opts.length;
+ S.selBait=opts[i];save();sfx("click");refreshBaitBar();
+ toast("Umpan: "+(S.selBait==="none"?"Tanpa umpan":BAIT_BY_ID[S.selBait].name));
+}
+function pickSpecies(habitat,power){
+ const phase=timePhase(),bait=S.selBait==="none"?null:BAIT_BY_ID[S.selBait];
+ const rod=RODS[S.rod];
+ let pool=FISH.filter(f=>f.habitat===habitat);
+ const weighted=pool.map(f=>{
+  let w=RAR[f.rarity].w;
+  if(f.time===phase)w*=2.6;else if(f.time!=="semua")w*=.32;
+  if(f.weather===S.weather)w*=2.8;
+  else if(f.weather==="salju"&&S.weather!=="salju")w*=.25;
+  if(bait){
+   if(f.bait===bait.id)w*=3.2;
+   else if(bait.fam.includes(f.family))w*=1.9;
+   else w*=.55;
+   w*=1+bait.rare*RAR[f.rarity].diff*.55;
+  }else{
+   w*=f.rarity==="common"?1.6:.28; /* tanpa umpan: kecil & umum */
+  }
+  w*=1+rod.rare*RAR[f.rarity].diff*.5;
+  if(power>.75)w*=1+RAR[f.rarity].diff*.18; /* lemparan jauh: lebih dalam */
+  if(f.rarity==="secret"){
+   const ok=phase==="malam"&&(S.weather==="salju"||S.weather==="kabut")&&S.selBait==="umpan-emas";
+   w=ok?w*2.2:0.004;
+  }
+  if(f.rarity==="legendary"&&!bait)w*=.2;
+  return[f,w];
+ });
+ const total=weighted.reduce((a,[,w])=>a+w,0);
+ let r=Math.random()*total;
+ for(const[f,w]of weighted){r-=w;if(r<=0)return f}
+ return weighted[0][0];
+}
+function actionDown(){
+ if(state==="dialog"){dlgNext&&dlgNext();return}
+ if(state==="caught"){$("caughtOk").click();return}
+ if(state!=="play"&&state!=="wait"&&state!=="bite"&&state!=="reel"&&state!=="charge")return;
+ if(state==="play"){
+  const water=nearestWater();
+  if(!water){toast("Dekati air dan hadap ke danau/sungai/muara untuk mancing");return}
+  state="charge";charge=0;chargeDir=1;
+  $("charge").style.display="block";
+ }else if(state==="bite"){
+  startReel();
+ }else if(state==="wait"){
+  toast("Sabar… tunggu tanda !");
+ }
+}
+function actionUp(){
+ if(state!=="charge")return;
+ $("charge").style.display="none";
+ const water=nearestWater();
+ if(!water){state="play";return}
+ const power=.35+charge*.65;
+ const[fx,fy]=facingVec();
+ const bx=player.x+fx*(26+power*64),by=player.y-10+fy*(26+power*64);
+ const sp=pickSpecies(water.habitat,power);
+ const bait=S.selBait==="none"?null:BAIT_BY_ID[S.selBait];
+ if(bait&&(S.baits[bait.id]||0)>0)S.baits[bait.id]--;
+ else if(bait)S.selBait="none";
+ castInfo={species:sp,habitat:water.habitat,bx,by,power,t:0};
+ const speed=bait?1+bait.speed:.45;
+ waitT=(3.2+Math.random()*5.5+RAR[sp.rarity].diff*.8)/speed;
+ state="wait";sfx("cast");setTimeout(()=>sfx("splash"),260);
+ tutEvent("cast");save();refreshBaitBar();
+}
+function startReel(){
+ const sp=castInfo.species;
+ state="reel";tutEvent("hook");sfx("bite");
+ reel={species:sp,fishPos:.5,fishTarget:.5,zonePos:.5,zone:zoneSize(sp.rarity),
+  progress:.32,t:0,dart:0};
+ $("reel").classList.add("open");$("reelLabel").classList.add("open");
+ $("reelFish").src=fishImg(sp);
+ $("actionBtn").classList.remove("ready");
+}
+function endReel(caughtFish){
+ $("reel").classList.remove("open");$("reelLabel").classList.remove("open");
+ const sp=reel.species;reel=null;castInfo=null;state="play";
+ if(!caughtFish){sfx("escape");toast(sp.name+" lepas! Coba lagi — jaga ikan di zona hijau.");return}
+ const rod=RODS[S.rod];
+ const bigBias=Math.pow(Math.random(),1/(1+rod.big));
+ let w=Math.round(sp.wMin+(sp.wMax-sp.wMin)*bigBias);
+ if(S.selBait==="none")w=Math.round(w*.75);
+ S.inventory.push({id:sp.id,w});
+ const isNew=!S.dex[sp.id];
+ S.dex[sp.id]=S.dex[sp.id]||{count:0,best:0};
+ S.dex[sp.id].count++;S.dex[sp.id].best=Math.max(S.dex[sp.id].best,w);
+ S.stats.caught++;S.qflags.qCatch=(S.qflags.qCatch||0)+1;
+ const phase=timePhase();
+ if(RAR[sp.rarity].diff>=2&&(S.weather==="hujan"||phase==="malam"))S.qflags.qRare=true;
+ S.hunger=clamp(S.hunger-1.5,0,100);
+ sfx("catch");gainXp(RAR[sp.rarity].xp);
+ dailyEvent("catch",sp);tutEvent("catch");checkQuest();save();updateHud();
+ $("caughtImg").src=fishImg(sp);
+ $("caughtName").textContent=sp.name+(isNew?" ✨ BARU!":"");
+ $("caughtRar").innerHTML="<span class='rar' style='background:"+RAR[sp.rarity].color+"'>"+RAR[sp.rarity].name+"</span>";
+ $("caughtChips").innerHTML=
+  "<span class='chip'>"+fmt(w)+" gram</span><span class='chip'>"+sp.habitat+"</span>"+
+  "<span class='chip'>harga warung ◆"+fmt(fishPrice({id:sp.id,w},w))+"</span>"+
+  "<span class='chip'>+"+RAR[sp.rarity].xp+" XP</span>";
+ $("caughtNote").textContent=sp.note+" Aktif "+sp.time+", suka cuaca "+sp.weather+
+  ", umpan favorit "+(BAIT_BY_ID[sp.bait]?.name||sp.bait)+".";
+ state="caught";$("caught").classList.add("open");
+}
+function updateFishing(dt){
+ if(state==="charge"){
+  charge+=chargeDir*dt*1.15;
+  if(charge>=1){charge=1;chargeDir=-1}
+  if(charge<=0){charge=0;chargeDir=1}
+  $("chargeFill").style.width=(charge*100)+"%";
+ }else if(state==="wait"){
+  castInfo.t+=dt;waitT-=dt;
+  if(waitT<=0){state="bite";biteT=1.5-RAR[castInfo.species.rarity].diff*.12;
+   sfx("bite");$("actionBtn").classList.add("ready");
+   toast("! Ikan menyambar — tekan Space / MANCING!")}
+ }else if(state==="bite"){
+  biteT-=dt;
+  if(biteT<=0){$("actionBtn").classList.remove("ready");
+   const sp=castInfo.species;castInfo=null;state="play";
+   sfx("escape");toast(sp.name+" kabur sebelum ditarik…")}
+ }else if(state==="reel"&&reel){
+  const diff=RAR[reel.species.rarity].diff;
+  reel.t+=dt;reel.dart-=dt;
+  if(reel.dart<=0){
+   reel.dart=.55+Math.random()*.8-diff*.06;
+   const range=.34+diff*.09;
+   reel.fishTarget=clamp(reel.fishPos+(Math.random()*2-1)*range,.05,.95);
+  }
+  const fishSpeed=.42+diff*.16; /* common lambat-sedang, rarity lincah */
+  const d=reel.fishTarget-reel.fishPos;
+  reel.fishPos+=clamp(d,-fishSpeed*dt,fishSpeed*dt);
+  reel.fishPos=clamp(reel.fishPos,.03,.97);
+  const zoneSpeed=.95;
+  reel.zonePos+= (actionHeld?zoneSpeed:-zoneSpeed)*dt;
+  reel.zonePos=clamp(reel.zonePos,reel.zone/2,1-reel.zone/2);
+  const inZone=Math.abs(reel.fishPos-reel.zonePos)<=reel.zone/2;
+  const rod=RODS[S.rod];
+  reel.progress+=inZone?(0.20+rod.meter)*dt:-0.075*dt;
+  reel.progress=clamp(reel.progress,0,1);
+  const track=$("reelTrack"),H=track.clientHeight;
+  const zoneEl=$("reelZone");
+  zoneEl.style.height=(reel.zone*H)+"px";
+  zoneEl.style.bottom=((reel.zonePos-reel.zone/2)*H)+"px";
+  zoneEl.style.background=inZone?"rgba(140,240,140,.75)":"rgba(120,220,120,.45)";
+  $("reelFish").style.bottom=(reel.fishPos*H)+"px";
+  $("reelFill").style.height=(reel.progress*100)+"%";
+  if(reel.progress>=1)endReel(true);
+  else if(reel.progress<=0)endReel(false);
+ }
+}
+
+/* ================= INTERAKSI & TIDUR ================= */
+function nearestInteract(){
+ let best=null,bd=44;
+ for(const n of npcs){
+  if(!n.visible)continue;
+  const d=dist(n,player);
+  if(d<bd){bd=d;best={kind:"npc",npc:n,label:"E: Bicara dengan "+n.name+" ("+n.role+")"}}
+ }
+ const spots=[
+  {kind:"pondok",x:61.5*T,y:17.5*T,label:"E: Pondok Kakek (tidur/masak/cermin)"},
+  {kind:"warungDoor",x:75*T,y:17.5*T,label:"E: Warung Senja"},
+  {kind:"campfire",x:60*T,y:21*T,label:"E: Api unggun (masak)"},
+  {kind:"christmas",x:73*T,y:32*T,label:"E: Pohon natal plaza"},
+  {kind:"snowman",x:69*T,y:34*T,label:"E: Snowman anak-anak"},
+  {kind:"boat",x:52*T,y:36*T,label:"E: Perahu nelayan"},
+  {kind:"signDock",x:54*T,y:29*T,label:"E: Papan dermaga"}];
+ for(const s of spots){const d=dist(s,player);if(d<bd){bd=d;best=s}}
+ return best;
+}
+function interact(){
+ if(state!=="play")return;
+ const it=nearestInteract();
+ if(!it){toast("Tidak ada yang bisa diajak bicara/diinteraksi di sini");return}
+ sfx("click");
+ if(it.kind==="npc"){talkNpc(it.npc);return}
+ if(it.kind==="pondok"){
+  showDialog("Pondok Kakek","Rumahmu di desa",
+   ["Pondok hangat dengan kompor, cermin, dan kasur empuk. Di luar salju turun.",
+    "Tidur memulihkan lapar & energi, harga warung dan cuaca berganti, quest harian baru muncul."],
+   [["Tidur sampai pagi",()=>sleep(),"blue"],
+    ["Masak di kompor",()=>openCook("kompor pondok")],
+    ["Ganti penampilan (cermin)",()=>showCreator(true)]]);
+  return;
+ }
+ if(it.kind==="warungDoor"){
+  const h=S.minutes/60;
+  if(h>=6&&h<22)openShop();
+  else showDialog("Warung Senja","Tutup","Warung tutup jam 22.00–06.00. Bu Sari sudah pulang tidur.".split(". "),[]);
+  return;
+ }
+ if(it.kind==="campfire"){openCook("api unggun");return}
+ if(it.kind==="christmas"){
+  if(S.quest===6&&!S.qflags.festTree){
+   S.qflags.festTree=true;gainXp(25);checkQuest();save();
+   showDialog("Pohon Natal Plaza","Festival",
+    ["Kamu menggantung lampion terakhir dan menyalakan lampu warna-warni.",
+     "Anak-anak bersorak dari kejauhan. Plaza terasa hidup lagi!"],[]);
+  }else showDialog("Pohon Natal Plaza","Ornamen desa",
+   ["Pohon natal desa dengan lampu warna-warni dan bintang emas.",
+    S.quest<6?"Nanti saat persiapan festival, pohon ini harus dihias.":"Lampunya berkedip melawan salju Desember."],[]);
+  return;
+ }
+ if(it.kind==="snowman"){
+  showDialog("Snowman","Karya Eca & Raka",
+   ["Snowman bersyal biru dengan hidung wortel. Ada tulisan di salju: 'Jangan dirusak!'"],[]);return;
+ }
+ if(it.kind==="boat"){
+  showDialog("Perahu Nelayan","Dermaga",
+   ["Perahu kayu Pak Joko, tertutup salju tipis. Mancing dari dermaga saja sudah cukup ramai ikannya."],[]);return;
+ }
+ if(it.kind==="signDock"){
+  showDialog("Papan Dermaga","Petunjuk",
+   ["'Danau: koi, gurame, lele, arwana. Sungai: wader, baung, patin, sidat. Muara: belanak, kakap, bandeng, kerapu.'",
+    "'Tiap ikan punya jam & cuaca favorit. Cek Dex!' — tulisan tangan Kakek."],[]);return;
+ }
+}
+function sleep(){
+ state="sleep";
+ const fade=$("fade");
+ fade.textContent="💤 Tidur di pondok Kakek…";
+ fade.style.opacity=1;sfx("eat");
+ setTimeout(()=>{
+  S.day++;S.minutes=7*60;S.hunger=92;rollWeather();newDaily();
+  player.x=61.5*T;player.y=19*T;player.dir="down";
+  tutEvent("sleep");save();updateHud();
+  fade.textContent="☀ "+S.day+" Desember, 07:00 — "+WEATHERS[S.weather].name+
+   (S.daily?"\n"+S.daily.txt:"");
+  setTimeout(()=>{fade.style.opacity=0;state="play";
+   toast("Pagi baru! Harga warung & cuaca berubah. "+(S.daily?S.daily.txt:""))},1100);
+ },1100);
+}
+
+/* ================= RENDER DUNIA ================= */
+const cv=$("game"),ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=false;
+const particles=[];
+for(let i=0;i<260;i++)particles.push({x:Math.random()*480,y:Math.random()*270,
+ s:.6+Math.random()*1.8,v:14+Math.random()*30,ph:Math.random()*6.28});
+function paletteOverlay(){
+ const h=S.minutes/60;
+ if(h>=5.5&&h<8)return"rgba(255,180,110,.14)";       /* pagi */
+ if(h>=8&&h<15.5)return"rgba(255,255,240,.03)";      /* siang */
+ if(h>=15.5&&h<18.5)return"rgba(255,130,70,.20)";    /* sore senja */
+ if(h>=18.5&&h<20)return"rgba(40,40,90,.34)";        /* petang */
+ return"rgba(14,18,52,.52)";                          /* malam */
+}
+let baitBarSig="";
+function maybeRefreshBaitBar(){
+ const water=state==="play"?nearestWater():null;
+ const sig=water?water.habitat+"|"+S.selBait+"|"+BAITS.map(b=>S.baits[b.id]||0).join(","):"";
+ if(sig!==baitBarSig){baitBarSig=sig;refreshBaitBar()}
+}
+function render(time){
+ const camX=clamp(player.x-240,0,MW*T-480),camY=clamp(player.y-150,0,MH*T-270);
+ ctx.clearRect(0,0,480,270);
+ ctx.drawImage(groundCv,camX,camY,480,270,0,0,480,270);
+ const night=isNight();
+ /* kilau air & es */
+ for(let i=0;i<26;i++){
+  const wx=camX+hash(i,Math.floor(time*2))*480,wy=camY+hash(i+40,Math.floor(time*2))*270;
+  const t=tileAt(Math.floor(wx/T),Math.floor(wy/T));
+  if(isWaterT(t))px(ctx,wx-camX,wy-camY,5,1,"rgba(230,248,255,.65)");
+ }
+ /* garis titik-titik tutorial */
+ const target=tutorialTarget();
+ if(target&&state==="play"){
+  const dx=target[0]-player.x,dy=target[1]-player.y,d=Math.hypot(dx,dy);
+  const step=13,off=(time*36)%step;
+  for(let s=off;s<d;s+=step){
+   const x=player.x+dx/d*s-camX,y=player.y+dy/d*s-camY;
+   const pulse=2+Math.sin(time*6+s*.2)*.8;
+   px(ctx,x-pulse,y-pulse,pulse*2,pulse*2,"#ffd76e");
+   px(ctx,x-1,y-1,2,2,"#ffffff");
+  }
+  const tx=target[0]-camX,ty=target[1]-camY,bob=Math.sin(time*5)*3;
+  px(ctx,tx-7,ty-26+bob,14,14,"#ffd76e");px(ctx,tx-5,ty-24+bob,10,10,"#b84a2b");
+  ctx.fillStyle="#fff";ctx.font="bold 11px monospace";ctx.textAlign="center";
+  ctx.fillText("!",tx,ty-15+bob);
+  px(ctx,tx-2,ty-12+bob,4,6,"#ffd76e");
+  /* cincin target di tanah */
+  ctx.strokeStyle="rgba(255,215,110,.85)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(tx,ty,13+Math.sin(time*5)*2,6,0,0,6.29);ctx.stroke();
+ }
+ /* entitas terurut kedalaman */
+ const ents=[];
+ for(const b of BUILDINGS)ents.push({y:(b.y+b.h)*T,draw:()=>drawBuilding(ctx,b,time,night)});
+ for(const o of objects){
+  if(o.x<camX-50||o.x>camX+530||o.y<camY-80||o.y>camY+330)continue;
+  ents.push({y:o.y,draw:()=>drawObject(ctx,o,time,night)});
+ }
+ for(const n of npcs)if(n.visible)ents.push({y:n.y,draw:()=>drawNpc(ctx,n,time,night)});
+ ents.push({y:player.y,draw:()=>drawPlayerEnt(time)});
+ ents.sort((a,b)=>a.y-b.y);
+ ctx.save();ctx.translate(-camX,-camY);
+ for(const e of ents)e.draw();
+ /* asap cerobong & api */
+ smokeP=smokeP.filter(p=>p.life>0);
+ for(const p of smokeP){
+  px(ctx,p.x-p.r,p.y-p.r,p.r*2,p.r*2,p.ember?"rgba(255,170,80,.8)":"rgba(240,244,250,.5)");
+ }
+ ctx.restore();
+ /* palet waktu */
+ ctx.fillStyle=paletteOverlay();ctx.fillRect(0,0,480,270);
+ if(S.weather==="mendung"){ctx.fillStyle="rgba(90,100,120,.16)";ctx.fillRect(0,0,480,270)}
+ /* cuaca partikel */
+ if(S.weather==="salju"||S.weather==="hujan"){
+  const n=S.weather==="salju"?240:170;
+  for(let i=0;i<n;i++){const p=particles[i];
+   if(S.weather==="salju"){
+    p.y+=p.v*.045;p.x+=Math.sin(time*2+p.ph)*.35;
+    if(p.y>272){p.y=-2;p.x=Math.random()*480}
+    px(ctx,p.x,p.y,p.s+1,p.s+1,"rgba(255,255,255,.92)");
+   }else{
+    p.y+=p.v*.16;p.x+=1.1;
+    if(p.y>272){p.y=-4;p.x=Math.random()*480}
+    px(ctx,p.x,p.y,1,6,"rgba(170,210,240,.75)");
+   }
+  }
+ }
+ if(S.weather==="kabut"){
+  for(let i=0;i<7;i++){
+   const fy=((i*47+time*7)%320)-25;
+   ctx.fillStyle="rgba(230,238,246,.20)";
+   ctx.beginPath();ctx.ellipse(240+Math.sin(time*.4+i)*90,fy,290,26,0,0,6.29);ctx.fill();
+  }
+ }
+ /* vignette malam + cahaya sekitar pemain */
+ if(night){
+  const g=ctx.createRadialGradient(240,140,50,240,140,300);
+  g.addColorStop(0,"rgba(0,0,20,0)");g.addColorStop(1,"rgba(4,6,26,.42)");
+  ctx.fillStyle=g;ctx.fillRect(0,0,480,270);
+ }
+}
+function drawPlayerEnt(time){
+ const pose=state==="charge"?"cast":(state==="wait"||state==="bite"||state==="reel")?"reel":null;
+ drawChar(ctx,player.x,player.y,player.dir,player.frame,S.custom,pose,time);
+ if(pose){
+  const[fx,fy]=facingVec();
+  const hx=player.x+fx*7,hy=player.y-15+fy*3;
+  const tipX=hx+fx*24,tipY=hy-18+(state==="reel"?Math.sin(time*10)*2:0);
+  ctx.strokeStyle="#5a3d26";ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(hx-fx*5,hy+4);ctx.lineTo(tipX,tipY);ctx.stroke();
+  ctx.strokeStyle=RODS[S.rod].name.includes("Emas")?"#ffd76e":"#8a6a4a";
+  ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(tipX,tipY);
+  ctx.lineTo(tipX+fx*9,tipY+7);ctx.stroke();
+  if(castInfo&&(state==="wait"||state==="bite"||state==="reel")){
+   const bx=castInfo.bx,by=castInfo.by+(state==="bite"?Math.sin(time*26)*2.4:Math.sin(time*2.4)*1.2);
+   ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1;ctx.beginPath();
+   ctx.moveTo(tipX+fx*9,tipY+7);ctx.lineTo(bx,by);ctx.stroke();
+   px(ctx,bx-2,by-2,4,4,"#c0392b");px(ctx,bx-2,by-3,4,2,"#ffffff");
+   const rr=state==="bite"?7+Math.sin(time*18)*3:5+Math.sin(time*3)*1.5;
+   ctx.strokeStyle="rgba(230,248,255,.8)";ctx.beginPath();
+   ctx.ellipse(bx,by+2,rr,rr*.42,0,0,6.29);ctx.stroke();
+   if(state==="bite"){
+    px(ctx,bx-6,by-24+Math.sin(time*14)*2,12,14,"#ffd76e");
+    ctx.fillStyle="#b84a2b";ctx.font="bold 12px monospace";ctx.textAlign="center";
+    ctx.fillText("!",bx,by-13+Math.sin(time*14)*2);
+   }
+  }
+ }
+}
+
+/* ================= UPDATE & INPUT ================= */
+function update(dt,time){
+ if(S.started&&(state==="play"||state==="charge"||state==="wait"||state==="bite"||state==="reel")){
+  updateTime(dt);
+ }
+ updateNpcs(dt,time);
+ for(const p of smokeP){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*1.6}
+ updateFishing(dt);
+ if(state==="play"){
+  let mx=0,my=0;
+  if(keys.KeyA||keys.ArrowLeft)mx-=1;
+  if(keys.KeyD||keys.ArrowRight)mx+=1;
+  if(keys.KeyW||keys.ArrowUp)my-=1;
+  if(keys.KeyS||keys.ArrowDown)my+=1;
+  mx+=joyVec.x;my+=joyVec.y;
+  const len=Math.hypot(mx,my);
+  player.moving=len>.18;
+  if(player.moving){
+   mx/=Math.max(1,len);my/=Math.max(1,len);
+   const speed=S.hunger<=0?46:S.hunger<25?62:86;
+   const nx=player.x+mx*speed*dt,ny=player.y+my*speed*dt;
+   if(!blocked(nx,player.y)&&!blocked(nx-4,player.y)&&!blocked(nx+4,player.y))player.x=nx;
+   if(!blocked(player.x,ny)&&!blocked(player.x-4,ny)&&!blocked(player.x+4,ny))player.y=ny;
+   player.dir=Math.abs(mx)>Math.abs(my)?(mx>0?"right":"left"):(my>0?"down":"up");
+   player.frame=Math.floor(time*7)%4;
+  }else player.frame=-1;
+  /* event tutorial berbasis posisi */
+  if(dist(player,{x:75*T,y:20*T})<52)tutEvent("nearWarung");
+  if(dist(player,{x:48*T,y:30.5*T})<44)tutEvent("nearDock");
+ }
+ maybeRefreshBaitBar();
+ /* hint kontekstual */
+ const hint=$("hint");
+ if(state==="play"){
+  const it=nearestInteract(),water=nearestWater();
+  if(it)hint.textContent=it.label;
+  else if(water)hint.textContent="Di tepi "+water.habitat+" — pilih umpan, tahan Space untuk melempar (Q ganti umpan)";
+  else if(S.hunger<=0)hint.textContent="KELAPARAN! Makan dari Tas / masak di api unggun / beli di warung";
+  else if(hourOf()>=22)hint.textContent="Sudah larut — tidur di pondok Kakek";
+  else hint.textContent=phaseName()+" · "+WEATHERS[S.weather].name+" · WASD jalan · E bicara · Space mancing di tepi air";
+  $("actionBtn").textContent=water?"MANCING":"MANCING";
+ }else if(state==="charge")hint.textContent="Lepas Space untuk melempar…";
+ else if(state==="wait")hint.textContent="Menunggu ikan menyambar umpan "+(S.selBait==="none"?"(tanpa umpan)":BAIT_BY_ID[S.selBait].name)+"…";
+ else if(state==="bite")hint.textContent="! TEKAN SPACE SEKARANG !";
+ else if(state==="reel")hint.textContent="Tahan naik · lepas turun — jaga ikan di zona hijau!";
+}
+addEventListener("keydown",e=>{
+ keys[e.code]=true;
+ if(e.code==="Space"){e.preventDefault();if(!e.repeat){actionHeld=true;actionDown()}}
+ if(e.code==="KeyE"&&!e.repeat){
+  if(state==="dialog")dlgNext&&dlgNext();else interact();
+ }
+ if(e.code==="KeyQ"&&!e.repeat&&state==="play")cycleBait();
+ if(e.code==="Escape"){closePanel();closeDialog()}
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
+});
 addEventListener("keyup",e=>{keys[e.code]=false;
- if(e.code==="Space"){e.preventDefault();actionUp()}});
+ if(e.code==="Space"){e.preventDefault();actionHeld=false;actionUp()}});
 const ab=$("actionBtn");
-ab.addEventListener("pointerdown",e=>{e.preventDefault();actionDown()});
-ab.addEventListener("pointerup",e=>{e.preventDefault();actionUp()});
-ab.addEventListener("pointercancel",()=>actionUp());
-ab.addEventListener("pointerleave",()=>{if(actionHeld)actionUp()});
+ab.addEventListener("pointerdown",e=>{e.preventDefault();actionHeld=true;ab.classList.add("held");actionDown()});
+const abUp=e=>{if(e)e.preventDefault();actionHeld=false;ab.classList.remove("held");actionUp()};
+ab.addEventListener("pointerup",abUp);
+ab.addEventListener("pointercancel",()=>abUp());
+ab.addEventListener("pointerleave",()=>{if(actionHeld)abUp()});
+$("interactBtn").addEventListener("pointerdown",e=>{e.preventDefault();
+ if(state==="dialog")dlgNext&&dlgNext();else interact()});
 if(matchMedia("(pointer:coarse)").matches)document.body.classList.add("touch");
 const joy=$("joy"),knob=$("knob");let joyId=null;
 joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});
@@ -873,19 +2056,34 @@ function joyMove(e){const r=joy.getBoundingClientRect();
  joyVec={x:dx,y:dy};
  knob.style.transform=`translate(calc(-50% + ${dx*32}px),calc(-50% + ${dy*32}px))`}
 
-/* ================= LOOP ================= */
+/* ================= LOOP & DEBUG HOOK ================= */
+if(!S.daily)newDaily();
 updateHud();
-if(!S.started)showCreator();
-let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- if(S.started||$("creator").classList.contains("open")){update(dt);render(now/1000);drawPreview(now/1000)}
- requestAnimationFrame(loop)}
+if(!S.started)showCreator(false);
+let last=performance.now(),hudTick=0;
+function loop(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ const time=now/1000;
+ update(dt,time);
+ render(time);
+ drawPreview(time);
+ hudTick+=dt;
+ if(hudTick>.5){hudTick=0;updateHud()}
+ requestAnimationFrame(loop);
+}
 requestAnimationFrame(loop);
-/* hook untuk probe verifikasi */
-window.danauSenja={get state(){return state},get reel(){return reel},player,S,
- teleport:(x,y,dir)=>{player.x=x;player.y=y;if(dir)player.dir=dir},
- dock:()=>{player.x=30.5*T;player.y=40*T;player.dir="up"},
- actionDown,actionUp,nearestWater,FISH,fishImg};
+window.__game={
+ get state(){return state},get reel(){return reel},get castInfo(){return castInfo},
+ S,player,npcs,FISH,RODS,BAITS,QUESTS,TUTORIAL,
+ teleport:(tx,ty,dir)=>{player.x=tx*T;player.y=ty*T;if(dir)player.dir=dir},
+ dock:()=>{player.x=45.5*T;player.y=30.5*T;player.dir="left"},
+ setTime:(h,m)=>{S.minutes=h*60+(m||0);updateHud()},
+ setWeather:w=>{S.weather=w;updateHud()},
+ giveFish:(id,w)=>{S.inventory.push({id,w:w||500});save();updateHud()},
+ actionDown,actionUp,interact,openShop,openBag,openDex,openCook,sleep,zoneSize,
+ setHeld:v=>{actionHeld=v},
+ save,updateHud};
+window.danauSenja=window.__game;
 </script>
 </body>
 </html>
