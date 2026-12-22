@@ -3,74 +3,185 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hasdev Game Hub</title>
+<title>Hasdev Game Hub — Empat Game Browser Buatan Sendiri</title>
+<meta name="description" content="Hasdev Game Hub: KOTA BLOK, Harvest Moon: Kembali ke Mineral Town, Kota Drive 3D, dan Warga 62 Simulator. Empat game Three.js yang jalan langsung di browser, tanpa install.">
 <style>
-  :root{--paper:#f7f2e9;--ink:#26221c;--muted:#6f675c;--card:#fffdf8;--line:#e7ddcd;--accent:#c8552e}
-  *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
-  header{max-width:1080px;margin:0 auto;padding:56px 24px 8px}
-  .kicker{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--accent);font-weight:700}
-  h1{font-size:clamp(36px,6vw,60px);margin:10px 0 8px;line-height:1.02}
-  .sub{color:var(--muted);max-width:620px;font-size:17px;line-height:1.55}
-  main{max-width:1080px;margin:0 auto;padding:28px 24px 64px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
-  .game{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
-  .art{height:150px;display:flex;align-items:flex-end;padding:16px;color:#fff;font-weight:800;font-size:22px;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+  :root{
+    --paper:#f7f2e9; --paper2:#efe6d6; --ink:#26221c; --muted:#6f675c;
+    --card:#fffdf8; --line:#e7ddcd; --accent:#c8552e; --accent2:#2c5f43;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* ---------- Hero ---------- */
+  header.hero{position:relative;overflow:hidden;
+    background:
+      radial-gradient(720px 340px at 85% -60px, rgba(224,138,76,.35), transparent 65%),
+      radial-gradient(640px 320px at -80px 20%, rgba(127,176,105,.28), transparent 65%),
+      linear-gradient(180deg,#fbf6ec,var(--paper));
+    border-bottom:1px solid var(--line)}
+  .hero-inner{padding:72px 0 56px}
+  .kicker{letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:var(--accent);font-weight:800}
+  h1{font-size:clamp(40px,7vw,72px);margin:14px 0 14px;line-height:1.0;letter-spacing:-.01em}
+  h1 .hub{color:var(--accent)}
+  .tagline{color:var(--muted);max-width:640px;font-size:clamp(16px,2.4vw,19px);line-height:1.6;margin:0}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+  .btn{display:inline-block;text-decoration:none;font-weight:800;padding:14px 22px;border-radius:14px;font-size:15px}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn.primary:hover{background:var(--accent)}
+  .btn.ghost{border:1.5px solid var(--line);background:rgba(255,253,248,.7)}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:40px}
+  .stat b{display:block;font-size:26px;line-height:1.1}
+  .stat span{color:var(--muted);font-size:13px}
+
+  /* ---------- Cards ---------- */
+  main{padding:48px 0 16px}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  h2{font-size:clamp(24px,4vw,32px);margin:0}
+  .section-head p{margin:0;color:var(--muted);font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:20px}
+  .game{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;
+    display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease}
+  .game:hover{transform:translateY(-4px);box-shadow:0 18px 36px rgba(38,34,28,.12)}
+  .art{height:158px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;color:#fff;position:relative}
+  .art .badge{position:absolute;top:14px;left:14px;background:rgba(0,0,0,.32);backdrop-filter:blur(4px);
+    font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    padding:5px 10px;border-radius:999px}
+  .art .title{font-weight:900;font-size:24px;line-height:1.12;text-shadow:0 2px 14px rgba(0,0,0,.4)}
   .kota{background:linear-gradient(160deg,#2b2a55,#7a3b5e 55%,#e08a4c)}
   .harvest{background:linear-gradient(160deg,#7fb069,#3e7c4f 60%,#2c5f43)}
   .drive{background:linear-gradient(160deg,#f2a541,#d95d39 60%,#9c3d2e)}
   .warga{background:linear-gradient(160deg,#2a9d8f,#1d6f77 60%,#174e63)}
   .body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
-  .genre{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
-  p{margin:0;color:var(--muted);line-height:1.55;font-size:15px;flex:1}
-  .meta{font-size:13px;color:var(--muted)}
-  a.play{display:inline-block;text-align:center;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:12px;border-radius:12px}
+  .genre{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:800}
+  .desc{margin:0;color:var(--muted);line-height:1.58;font-size:15px;flex:1}
+  .controls{font-size:13px;color:var(--muted);line-height:1.5;border-top:1px dashed var(--line);padding-top:10px}
+  .controls b{color:var(--ink)}
+  .note{font-size:13px;background:#fdf3e3;border:1px solid #f0dfba;color:#7a5a1e;
+    border-radius:10px;padding:8px 11px;line-height:1.45}
+  a.play{display:block;text-align:center;background:var(--ink);color:#fff;text-decoration:none;
+    font-weight:800;padding:13px;border-radius:13px;font-size:15px}
   a.play:hover{background:var(--accent)}
-  footer{max-width:1080px;margin:0 auto;padding:0 24px 48px;color:var(--muted);font-size:14px}
+
+  /* ---------- About ---------- */
+  .about{margin:40px 0 8px;background:var(--card);border:1px solid var(--line);
+    border-radius:22px;padding:28px}
+  .about h3{margin:0 0 10px;font-size:20px}
+  .about p{margin:0 0 10px;color:var(--muted);line-height:1.65;font-size:15px}
+  .about p:last-child{margin-bottom:0}
+  .about code{background:var(--paper2);padding:1px 6px;border-radius:6px;font-size:13.5px}
+
+  footer{padding:36px 0 52px;color:var(--muted);font-size:14px;line-height:1.6}
+  footer a{color:var(--accent);font-weight:700;text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  @media (max-width:560px){
+    .hero-inner{padding:52px 0 44px}
+    .stats{gap:20px}
+    .about{padding:22px}
+  }
 </style>
 </head>
 <body>
-<header>
-  <div class="kicker">Haslab-dev</div>
-  <h1>Hasdev Game Hub</h1>
-  <p class="sub">Empat game browser buatan sendiri — kota blocky, ladang Mineral Town, jalanan Indonesia, dan kampung Warga 62. Semua jalan langsung di browser, tanpa install.</p>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div class="kicker">Haslab-dev · Game Browser</div>
+    <h1>Hasdev <span class="hub">Game Hub</span></h1>
+    <p class="tagline">Empat game buatan sendiri yang jalan langsung di browser — kota blocky, ladang Mineral Town, jalanan Indonesia, dan kampung Warga 62. Tanpa install, tanpa akun, tinggal klik dan main.</p>
+    <div class="hero-cta">
+      <a class="btn primary" href="#games">Lihat gamenya</a>
+      <a class="btn ghost" href="https://github.com/lutfi-haslab/hasdev-gamehub">Kode sumber di GitHub</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>4</b><span>game siap main</span></div>
+      <div class="stat"><b>Three.js</b><span>mesin 3D semuanya</span></div>
+      <div class="stat"><b>1 file</b><span>HTML mandiri per game</span></div>
+      <div class="stat"><b>HP + desktop</b><span>kontrol sentuh &amp; keyboard</span></div>
+    </div>
+  </div>
 </header>
-<main>
-  <article class="game">
-    <div class="art kota">KOTA BLOK</div>
-    <div class="body">
-      <div class="genre">Open world · Three.js</div>
-      <p>Jelajahi kota senja dengan karakter blocky, naik mobil, antar paket, dan hindari kejaran polisi saat bintang wanted naik.</p>
-      <div class="meta">Desktop WASD + mouse · Mobile joystick</div>
-      <a class="play" href="games/kota-blok/">Main</a>
-    </div>
-  </article>
-  <article class="game">
-    <div class="art harvest">Kembali ke Mineral Town</div>
-    <div class="body">
-      <div class="genre">Farming RPG · Three.js</div>
-      <p>Remake Harvest Moon: Back to Nature — tantangan 3 tahun Mayor Thomas, bertani musiman, ternak, festival, dan heart event.</p>
-      <div class="meta">Desktop + mobile · Belum ada save persisten</div>
-      <a class="play" href="games/harvest-moon/">Main</a>
-    </div>
-  </article>
-  <article class="game">
-    <div class="art drive">Kota Drive 3D</div>
-    <div class="body">
-      <div class="genre">Driving · Three.js</div>
-      <p>Nyetir keliling kota Indonesia, ambil orderan, dan lunasi utang bapak Rp37.500.000 sedikit demi sedikit.</p>
-      <div class="meta">Desktop + mobile</div>
-      <a class="play" href="games/kota-drive-3d/">Main</a>
-    </div>
-  </article>
-  <article class="game">
-    <div class="art warga">Warga 62 Simulator</div>
-    <div class="body">
-      <div class="genre">Life sim · 3D web</div>
-      <p>Hidup di kampung: keliling gang, jaga warung, dan narik ojol buat nambah penghasilan.</p>
-      <div class="meta">Desktop + mobile · Progres per sesi</div>
-      <a class="play" href="games/warga-62/">Main</a>
-    </div>
-  </article>
+
+<main class="wrap" id="games">
+  <div class="section-head">
+    <h2>Pilih game</h2>
+    <p>Semua gratis, semua langsung jalan di tab ini.</p>
+  </div>
+
+  <div class="grid">
+    <article class="game">
+      <div class="art kota">
+        <span class="badge">Open World</span>
+        <span class="title">KOTA BLOK</span>
+      </div>
+      <div class="body">
+        <div class="genre">Aksi · Three.js</div>
+        <p class="desc">Jelajahi kota senja dengan karakter blocky ala Roblox: jalan kaki, naik mobil, antar paket buat dapat uang — dan kabur dari polisi saat bintang wanted naik.</p>
+        <div class="controls"><b>Kontrol:</b> WASD + drag mouse, Shift lari, Space lompat, E naik/turun mobil. Di HP: joystick + tombol AKSI.</div>
+        <a class="play" href="games/kota-blok/">▶ Main KOTA BLOK</a>
+      </div>
+    </article>
+
+    <article class="game">
+      <div class="art harvest">
+        <span class="badge">Farming RPG</span>
+        <span class="title">Harvest Moon: Kembali ke Mineral Town</span>
+      </div>
+      <div class="body">
+        <div class="genre">Bertani · Story · Three.js</div>
+        <p class="desc">Remake Back to Nature sesuai plot: kilas balik masa kecil, tantangan 3 tahun Mayor Thomas, bertani musiman, ternak ayam &amp; sapi, festival, dan heart event Ann, Elli, Karen, Mary, Popuri.</p>
+        <div class="controls"><b>Kontrol:</b> WASD + drag mouse, E interaksi &amp; lanjut dialog, hotbar alat 1–6. Di HP: joystick + tombol sentuh.</div>
+        <div class="note">Catatan jujur: belum ada save persisten — reload halaman mengulang dari Musim Semi Hari 1.</div>
+        <a class="play" href="games/harvest-moon/">▶ Main Harvest Moon</a>
+      </div>
+    </article>
+
+    <article class="game">
+      <div class="art drive">
+        <span class="badge">Driving</span>
+        <span class="title">Kota Drive 3D</span>
+      </div>
+      <div class="body">
+        <div class="genre">Nyetir · Three.js</div>
+        <p class="desc">Nyetir keliling kota Indonesia, ambil orderan antar barang dan penumpang, kumpulkan Rupiah — targetnya melunasi utang bapak Rp37.500.000 sedikit demi sedikit.</p>
+        <div class="controls"><b>Kontrol:</b> WASD / tombol panah buat gas, rem, dan belok. Di HP: tombol sentuh di layar.</div>
+        <a class="play" href="games/kota-drive-3d/">▶ Main Kota Drive 3D</a>
+      </div>
+    </article>
+
+    <article class="game">
+      <div class="art warga">
+        <span class="badge">Life Sim</span>
+        <span class="title">Warga 62 Simulator</span>
+      </div>
+      <div class="body">
+        <div class="genre">Simulasi Kampung · 3D Web</div>
+        <p class="desc">Hidup jadi warga kampung: keliling gang, ngobrol sama tetangga, jaga warung, dan narik ojol buat nambah penghasilan hari demi hari.</p>
+        <div class="controls"><b>Kontrol:</b> WASD + drag mouse buat keliling dan interaksi. Di HP: joystick + tombol sentuh.</div>
+        <div class="note">Catatan jujur: progres hanya per sesi — tutup tab, mulai lagi dari awal.</div>
+        <a class="play" href="games/warga-62/">▶ Main Warga 62</a>
+      </div>
+    </article>
+  </div>
+
+  <section class="about">
+    <h3>Tentang hub ini</h3>
+    <p>Hasdev Game Hub adalah etalase game browser dari <b>Haslab-dev</b>. Tiap game adalah satu file HTML mandiri di folder <code>games/&lt;nama&gt;/</code> — tidak ada build step, tidak ada server, tidak ada data yang dikirim ke mana pun. Buka file-nya, game-nya jalan.</p>
+    <p>Game-game ini dibuat bareng <b>Bewustein (Muse)</b>, asisten AI-nya Lutfi Ikbal Majid, dari ide satu kalimat jadi dunia 3D yang bisa dimainkan. Kode sumbernya terbuka di <a href="https://github.com/lutfi-haslab/hasdev-gamehub" style="color:var(--accent);font-weight:700;text-decoration:none">github.com/lutfi-haslab/hasdev-gamehub</a>.</p>
+  </section>
 </main>
-<footer>Hasdev Game Hub — empat game browser dari Haslab-dev. Tiap game adalah satu file HTML mandiri di folder <code>games/</code>.</footer>
+
+<footer>
+  <div class="wrap">
+    Hasdev Game Hub — dibuat oleh Lutfi Ikbal Majid (Haslab-dev) bersama Bewustein (Muse).<br>
+    Main langsung di browser, di HP maupun desktop. Selamat bermain!
+  </div>
+</footer>
+
 </body>
 </html>
