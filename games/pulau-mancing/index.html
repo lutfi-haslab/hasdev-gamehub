@@ -8,10 +8,15 @@
 <meta name="description" content="Danau Senja: simulasi mancing pixel art musim dingin. Desa hidup dengan warga, warung, petani, nelayan, sepeda dan motor; story Festival Ikan Musim Dingin, masak, lapar, cuaca, jam, joran dan umpan berlevel.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;height:100%;background:#141a2e;overflow:hidden;font-family:"Courier New",ui-monospace,monospace;color:#fff3df}
+html,body{margin:0;padding:0;height:100%;background:#141a2e;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#fff3df}
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 120% at 50% 0%,#2c3a5e 0%,#141a2e 72%)}
 #wrap{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh)}
 canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;background:#dfe9f2}
+#nameLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.nameTag{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:13px;font-weight:600;line-height:1.25;color:#fff;background:rgba(18,20,38,.58);padding:1px 8px;border-radius:999px;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.6);display:none}
+.nameTag .role{font-weight:400;font-size:11.5px;opacity:.88}
+.nameTag.me{background:rgba(140,52,26,.72);box-shadow:0 0 0 1px rgba(255,215,110,.65)}
+@media (orientation:portrait){.nameTag{font-size:11px}.nameTag .role{font-size:10px}}
 .px{image-rendering:pixelated;image-rendering:crisp-edges}
 #hud{position:absolute;inset:0;pointer-events:none;z-index:10}
 .plate{background:rgba(26,24,44,.92);border:3px solid #0c0a18;box-shadow:0 0 0 2px #7a8fb0,4px 4px 0 rgba(0,0,0,.4)}
@@ -139,6 +144,7 @@ body.touch #tracker{top:150px;max-width:240px;font-size:12px}
 <body>
 <div id="stage"><div id="wrap">
 <canvas id="game" width="480" height="270"></canvas>
+<div id="nameLayer"></div>
 <div id="hud">
  <div id="profile" class="plate">
   <div class="nm"><span id="pName">Pemancing</span> <span class="ttl" id="pTitle">Lv1</span></div>
@@ -201,8 +207,17 @@ body.touch #tracker{top:150px;max-width:240px;font-size:12px}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
-const fmt=n=>Math.round(n).toLocaleString("id-ID");
+/* angka aman: semua input save/undefined/string rusak jadi default, bukan NaN */
+function num(v,d=0){
+ if(typeof v==="number")return Number.isFinite(v)?v:d;
+ if(typeof v==="string"){let t=v.trim();if(!t)return d;
+  if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,"").replace(",",".");
+  else t=t.replace(",",".");
+  const n=parseFloat(t);return Number.isFinite(n)?n:d}
+ return d}
+const intNum=(v,d,a,b)=>clamp(Math.round(num(v,d)),a,b);
+const clamp=(v,a,b)=>{v=num(v,a);return v<a?a:v>b?b:v}, lerp=(a,b,t)=>a+(b-a)*t;
+const fmt=n=>Math.round(num(n,0)).toLocaleString("id-ID");
 function hash(x,y){let h=(x*374761393+y*668265263)^0x5bf03635;h=(h^(h>>13))*1274126177;return((h^(h>>16))>>>0)/4294967295}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -320,14 +335,20 @@ function defaultSave(){return{name:"Pemancing",custom:{...DEFAULT_CUSTOM},level:
 let S=defaultSave();
 try{
  const raw=localStorage.getItem(SAVE_KEY);
- if(raw){const o=JSON.parse(raw);S=Object.assign(defaultSave(),o);S.custom=Object.assign({...DEFAULT_CUSTOM},o.custom||{});
-  S.stats=Object.assign(defaultSave().stats,o.stats||{});S.qflags=o.qflags||{};S.baits=o.baits||{};S.foods=o.foods||{}}
+ if(raw){const o=JSON.parse(raw);
+  if(o&&typeof o==="object"&&!Array.isArray(o)){S=Object.assign(defaultSave(),o);
+   S.custom=Object.assign({...DEFAULT_CUSTOM},(o.custom&&typeof o.custom==="object")?o.custom:{});
+   S.stats=Object.assign(defaultSave().stats,(o.stats&&typeof o.stats==="object")?o.stats:{});
+   S.qflags=(o.qflags&&typeof o.qflags==="object")?o.qflags:{};
+   S.baits=(o.baits&&typeof o.baits==="object")?o.baits:{};
+   S.foods=(o.foods&&typeof o.foods==="object")?o.foods:{}}}
  else{
   const oldRaw=localStorage.getItem("danau-senja-save-v1")||localStorage.getItem("pulau-mancing-save-v1");
-  if(oldRaw){const o=JSON.parse(oldRaw);
+  if(oldRaw){const o0=JSON.parse(oldRaw);const o=(o0&&typeof o0==="object"&&!Array.isArray(o0))?o0:{};
    S.name=o.name||S.name;S.level=o.level||1;S.xp=o.xp||0;S.coins=(o.coins??150);
-   S.rod=clamp(o.rod||0,0,RODS.length-1);S.muted=!!o.muted;S.started=!!o.started;
-   S.inventory=Array.isArray(o.inventory)?o.inventory.filter(f=>FISH_BY_ID[f.id]):[];
+   S.rod=(num(o.rod,-1)>=0&&num(o.rod,-1)<RODS.length)?Math.round(num(o.rod,0)):0;
+   S.muted=!!o.muted;S.started=!!o.started;
+   S.inventory=Array.isArray(o.inventory)?o.inventory.filter(f=>f&&typeof f==="object"):[]; /* berat/format lama disanitasi di sanitizeState */
    S.dex=o.dex||{};
    if(typeof o.bait==="number")S.baits={"cacing-tanah":o.bait,"pelet":4};
    if(o.custom){const c=o.custom;
@@ -341,11 +362,11 @@ try{
   }
  }
 }catch(e){}
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
-function xpNeed(lv){return 40+(lv-1)*35}
-function titleOf(lv){let t=TITLES[0][1];for(const[a,b]of TITLES)if(lv>=a)t=b;return t}
-function gainXp(n){S.xp+=n;let up=false;
- while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;up=true}
+function save(){sanitizeState();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+function xpNeed(lv){return 40+(intNum(lv,1,1,99)-1)*35}
+function titleOf(lv){lv=intNum(lv,1,1,99);let t=TITLES[0][1];for(const[a,b]of TITLES)if(lv>=a)t=b;return t}
+function gainXp(n){S.level=intNum(S.level,1,1,99);S.xp=Math.max(0,num(S.xp,0))+Math.max(0,num(n,0));let up=false;
+ while(S.level<99&&S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;up=true}
  if(up){toast("Naik level! Lv"+S.level+" · "+titleOf(S.level));sfx("level");
   const un=[...RODS.filter(r=>r.lv===S.level).map(r=>r.name),...BAITS.filter(b=>b.lv===S.level).map(b=>b.name),
    ...RECIPES.filter(r=>r.lv===S.level).map(r=>r.name)];
@@ -892,9 +913,9 @@ const NPC_DEFS=[
 const npcs=NPC_DEFS.map(d=>({...d,x:d.x*T,y:d.y*T,homeX:d.x*T,homeY:d.y*T,frame:-1,wp:0,t:Math.random()*4,
  visible:true,pose:null,vx:d.dir==="left"?-1:1,shelterX:0,shelterY:0}));
 const SHELTERS={warung:[75,20.5],petani:[84,36.5],petani2:[84,36.5],nelayan:[61,37.5],jalan:[75,20.5],anak:[75,20.5]};
-function hourOf(){return Math.floor(S.minutes/60)%24}
-function timePhase(){const h=S.minutes/60;return h<5?"malam":h<10?"pagi":h<15?"siang":h<18.5?"sore":"malam"}
-function isNight(){const h=S.minutes/60;return h>=18.5||h<5.5}
+function hourOf(){return Math.floor(num(S.minutes,420)/60)%24}
+function timePhase(){const h=num(S.minutes,420)/60;return h<5?"malam":h<10?"pagi":h<15?"siang":h<18.5?"sore":"malam"}
+function isNight(){const h=num(S.minutes,420)/60;return h>=18.5||h<5.5}
 function updateNpcs(dt,time){
  const h=S.minutes/60, night=h>=22||h<6, rain=S.weather==="hujan";
  for(const n of npcs){
@@ -969,15 +990,6 @@ function drawVehicle(c,n,time,night){
   px(c,x-3*s-6,y-42,13,8,"#c0392b");px(c,x-3*s-6,y-36,13,3,"#ffffff");
   px(c,x-3*s+(s>0?3:-9),y-38,7,4,"rgba(160,210,240,.85)");
  }
- /* label nama+peran saat dekat */
- if(dist(n,player)<70)drawNpcLabel(c,n);
-}
-function drawNpcLabel(c,n){
- c.font="bold 7px monospace";c.textAlign="center";
- const txt=n.name+" · "+n.role,tw=c.measureText(txt).width+8;
- const ly=n.y-(n.kind==="sepeda"||n.kind==="motor"?52:34);
- px(c,n.x-tw/2,ly-8,tw,11,"rgba(20,18,38,.82)");
- c.fillStyle="#ffe9c4";c.fillText(txt,n.x,ly);
 }
 function drawNpc(c,n,time,night){
  if(!n.visible)return;
@@ -998,7 +1010,6 @@ function drawNpc(c,n,time,night){
   px(c,bx-2,by-2,4,4,"#c0392b");px(c,bx-2,by-3,4,2,"#ffffff");
   px(c,bx-6,by+2,12,1,"rgba(220,240,250,.6)");
  }
- if(dist(n,player)<70)drawNpcLabel(c,n);
 }
 
 /* ================= PEMAIN & WAKTU ================= */
@@ -1007,7 +1018,7 @@ let state="play"; /* play|charge|cast|wait|bite|reel|dialog|panel|creator|caught
 const keys={};let joyVec={x:0,y:0},actionHeld=false;
 let weatherTimer=0,sleepWarnedDay=-1,hungerWarned=false;
 function phaseName(){return{pagi:"Pagi",siang:"Siang",sore:"Sore",malam:"Malam"}[timePhase()]}
-function clockStr(){const m=Math.floor(S.minutes)%(24*60);
+function clockStr(){const m=((Math.floor(num(S.minutes,420))%(24*60))+(24*60))%(24*60);
  return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
 function rollWeather(){
  const r=Math.random();
@@ -1023,8 +1034,9 @@ function newDaily(){
 }
 function dailyEvent(kind,fish){
  const d=S.daily;if(!d||d.done)return;
+ d.prog=intNum(d.prog,0,0,999);d.need=intNum(d.need,1,1,999);d.reward=intNum(d.reward,0,0,100000);
  if((d.id==="catch3"&&kind==="catch")||(d.id==="sell2"&&kind==="sell")||
-    (d.id==="cook1"&&kind==="cook")||(d.id==="catchRare"&&kind==="catch"&&fish&&RAR[fish.rarity].diff>=1)){
+    (d.id==="cook1"&&kind==="cook")||(d.id==="catchRare"&&kind==="catch"&&fish&&(RAR[fish.rarity]||RAR.common).diff>=1)){
   d.prog++;
   if(d.prog>=d.need){d.done=true;S.coins+=d.reward;gainXp(18);
    toast("Quest harian selesai! +"+d.reward+" koin");sfx("coin")}
@@ -1033,7 +1045,8 @@ function dailyEvent(kind,fish){
 }
 function updateTime(dt){
  /* 1 jam game = 35 detik nyata -> sehari penuh ~14 menit */
- S.minutes+=dt*(60/35);
+ S.minutes=num(S.minutes,420)+num(dt,0)*(60/35);
+ S.day=intNum(S.day,1,1,9999);S.hunger=clamp(S.hunger,0,100);
  if(S.minutes>=24*60){S.minutes-=24*60;S.day++;rollWeather();newDaily();
   toast("Hari baru: "+S.day+" Desember · "+WEATHERS[S.weather].name)}
  weatherTimer+=dt;
@@ -1057,15 +1070,16 @@ let toastTimer=null;
 function toast(msg){const t=$("toast");t.textContent=msg;t.style.opacity=1;
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,3200)}
 function updateHud(){
- $("pName").textContent=S.name;
- $("pTitle").textContent="Lv"+S.level+" · "+titleOf(S.level);
- $("xpfill").style.width=clamp(S.xp/xpNeed(S.level)*100,0,100)+"%";
- $("hungerfill").style.width=S.hunger+"%";
- $("hungerfill").style.background=S.hunger<25?"repeating-linear-gradient(90deg,#e05a4a 0 6px,#b83a2e 6px 12px)":"";
- $("hungerTxt").textContent=S.hunger<25?"LAPAR!":S.hunger<55?"Mulai lapar":"Kenyang "+Math.round(S.hunger);
+ const lv=intNum(S.level,1,1,99),hunger=clamp(S.hunger,0,100),wth=WEATHERS[S.weather]||WEATHERS.salju;
+ $("pName").textContent=S.name||"Pemancing";
+ $("pTitle").textContent="Lv"+lv+" · "+titleOf(lv);
+ $("xpfill").style.width=clamp(num(S.xp,0)/xpNeed(lv)*100,0,100)+"%";
+ $("hungerfill").style.width=hunger+"%";
+ $("hungerfill").style.background=hunger<25?"repeating-linear-gradient(90deg,#e05a4a 0 6px,#b83a2e 6px 12px)":"";
+ $("hungerTxt").textContent=hunger<25?"LAPAR!":hunger<55?"Mulai lapar":"Kenyang "+fmt(hunger);
  $("coins").textContent="◆ "+fmt(S.coins);
  $("clockTxt").textContent=clockStr()+" "+phaseName();
- $("weatherTxt").textContent=S.day+" Desember · "+WEATHERS[S.weather].icon+" "+WEATHERS[S.weather].name;
+ $("weatherTxt").textContent=fmt(S.day)+" Desember · "+wth.icon+" "+wth.name;
  updateTracker();
 }
 const QUESTS=[
@@ -1079,35 +1093,37 @@ const QUESTS=[
  {title:"Legenda Penjaga Danau",obj:"Tangkap Belut Naga Senja (SECRET): malam, salju/kabut, umpan emas, di danau",reward:1500,xp:160},
  {title:"Festival Ikan Musim Dingin",obj:"Rayakan festival: bicara dengan Bu Sari di plaza/warung",reward:800,xp:120}];
 function questProgress(){
- const q=S.quest,f=S.qflags;
+ const q=intNum(S.quest,0,0,QUESTS.length),f=S.qflags||{};
+ const qn=k=>intNum(f[k],0,0,999);
  switch(q){
   case 0:return f.talkSari?"1/1":"0/1";
-  case 1:return Math.min(f.qCatch||0,1)+"/1 ikan";
-  case 2:return "jual "+Math.min(f.qSold||0,1)+"/1 · joran Lv"+(S.rod+1)+"/2";
-  case 3:return "masak "+Math.min(f.qCook||0,1)+"/1 · antar "+(f.qDeliver?"1":"0")+"/1";
+  case 1:return Math.min(qn("qCatch"),1)+"/1 ikan";
+  case 2:return "jual "+Math.min(qn("qSold"),1)+"/1 · joran Lv"+(intNum(S.rod,0,0,RODS.length-1)+1)+"/2";
+  case 3:return "masak "+Math.min(qn("qCook"),1)+"/1 · antar "+(f.qDeliver?"1":"0")+"/1";
   case 4:return "petani "+(f.helpFarmer?"✓":"…")+" · nelayan "+(f.helpFisher?"✓":"…");
   case 5:return f.qRare?"1/1":"0/1";
-  case 6:return "ikan "+Math.min(f.festFish||0,5)+"/5 · pohon "+(f.festTree?"✓":"…");
-  case 7:return S.dex["naga-danau"]?"1/1":"0/1";
+  case 6:return "ikan "+Math.min(qn("festFish"),5)+"/5 · pohon "+(f.festTree?"✓":"…");
+  case 7:return (S.dex||{})["naga-danau"]?"1/1":"0/1";
   case 8:return f.festival?"1/1":"0/1";
   default:return "selesai";
  }
 }
 function checkQuest(){
+ S.quest=intNum(S.quest,0,0,QUESTS.length);
  if(S.quest>=QUESTS.length)return;
- const q=S.quest,f=S.qflags;let done=false;
+ const q=S.quest,f=S.qflags||(S.qflags={});let done=false;
  if(q===0)done=!!f.talkSari;
- else if(q===1)done=(f.qCatch||0)>=1;
- else if(q===2)done=(f.qSold||0)>=1&&S.rod>=1;
- else if(q===3)done=(f.qCook||0)>=1&&!!f.qDeliver;
+ else if(q===1)done=num(f.qCatch,0)>=1;
+ else if(q===2)done=num(f.qSold,0)>=1&&num(S.rod,0)>=1;
+ else if(q===3)done=num(f.qCook,0)>=1&&!!f.qDeliver;
  else if(q===4)done=!!f.helpFarmer&&!!f.helpFisher;
  else if(q===5)done=!!f.qRare;
- else if(q===6)done=(f.festFish||0)>=5&&!!f.festTree;
- else if(q===7)done=!!S.dex["naga-danau"];
+ else if(q===6)done=num(f.festFish,0)>=5&&!!f.festTree;
+ else if(q===7)done=!!(S.dex||{})["naga-danau"];
  else if(q===8)done=!!f.festival;
  updateTracker();
  if(done){
-  const def=QUESTS[q];S.quest++;S.coins+=def.reward;gainXp(def.xp);sfx("level");
+  const def=QUESTS[q];S.quest++;S.coins=num(S.coins,0)+def.reward;gainXp(def.xp);sfx("level");
   toast("Quest selesai: "+def.title+"! +"+def.reward+" koin");
   if(S.quest<QUESTS.length)setTimeout(()=>toast("Quest baru: "+QUESTS[S.quest].title),3000);
   else setTimeout(()=>toast("Story selesai! Festival berhasil. Free play selamanya 🎣"),3000);
@@ -1126,11 +1142,13 @@ const TUTORIAL=[
  {txt:"Beli umpan di warung",target:()=>[75*T,20*T]},
  {txt:"Tidur di pondok Kakek (interaksi pintu pondok)",target:()=>[61.5*T,17.5*T]}];
 function tutorialTarget(){
+ S.tutorial=intNum(S.tutorial,0,0,TUTORIAL.length);
  if(S.tutorialDone||S.tutorial>=TUTORIAL.length)return null;
  return TUTORIAL[S.tutorial].target();
 }
 function tutEvent(kind){
  if(S.tutorialDone)return;
+ S.tutorial=intNum(S.tutorial,0,0,TUTORIAL.length);
  const step=S.tutorial;let adv=false;
  if(step===0&&kind==="nearWarung")adv=true;
  else if(step===1&&kind==="talkSari")adv=true;
@@ -1149,11 +1167,12 @@ function tutEvent(kind){
 }
 function updateTracker(){
  const el=$("tracker");let html="";
+ S.quest=intNum(S.quest,0,0,QUESTS.length);S.tutorial=intNum(S.tutorial,0,0,TUTORIAL.length);
  if(S.quest<QUESTS.length){
   const q=QUESTS[S.quest];
   html+="<b>★ "+q.title+"</b><br>"+q.obj+" <span style='color:#a8e6a1'>("+questProgress()+")</span>";
- }else html+="<b>★ Festival berhasil!</b><br>Free play: lengkapi dex "+Object.keys(S.dex).length+"/"+FISH.length+" ikan.";
- if(S.daily&&!S.daily.done)html+="<br><span style='color:#ffd76e'>"+S.daily.txt+" ("+S.daily.prog+"/"+S.daily.need+")</span>";
+ }else html+="<b>★ Festival berhasil!</b><br>Free play: lengkapi dex "+Object.keys(S.dex||{}).length+"/"+FISH.length+" ikan.";
+ if(S.daily&&!S.daily.done)html+="<br><span style='color:#ffd76e'>"+(S.daily.txt||"Quest harian")+" ("+fmt(S.daily.prog)+"/"+fmt(S.daily.need)+")</span>";
  if(!S.tutorialDone&&S.tutorial<TUTORIAL.length){
   html+="<br><span class='tut'>Tutorial "+(S.tutorial+1)+"/"+TUTORIAL.length+": "+TUTORIAL[S.tutorial].txt+"</span>"+
    "<br><button id='tutSkip'>Lewati tutorial</button>";
@@ -1195,13 +1214,13 @@ function weatherLine(){
   mendung:"Mendung begini gabus dan betik suka keluar.",
   hujan:"Hujan! Lele, baung, kakap — ikan malam hujan semua bangun.",
   salju:"Salju lebat khas Desember. Ikan es dan sturgeon muncul di danau.",
-  kabut:"Kabut tebal… sidat dan koi arang suka suasana begini."}[S.weather];
+  kabut:"Kabut tebal… sidat dan koi arang suka suasana begini."}[S.weather]||"Cuaca Desember memang sulit ditebak.";
 }
 function timeLine(){
  return{pagi:"Pagi yang dingin. Wader dan seluang ramai di sungai.",
   siang:"Siang begini nila dan gurame aktif di danau.",
   sore:"Sore senja, jamnya koi dan arwana.",
-  malam:"Sudah malam. Hati-hati, jangan lupa tidur sebelum larut."}[timePhase()];
+  malam:"Sudah malam. Hati-hati, jangan lupa tidur sebelum larut."}[timePhase()]||"";
 }
 function talkNpc(n){
  const f=S.qflags;
@@ -1221,14 +1240,14 @@ function talkNpc(n){
    "Kakekmu pasti bangga. Festival Ikan Musim Dingin resmi dibuka! 🎄🎣"];
   else lines=["Warung Senja buka jam 06.00–22.00. Jual ikanmu di sini, harga berubah tiap hari lho.",
    weatherLine(),timeLine(),
-   S.quest<QUESTS.length?"Questmu sekarang: "+QUESTS[S.quest].obj:"Dex ikanmu "+Object.keys(S.dex).length+" dari "+FISH.length+". Terus lengkapi!"];
+   S.quest<QUESTS.length?"Questmu sekarang: "+QUESTS[intNum(S.quest,0,0,QUESTS.length-1)].obj:"Dex ikanmu "+Object.keys(S.dex||{}).length+" dari "+FISH.length+". Terus lengkapi!"];
   const btns=[];
   const h=S.minutes/60;
   if(h>=6&&h<22)btns.push(["Buka Warung (jual/beli)",()=>openShop(),"blue"]);
-  if(S.quest===6&&(f.festFish||0)<5)btns.push(["Serahkan ikan festival ("+Math.min(S.inventory.length,5-(f.festFish||0))+" ekor)",()=>{
-    const give=Math.min(S.inventory.length,5-(f.festFish||0));
-    S.inventory.splice(0,give);f.festFish=(f.festFish||0)+give;save();checkQuest();updateHud();
-    toast("Menyerahkan "+give+" ikan untuk festival ("+f.festFish+"/5)")}]);
+  if(S.quest===6&&num(f.festFish,0)<5)btns.push(["Serahkan ikan festival ("+Math.min(S.inventory.length,5-num(f.festFish,0))+" ekor)",()=>{
+    const give=Math.min(S.inventory.length,5-num(f.festFish,0));
+    S.inventory.splice(0,give);f.festFish=num(f.festFish,0)+give;save();checkQuest();updateHud();
+    toast("Menyerahkan "+give+" ikan untuk festival ("+fmt(f.festFish)+"/5)")}]);
   if(S.quest===8)btns.push(["Rayakan festival! 🎄",()=>{f.festival=true;checkQuest()}]);
   showDialog(n.name,n.role,lines,btns);
   checkQuest();return;
@@ -1251,7 +1270,7 @@ function talkNpc(n){
   const btns=[];
   if(S.quest===4&&!f.helpFisher)btns.push(["Beri 3 umpan",()=>{
     let need=3;
-    for(const b of BAITS){const have=S.baits[b.id]||0;const give=Math.min(have,need);
+    for(const b of BAITS){const have=intNum(S.baits[b.id],0,0,99999);const give=Math.min(have,need);
      S.baits[b.id]=have-give;need-=give;if(!need)break}
     if(need>0){toast("Umpanmu kurang! Beli dulu di warung.");return}
     f.helpFisher=true;save();checkQuest();toast("Pak Joko tersenyum: 'Nah, ini baru pemancing desa.'")}]);
@@ -1283,10 +1302,10 @@ function talkNpc(n){
  /* warga jalan lain: antar masakan quest 3 */
  const lines=["Halo, "+S.name+"! Desa terasa hidup lagi sejak kamu pulang.",weatherLine(),timeLine()];
  const btns=[];
- if(S.quest===3&&(f.qCook||0)>=1&&!f.qDeliver){
-  const cooked=Object.keys(S.foods).filter(id=>RECIPE_BY_ID[id]&&(S.foods[id]||0)>0);
+ if(S.quest===3&&num(f.qCook,0)>=1&&!f.qDeliver){
+  const cooked=Object.keys(S.foods||{}).filter(id=>RECIPE_BY_ID[id]&&num(S.foods[id],0)>0);
   if(cooked.length)btns.push(["Antar masakan: "+RECIPE_BY_ID[cooked[0]].name,()=>{
-    S.foods[cooked[0]]--;f.qDeliver=true;save();checkQuest();
+    S.foods[cooked[0]]=Math.max(0,intNum(S.foods[cooked[0]],0,0,99999)-1);f.qDeliver=true;save();checkQuest();
     toast(n.name+" makan dengan lahap. 'Rasanya seperti masakan Kakekmu!'")}]);
  }
  showDialog(n.name,n.role,lines,btns);
@@ -1298,23 +1317,24 @@ function openPanel(title,html){state="panel";$("panelTitle").textContent=title;
 function closePanel(){$("panelOv").classList.remove("open");if(state==="panel")state="play"}
 $("panelClose").onclick=closePanel;
 function fishPrice(fish,w){
- const sp=FISH_BY_ID[fish.id]||fish;
- const daily=.8+hash(S.day,sp.id.length*7+sp.name.charCodeAt(0))*.5;
- const sizeF=.7+(w-sp.wMin)/Math.max(1,(sp.wMax-sp.wMin))*.9;
- return Math.max(2,Math.round(sp.value*sizeF*daily));
+ const sp=(fish&&FISH_BY_ID[fish.id])||(fish&&fish.wMin!=null?fish:null)||FISH[0];
+ const weight=clamp(num(w,num(fish&&fish.w,sp.wMin)),1,Math.max(sp.wMax*2,1000));
+ const daily=.8+hash(intNum(S.day,1,1,9999),sp.id.length*7+sp.name.charCodeAt(0))*.5;
+ const sizeF=.7+clamp((weight-sp.wMin)/Math.max(1,(sp.wMax-sp.wMin)),0,1.5)*.9;
+ return Math.max(2,Math.round(num(sp.value,10)*sizeF*daily));
 }
 let shopTab="jual";
 function openShop(tab){
  shopTab=tab||shopTab;
  const tabs=[["jual","Jual Ikan"],["joran","Joran"],["umpan","Umpan"],["makanan","Makanan"]];
- let html="<p class='muted'>Warung Senja · koinmu <b>◆ "+fmt(S.coins)+"</b> · harga ikan hari ini berubah-ubah ("+S.day+" Des).</p>"+
+ let html="<p class='muted'>Warung Senja · koinmu <b>◆ "+fmt(S.coins)+"</b> · harga ikan hari ini berubah-ubah ("+fmt(S.day)+" Des).</p>"+
   "<div class='tabs'>"+tabs.map(([id,label])=>"<button class='tab"+(shopTab===id?" sel":"")+"' data-tab='"+id+"'>"+label+"</button>").join("")+"</div><div id='shopBody'>";
  if(shopTab==="jual"){
   if(!S.inventory.length)html+="<p class='muted'>Tas ikan kosong. Mancing dulu di dermaga, sungai, atau muara.</p>";
   else{
    const total=S.inventory.reduce((a,f)=>a+fishPrice(f,f.w),0);
    html+="<div class='row' style='margin-bottom:10px'><button class='btn' id='sellAll'>Jual semua ("+S.inventory.length+" ekor · ◆"+fmt(total)+")</button></div>";
-   S.inventory.forEach((f,i)=>{const sp=FISH_BY_ID[f.id];
+   S.inventory.forEach((f,i)=>{const sp=FISH_BY_ID[f.id];if(!sp)return;
     html+="<div class='itemRow'><img class='px' src='"+fishImg(sp)+"'><div class='grow'><div class='nm2'>"+sp.name+
      " <span class='rar' style='background:"+RAR[sp.rarity].color+"'>"+RAR[sp.rarity].name+"</span></div>"+
      "<div class='ds'>"+fmt(f.w)+" gram · "+sp.habitat+"</div></div>"+
@@ -1322,11 +1342,11 @@ function openShop(tab){
      "<button class='btn alt' data-sell='"+i+"'>Jual</button></div>"});
   }
  }else if(shopTab==="joran"){
-  const cur=RODS[S.rod];
+  const cur=RODS[intNum(S.rod,0,0,RODS.length-1)]||RODS[0];
   html+="<p class='muted'>Joranmu: <b>"+cur.name+"</b> (zona +"+Math.round(cur.zone*100)+"%, meter +"+Math.round(cur.meter*100)+
    "%, langka +"+Math.round(cur.rare*100)+"%, ikan besar +"+Math.round(cur.big*100)+"%). Perbandingan di tiap baris.</p>";
   RODS.forEach((r,i)=>{
-   const owned=i<=S.rod,locked=S.level<r.lv;
+   const owned=i<=num(S.rod,0),locked=num(S.level,1)<r.lv;
    html+="<div class='itemRow'><div class='grow'><div class='nm2'>"+(i===S.rod?"★ ":"")+r.name+
     " <span class='muted'>Lv"+r.lv+"</span></div><div class='ds'>"+r.desc+"<br>Zona +"+Math.round(r.zone*100)+
     "% ("+(r.zone>=cur.zone?"+":"")+Math.round((r.zone-cur.zone)*100)+") · meter +"+Math.round(r.meter*100)+
@@ -1337,8 +1357,8 @@ function openShop(tab){
  }else if(shopTab==="umpan"){
   html+="<p class='muted'>Umpan habis pakai. Spesialisasi: lele/baung→cacing, koi/gurame→pelet/roti, gabus/toman→udang/jangkrik.</p>";
   BAITS.forEach(b=>{
-   const locked=S.level<b.lv;
-   html+="<div class='itemRow'><div class='grow'><div class='nm2'>"+b.name+" <span class='muted'>stok "+(S.baits[b.id]||0)+
+   const locked=num(S.level,1)<b.lv;
+   html+="<div class='itemRow'><div class='grow'><div class='nm2'>"+b.name+" <span class='muted'>stok "+fmt(S.baits[b.id])+
     " · Lv"+b.lv+"</span></div><div class='ds'>"+b.desc+"<br>Kecepatan gigit +"+Math.round(b.speed*100)+
     "% · langka +"+Math.round(b.rare*100)+"% · keluarga: "+b.fam.join(", ")+"</div></div>"+
     "<span class='price'>◆"+b.price+"</span>"+
@@ -1347,62 +1367,63 @@ function openShop(tab){
  }else{
   html+="<p class='muted'>Makanan matang Bu Sari. Makan dari Tas untuk memulihkan lapar.</p>";
   FOODS.forEach(fd=>{
-   html+="<div class='itemRow'><div class='grow'><div class='nm2'>"+fd.name+" <span class='muted'>punya "+(S.foods[fd.id]||0)+
+   html+="<div class='itemRow'><div class='grow'><div class='nm2'>"+fd.name+" <span class='muted'>punya "+fmt(S.foods[fd.id])+
     "</span></div><div class='ds'>"+fd.desc+"</div></div><span class='price'>◆"+fd.price+"</span>"+
     "<button class='btn' data-food='"+fd.id+"' "+(S.coins<fd.price?"disabled":"")+">Beli</button></div>"});
  }
  html+="</div>";
  openPanel("WARUNG SENJA",html);
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>openShop(b.dataset.tab));
- const sellOne=i=>{const f=S.inventory.splice(i,1)[0];const p=fishPrice(f,f.w);
-  S.coins+=p;S.stats.sold++;S.qflags.qSold=(S.qflags.qSold||0)+1;
+ const sellOne=i=>{const f=S.inventory.splice(i,1)[0];if(!f||!FISH_BY_ID[f.id]){openShop("jual");return}
+  const p=fishPrice(f,f.w);
+  S.coins=num(S.coins,0)+p;S.stats.sold=intNum(S.stats.sold,0,0,999999)+1;S.qflags.qSold=num(S.qflags.qSold,0)+1;
   sfx("coin");toast("Terjual "+FISH_BY_ID[f.id].name+" +◆"+fmt(p));
   dailyEvent("sell");tutEvent("sell");checkQuest();save();updateHud();openShop("jual")};
  document.querySelectorAll("[data-sell]").forEach(b=>b.onclick=()=>sellOne(+b.dataset.sell));
  const sa=$("sellAll");if(sa)sa.onclick=()=>{
   const n=S.inventory.length,total=S.inventory.reduce((a,f)=>a+fishPrice(f,f.w),0);
-  S.inventory=[];S.coins+=total;S.stats.sold+=n;S.qflags.qSold=(S.qflags.qSold||0)+n;
+  S.inventory=[];S.coins=num(S.coins,0)+total;S.stats.sold=intNum(S.stats.sold,0,0,999999)+n;S.qflags.qSold=num(S.qflags.qSold,0)+n;
   sfx("coin");toast("Menjual "+n+" ikan +◆"+fmt(total));
   for(let i=0;i<n;i++)dailyEvent("sell");
   tutEvent("sell");checkQuest();save();updateHud();openShop("jual")};
  document.querySelectorAll("[data-rod]").forEach(b=>b.onclick=()=>{
-  const r=RODS[+b.dataset.rod];if(S.coins<r.price)return;
-  S.coins-=r.price;S.rod=+b.dataset.rod;sfx("coin");
+  const r=RODS[+b.dataset.rod];if(!r||num(S.coins,0)<r.price)return;
+  S.coins=num(S.coins,0)-r.price;S.rod=+b.dataset.rod;sfx("coin");
   toast("Joran baru: "+r.name+"! Zona hijau membesar.");
   checkQuest();save();updateHud();openShop("joran")});
- const buyBait=(id,n)=>{const b=BAIT_BY_ID[id];if(S.coins<b.price*n)return;
-  S.coins-=b.price*n;S.baits[id]=(S.baits[id]||0)+n;S.stats.boughtBait+=n;
+ const buyBait=(id,n)=>{const b=BAIT_BY_ID[id];if(!b||num(S.coins,0)<b.price*n)return;
+  S.coins=num(S.coins,0)-b.price*n;S.baits[id]=intNum(S.baits[id],0,0,99999)+n;S.stats.boughtBait=intNum(S.stats.boughtBait,0,0,999999)+n;
   if(S.selBait==="none")S.selBait=id;
   sfx("coin");toast("Beli "+n+" "+b.name);tutEvent("buyBait");save();updateHud();openShop("umpan")};
  document.querySelectorAll("[data-bait]").forEach(b=>b.onclick=()=>buyBait(b.dataset.bait,1));
  document.querySelectorAll("[data-bait5]").forEach(b=>b.onclick=()=>buyBait(b.dataset.bait5,5));
  document.querySelectorAll("[data-food]").forEach(b=>b.onclick=()=>{
-  const fd=FOOD_BY_ID[b.dataset.food];if(S.coins<fd.price)return;
-  S.coins-=fd.price;S.foods[fd.id]=(S.foods[fd.id]||0)+1;sfx("coin");
+  const fd=FOOD_BY_ID[b.dataset.food];if(!fd||num(S.coins,0)<fd.price)return;
+  S.coins=num(S.coins,0)-fd.price;S.foods[fd.id]=intNum(S.foods[fd.id],0,0,99999)+1;sfx("coin");
   toast("Beli "+fd.name);save();updateHud();openShop("makanan")});
 }
 function eatFood(id){
- const def=FOOD_BY_ID[id]||RECIPE_BY_ID[id];if(!def||!(S.foods[id]>0))return;
- S.foods[id]--;S.hunger=clamp(S.hunger+def.hunger,0,100);
+ const def=FOOD_BY_ID[id]||RECIPE_BY_ID[id];if(!def||!(num(S.foods[id],0)>0))return;
+ S.foods[id]=intNum(S.foods[id],0,0,99999)-1;S.hunger=clamp(num(S.hunger,85)+def.hunger,0,100);
  if(def.buff){S.buffZone=def.buff;S.buffUntil=performance.now()/1000+180}
- S.stats.eaten++;sfx("eat");tutEvent("eat");
+ S.stats.eaten=intNum(S.stats.eaten,0,0,999999)+1;sfx("eat");tutEvent("eat");
  toast("Makan "+def.name+". Kenyang +"+def.hunger+(def.buff?" · zona +"+Math.round(def.buff*100)+"% (3 mnt)":""));
  save();updateHud();
 }
 function openBag(){
- let html="<p class='muted'>Koin ◆"+fmt(S.coins)+" · Joran: <b>"+RODS[S.rod].name+"</b> · Lapar/kenyang: "+Math.round(S.hunger)+"/100</p>";
+ let html="<p class='muted'>Koin ◆"+fmt(S.coins)+" · Joran: <b>"+(RODS[intNum(S.rod,0,0,RODS.length-1)]||RODS[0]).name+"</b> · Lapar/kenyang: "+fmt(clamp(S.hunger,0,100))+"/100</p>";
  html+="<div class='optLabel'>MAKANAN (klik untuk makan)</div>";
- const foodIds=Object.keys(S.foods).filter(id=>S.foods[id]>0);
+ const foodIds=Object.keys(S.foods||{}).filter(id=>num(S.foods[id],0)>0);
  if(!foodIds.length)html+="<p class='muted'>Belum ada makanan. Masak ikan di api unggun/kompor, atau beli di warung.</p>";
  foodIds.forEach(id=>{const def=FOOD_BY_ID[id]||RECIPE_BY_ID[id];if(!def)return;
-  html+="<div class='itemRow'><div class='grow'><div class='nm2'>"+def.name+" ×"+S.foods[id]+"</div>"+
+  html+="<div class='itemRow'><div class='grow'><div class='nm2'>"+def.name+" ×"+fmt(S.foods[id])+"</div>"+
    "<div class='ds'>"+def.desc+"</div></div><button class='btn' data-eat='"+id+"'>Makan</button></div>"});
  html+="<div class='optLabel'>UMPAN</div><p class='muted'>"+
-  BAITS.map(b=>b.name+": <b>"+(S.baits[b.id]||0)+"</b>").join(" · ")+
-  "<br>Umpan terpilih: <b>"+(S.selBait==="none"?"Tanpa umpan":BAIT_BY_ID[S.selBait]?.name)+"</b> (ganti di dekat air / tombol Q)</p>";
+  BAITS.map(b=>b.name+": <b>"+fmt(S.baits[b.id])+"</b>").join(" · ")+
+  "<br>Umpan terpilih: <b>"+(BAIT_BY_ID[S.selBait]?BAIT_BY_ID[S.selBait].name:"Tanpa umpan")+"</b> (ganti di dekat air / tombol Q)</p>";
  html+="<div class='optLabel'>IKAN DI TAS ("+S.inventory.length+")</div>";
  if(!S.inventory.length)html+="<p class='muted'>Kosong. Ayo mancing!</p>";
- S.inventory.forEach(f=>{const sp=FISH_BY_ID[f.id];
+ S.inventory.forEach(f=>{const sp=FISH_BY_ID[f.id];if(!sp)return;
   html+="<div class='itemRow'><img class='px' src='"+fishImg(sp)+"'><div class='grow'><div class='nm2'>"+sp.name+
    " <span class='rar' style='background:"+RAR[sp.rarity].color+"'>"+RAR[sp.rarity].name+"</span></div>"+
    "<div class='ds'>"+fmt(f.w)+" gram · harga warung hari ini ◆"+fmt(fishPrice(f,f.w))+"</div></div></div>"});
@@ -1410,15 +1431,15 @@ function openBag(){
  document.querySelectorAll("[data-eat]").forEach(b=>b.onclick=()=>{eatFood(b.dataset.eat);openBag()});
 }
 function openDex(){
- const found=Object.keys(S.dex).length;
+ const found=Object.keys(S.dex||{}).length;
  let html="<p class='muted'>Koleksi "+found+"/"+FISH.length+" spesies. Ciri ikan yang sudah tertangkap tampil lengkap; yang belum, hanya petunjuk habitat.</p><div class='dexGrid'>";
  for(const sp of FISH){
-  const d=S.dex[sp.id];
+  const d=(S.dex||{})[sp.id];
   html+="<div class='dexCell"+(d?"":" unknown")+"'><img class='px' src='"+fishImg(sp)+"'>"+
    "<div><b>"+(d?sp.name:"???")+"</b></div>"+
    "<span class='rar' style='background:"+RAR[sp.rarity].color+"'>"+RAR[sp.rarity].name+"</span>"+
    (d?"<div>"+sp.habitat+" · aktif "+sp.time+"<br>suka cuaca "+sp.weather+"<br>umpan: "+(BAIT_BY_ID[sp.bait]?.name||sp.bait)+
-      "<br>tertangkap ×"+d.count+" · terbesar "+fmt(d.best)+"g<br><i>"+sp.note+"</i></div>"
+      "<br>tertangkap ×"+fmt(d.count)+" · terbesar "+fmt(d.best)+"g<br><i>"+sp.note+"</i></div>"
      :"<div>habitat: "+sp.habitat+"<br>petunjuk: aktif "+sp.time+", cuaca "+sp.weather+"</div>")+
    "</div>";
  }
@@ -1428,20 +1449,20 @@ function openDex(){
 function openCook(where){
  let html="<p class='muted'>Masak di "+where+" memakai 1 ikan dari tas ("+S.inventory.length+" ekor). Hasil masuk Tas, makan untuk pulih lapar + buff zona.</p>";
  RECIPES.forEach(r=>{
-  const locked=S.level<r.lv;
+  const locked=num(S.level,1)<r.lv;
   html+="<div class='itemRow'><div class='grow'><div class='nm2'>"+r.name+" <span class='muted'>Lv"+r.lv+
-   " · punya "+(S.foods[r.id]||0)+"</span></div><div class='ds'>"+r.desc+"</div></div>"+
+   " · punya "+fmt(S.foods[r.id])+"</span></div><div class='ds'>"+r.desc+"</div></div>"+
    "<button class='btn' data-cook='"+r.id+"' "+(locked||!S.inventory.length?"disabled":"")+">"+
    (locked?"Lv"+r.lv:"Masak")+"</button></div>"});
  if(!S.inventory.length)html+="<p class='muted'>Tidak ada ikan untuk dimasak. Mancing dulu!</p>";
  openPanel("MASAK",html);
  document.querySelectorAll("[data-cook]").forEach(b=>b.onclick=()=>{
-  const r=RECIPE_BY_ID[b.dataset.cook];if(!S.inventory.length)return;
+  const r=RECIPE_BY_ID[b.dataset.cook];if(!r||!S.inventory.length)return;
   const fish=S.inventory.shift();
-  S.foods[r.id]=(S.foods[r.id]||0)+1;S.stats.cooked++;
-  S.qflags.qCook=(S.qflags.qCook||0)+1;
+  S.foods[r.id]=intNum(S.foods[r.id],0,0,99999)+1;S.stats.cooked=intNum(S.stats.cooked,0,0,999999)+1;
+  S.qflags.qCook=num(S.qflags.qCook,0)+1;
   sfx("cook");gainXp(10);dailyEvent("cook");
-  toast("Memasak "+r.name+" dari "+FISH_BY_ID[fish.id].name+"!");
+  toast("Memasak "+r.name+" dari "+((FISH_BY_ID[fish.id]||{}).name||"ikan")+"!");
   checkQuest();save();updateHud();openCook(where)});
 }
 function openQuest(){
@@ -1450,7 +1471,7 @@ function openQuest(){
   const st=i<S.quest?"✓ selesai":i===S.quest?"★ berjalan ("+questProgress()+")":"🔒 terkunci";
   html+="<div class='itemRow'><div class='grow'><div class='nm2'>"+(i+1)+". "+q.title+"</div>"+
    "<div class='ds'>"+q.obj+"<br>Hadiah ◆"+q.reward+" + "+q.xp+" XP · "+st+"</div></div></div>"});
- if(S.daily)html+="<p class='muted'>"+S.daily.txt+" ("+S.daily.prog+"/"+S.daily.need+") — hadiah ◆"+S.daily.reward+(S.daily.done?" · selesai":"")+"</p>";
+ if(S.daily)html+="<p class='muted'>"+(S.daily.txt||"Quest harian")+" ("+fmt(S.daily.prog)+"/"+fmt(S.daily.need)+") — hadiah ◆"+fmt(S.daily.reward)+(S.daily.done?" · selesai":"")+"</p>";
  html+="<p class='muted'>Free play tidak pernah terkunci: mancing, masak, dan jelajah bebas kapan pun.</p>";
  openPanel("QUEST & STORY",html);
 }
@@ -1475,7 +1496,7 @@ function openSettings(){
  "<button class='btn blue' id='setLook'>Ganti penampilan</button>"+
  "<button class='btn blue' id='setTut'>Ulangi tutorial</button></div>"+
  "<p class='muted'>Progres tersimpan otomatis di browser (save Danau Senja lama termigrasi: nama/level/koin/joran/ikan).</p>"+
- "<p class='muted'>Statistik: ikan tertangkap "+S.stats.caught+" · terjual "+S.stats.sold+" · dimasak "+S.stats.cooked+" · dimakan "+S.stats.eaten+".</p>"+
+ "<p class='muted'>Statistik: ikan tertangkap "+fmt(S.stats.caught)+" · terjual "+fmt(S.stats.sold)+" · dimasak "+fmt(S.stats.cooked)+" · dimakan "+fmt(S.stats.eaten)+".</p>"+
  "<button class='btn warn' id='setReset'>Hapus save & mulai baru</button>");
  $("setMute").onclick=()=>{S.muted=!S.muted;save();openSettings()};
  $("setLook").onclick=()=>{closePanel();showCreator(true)};
@@ -1580,14 +1601,17 @@ function nearestWater(){
  return ice;
 }
 function zoneSize(rarity){
- const rod=RODS[S.rod];
- const buff=performance.now()/1000<S.buffUntil?S.buffZone:0;
- const hungerPen=S.hunger<=0?.08:S.hunger<25?.03:0;
- return clamp(.36+rod.zone+buff-hungerPen-RAR[rarity].diff*.025,.15,.60);
+ const rod=RODS[intNum(S.rod,0,0,RODS.length-1)]||RODS[0];
+ const buff=performance.now()/1000<num(S.buffUntil,0)?clamp(S.buffZone,0,.2):0;
+ const hunger=clamp(S.hunger,0,100);
+ const hungerPen=hunger<=0?.08:hunger<25?.03:0;
+ return clamp(.36+rod.zone+buff-hungerPen-(RAR[rarity]||RAR.common).diff*.025,.15,.60);
 }
+function effectiveBait(){ /* umpan terpilih yang benar-benar masih ada stoknya */
+ return (S.selBait!=="none"&&BAIT_BY_ID[S.selBait]&&num(S.baits[S.selBait],0)>0)?BAIT_BY_ID[S.selBait]:null}
 function baitFit(habitat){
- if(S.selBait==="none")return{txt:"Tanpa umpan: lambat, ikan kecil",good:false};
- const b=BAIT_BY_ID[S.selBait];
+ const b=effectiveBait();
+ if(!b)return{txt:S.selBait!=="none"&&BAIT_BY_ID[S.selBait]?"Umpan "+BAIT_BY_ID[S.selBait].name+" habis — beli di warung":"Tanpa umpan: lambat, ikan kecil",good:false};
  const here=FISH.filter(f=>f.habitat===habitat);
  const match=here.some(f=>f.bait===b.id||b.fam.includes(f.family));
  const fav=here.filter(f=>f.bait===b.id).map(f=>f.name);
@@ -1602,7 +1626,7 @@ function refreshBaitBar(){
  let html="<span class='lab'>Umpan ("+water.habitat+"):</span>";
  html+="<button class='baitChip"+(S.selBait==="none"?" sel":"")+"' data-bait-sel='none'>Tanpa umpan</button>";
  for(const b of BAITS){
-  const n=S.baits[b.id]||0;if(!n&&S.selBait!==b.id)continue;
+  const n=intNum(S.baits[b.id],0,0,99999);if(!n&&S.selBait!==b.id)continue;
   html+="<button class='baitChip"+(S.selBait===b.id?" sel":"")+"' data-bait-sel='"+b.id+"' "+(n?"":"disabled")+">"+
    b.name+" ×"+n+"</button>";
  }
@@ -1613,14 +1637,14 @@ function refreshBaitBar(){
   S.selBait=btn.dataset.baitSel;save();sfx("click");refreshBaitBar()});
 }
 function cycleBait(){
- const opts=["none",...BAITS.filter(b=>(S.baits[b.id]||0)>0).map(b=>b.id)];
+ const opts=["none",...BAITS.filter(b=>num(S.baits[b.id],0)>0).map(b=>b.id)];
  let i=opts.indexOf(S.selBait);i=(i+1)%opts.length;
  S.selBait=opts[i];save();sfx("click");refreshBaitBar();
- toast("Umpan: "+(S.selBait==="none"?"Tanpa umpan":BAIT_BY_ID[S.selBait].name));
+ toast("Umpan: "+(BAIT_BY_ID[S.selBait]?BAIT_BY_ID[S.selBait].name:"Tanpa umpan"));
 }
 function pickSpecies(habitat,power){
- const phase=timePhase(),bait=S.selBait==="none"?null:BAIT_BY_ID[S.selBait];
- const rod=RODS[S.rod];
+ const phase=timePhase(),bait=effectiveBait();
+ const rod=RODS[intNum(S.rod,0,0,RODS.length-1)]||RODS[0];
  let pool=FISH.filter(f=>f.habitat===habitat);
  const weighted=pool.map(f=>{
   let w=RAR[f.rarity].w;
@@ -1638,13 +1662,14 @@ function pickSpecies(habitat,power){
   w*=1+rod.rare*RAR[f.rarity].diff*.5;
   if(power>.75)w*=1+RAR[f.rarity].diff*.18; /* lemparan jauh: lebih dalam */
   if(f.rarity==="secret"){
-   const ok=phase==="malam"&&(S.weather==="salju"||S.weather==="kabut")&&S.selBait==="umpan-emas";
+   const ok=phase==="malam"&&(S.weather==="salju"||S.weather==="kabut")&&bait&&bait.id==="umpan-emas";
    w=ok?w*2.2:0.004;
   }
   if(f.rarity==="legendary"&&!bait)w*=.2;
   return[f,w];
  });
- const total=weighted.reduce((a,[,w])=>a+w,0);
+ const total=weighted.reduce((a,[,w])=>a+(Number.isFinite(w)&&w>0?w:0),0);
+ if(!(total>0))return pool[0]||FISH[0];
  let r=Math.random()*total;
  for(const[f,w]of weighted){r-=w;if(r<=0)return f}
  return weighted[0][0];
@@ -1672,11 +1697,11 @@ function actionUp(){
  const power=.35+charge*.65;
  const[fx,fy]=facingVec();
  const bx=player.x+fx*(26+power*64),by=player.y-10+fy*(26+power*64);
+ const bait=effectiveBait();
  const sp=pickSpecies(water.habitat,power);
- const bait=S.selBait==="none"?null:BAIT_BY_ID[S.selBait];
- if(bait&&(S.baits[bait.id]||0)>0)S.baits[bait.id]--;
- else if(bait)S.selBait="none";
- castInfo={species:sp,habitat:water.habitat,bx,by,power,t:0};
+ if(bait)S.baits[bait.id]=intNum(S.baits[bait.id],0,0,99999)-1;
+ castInfo={species:sp,habitat:water.habitat,bx,by,power,t:0,
+  baitName:bait?bait.name:"tanpa umpan",noBait:!bait};
  const speed=bait?1+bait.speed:.45;
  waitT=(3.2+Math.random()*5.5+RAR[sp.rarity].diff*.8)/speed;
  state="wait";sfx("cast");setTimeout(()=>sfx("splash"),260);
@@ -1693,20 +1718,24 @@ function startReel(){
 }
 function endReel(caughtFish){
  $("reel").classList.remove("open");$("reelLabel").classList.remove("open");
- const sp=reel.species;reel=null;castInfo=null;state="play";
+ const sp=reel.species;const castNoBait=!!(castInfo&&castInfo.noBait);
+ reel=null;castInfo=null;state="play";
  if(!caughtFish){sfx("escape");toast(sp.name+" lepas! Coba lagi — jaga ikan di zona hijau.");return}
- const rod=RODS[S.rod];
+ const rod=RODS[intNum(S.rod,0,0,RODS.length-1)]||RODS[0];
  const bigBias=Math.pow(Math.random(),1/(1+rod.big));
  let w=Math.round(sp.wMin+(sp.wMax-sp.wMin)*bigBias);
- if(S.selBait==="none")w=Math.round(w*.75);
+ if(castNoBait)w=Math.round(w*.75);
+ w=clamp(w,1,Math.max(sp.wMax*2,1000));
  S.inventory.push({id:sp.id,w});
+ if(!S.dex||typeof S.dex!=="object")S.dex={};
  const isNew=!S.dex[sp.id];
- S.dex[sp.id]=S.dex[sp.id]||{count:0,best:0};
- S.dex[sp.id].count++;S.dex[sp.id].best=Math.max(S.dex[sp.id].best,w);
- S.stats.caught++;S.qflags.qCatch=(S.qflags.qCatch||0)+1;
+ const dexPrev=(S.dex[sp.id]&&typeof S.dex[sp.id]==="object")?S.dex[sp.id]:{};
+ S.dex[sp.id]={count:intNum(dexPrev.count,0,0,999999)+1,
+  best:Math.max(num(dexPrev.best,0),w)};
+ S.stats.caught=intNum(S.stats.caught,0,0,999999)+1;S.qflags.qCatch=num(S.qflags.qCatch,0)+1;
  const phase=timePhase();
  if(RAR[sp.rarity].diff>=2&&(S.weather==="hujan"||phase==="malam"))S.qflags.qRare=true;
- S.hunger=clamp(S.hunger-1.5,0,100);
+ S.hunger=clamp(num(S.hunger,85)-1.5,0,100);
  sfx("catch");gainXp(RAR[sp.rarity].xp);
  dailyEvent("catch",sp);tutEvent("catch");checkQuest();save();updateHud();
  $("caughtImg").src=fishImg(sp);
@@ -1752,7 +1781,7 @@ function updateFishing(dt){
   reel.zonePos+= (actionHeld?zoneSpeed:-zoneSpeed)*dt;
   reel.zonePos=clamp(reel.zonePos,reel.zone/2,1-reel.zone/2);
   const inZone=Math.abs(reel.fishPos-reel.zonePos)<=reel.zone/2;
-  const rod=RODS[S.rod];
+  const rod=RODS[intNum(S.rod,0,0,RODS.length-1)]||RODS[0];
   reel.progress+=inZone?(0.20+rod.meter)*dt:-0.075*dt;
   reel.progress=clamp(reel.progress,0,1);
   const track=$("reelTrack"),H=track.clientHeight;
@@ -1839,10 +1868,10 @@ function sleep(){
  fade.textContent="💤 Tidur di pondok Kakek…";
  fade.style.opacity=1;sfx("eat");
  setTimeout(()=>{
-  S.day++;S.minutes=7*60;S.hunger=92;rollWeather();newDaily();
+  S.day=intNum(S.day,1,1,9999)+1;S.minutes=7*60;S.hunger=92;rollWeather();newDaily();
   player.x=61.5*T;player.y=19*T;player.dir="down";
   tutEvent("sleep");save();updateHud();
-  fade.textContent="☀ "+S.day+" Desember, 07:00 — "+WEATHERS[S.weather].name+
+  fade.textContent="☀ "+fmt(S.day)+" Desember, 07:00 — "+(WEATHERS[S.weather]||WEATHERS.salju).name+
    (S.daily?"\n"+S.daily.txt:"");
   setTimeout(()=>{fade.style.opacity=0;state="play";
    toast("Pagi baru! Harga warung & cuaca berubah. "+(S.daily?S.daily.txt:""))},1100);
@@ -1851,6 +1880,36 @@ function sleep(){
 
 /* ================= RENDER DUNIA ================= */
 const cv=$("game"),ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=false;
+const camCur={x:0,y:0};
+/* label nama player & bot: DOM font sans biasa (crisp), dunia tetap pixel art */
+const nameLayer=$("nameLayer"),nameTags=[];
+function makeNameTag(me){
+ const el=document.createElement("div");el.className="nameTag"+(me?" me":"");
+ const nm=document.createElement("span");const role=document.createElement("span");
+ role.className="role";el.appendChild(nm);el.appendChild(role);
+ nameLayer.appendChild(el);return{el,nm,role};
+}
+const playerTag=makeNameTag(true);
+for(const n of npcs)nameTags.push({npc:n,...makeNameTag(false)});
+function placeTag(tag,wx,wy,show){
+ if(!show){tag.el.style.display="none";return}
+ const wrap=$("wrap"),W=wrap.clientWidth,H=wrap.clientHeight;
+ const sx=(wx-camCur.x)/480*W,sy=(wy-camCur.y)/270*H;
+ if(sx<-90||sx>W+90||sy<-30||sy>H+20){tag.el.style.display="none";return}
+ tag.el.style.display="block";
+ tag.el.style.left=sx+"px";tag.el.style.top=sy+"px";
+}
+function updateNameTags(){
+ const inWorld=S.started&&state!=="creator";
+ playerTag.nm.textContent=S.name||"Pemancing";playerTag.role.textContent="";
+ placeTag(playerTag,player.x,player.y-29,inWorld);
+ for(const t of nameTags){
+  const n=t.npc;
+  t.nm.textContent=n.name;t.role.textContent=" · "+n.role;
+  const lift=(n.kind==="sepeda"||n.kind==="motor")?50:32;
+  placeTag(t,n.x,n.y-lift,inWorld&&n.visible&&dist(n,player)<78);
+ }
+}
 const particles=[];
 for(let i=0;i<260;i++)particles.push({x:Math.random()*480,y:Math.random()*270,
  s:.6+Math.random()*1.8,v:14+Math.random()*30,ph:Math.random()*6.28});
@@ -1865,11 +1924,12 @@ function paletteOverlay(){
 let baitBarSig="";
 function maybeRefreshBaitBar(){
  const water=state==="play"?nearestWater():null;
- const sig=water?water.habitat+"|"+S.selBait+"|"+BAITS.map(b=>S.baits[b.id]||0).join(","):"";
+ const sig=water?water.habitat+"|"+S.selBait+"|"+BAITS.map(b=>intNum(S.baits[b.id],0,0,99999)).join(","):"";
  if(sig!==baitBarSig){baitBarSig=sig;refreshBaitBar()}
 }
 function render(time){
  const camX=clamp(player.x-240,0,MW*T-480),camY=clamp(player.y-150,0,MH*T-270);
+ camCur.x=camX;camCur.y=camY;
  ctx.clearRect(0,0,480,270);
  ctx.drawImage(groundCv,camX,camY,480,270,0,0,480,270);
  const night=isNight();
@@ -1948,6 +2008,7 @@ function render(time){
   g.addColorStop(0,"rgba(0,0,20,0)");g.addColorStop(1,"rgba(4,6,26,.42)");
   ctx.fillStyle=g;ctx.fillRect(0,0,480,270);
  }
+ updateNameTags();
 }
 function drawPlayerEnt(time){
  const pose=state==="charge"?"cast":(state==="wait"||state==="bite"||state==="reel")?"reel":null;
@@ -1958,7 +2019,7 @@ function drawPlayerEnt(time){
   const tipX=hx+fx*24,tipY=hy-18+(state==="reel"?Math.sin(time*10)*2:0);
   ctx.strokeStyle="#5a3d26";ctx.lineWidth=2;ctx.beginPath();
   ctx.moveTo(hx-fx*5,hy+4);ctx.lineTo(tipX,tipY);ctx.stroke();
-  ctx.strokeStyle=RODS[S.rod].name.includes("Emas")?"#ffd76e":"#8a6a4a";
+  ctx.strokeStyle=(RODS[intNum(S.rod,0,0,RODS.length-1)]||RODS[0]).name.includes("Emas")?"#ffd76e":"#8a6a4a";
   ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(tipX,tipY);
   ctx.lineTo(tipX+fx*9,tipY+7);ctx.stroke();
   if(castInfo&&(state==="wait"||state==="bite"||state==="reel")){
@@ -2020,7 +2081,7 @@ function update(dt,time){
   else hint.textContent=phaseName()+" · "+WEATHERS[S.weather].name+" · WASD jalan · E bicara · Space mancing di tepi air";
   $("actionBtn").textContent=water?"MANCING":"MANCING";
  }else if(state==="charge")hint.textContent="Lepas Space untuk melempar…";
- else if(state==="wait")hint.textContent="Menunggu ikan menyambar umpan "+(S.selBait==="none"?"(tanpa umpan)":BAIT_BY_ID[S.selBait].name)+"…";
+ else if(state==="wait")hint.textContent="Menunggu ikan menyambar umpan "+((castInfo&&castInfo.baitName)||"tanpa umpan")+"…";
  else if(state==="bite")hint.textContent="! TEKAN SPACE SEKARANG !";
  else if(state==="reel")hint.textContent="Tahan naik · lepas turun — jaga ikan di zona hijau!";
 }
@@ -2056,7 +2117,123 @@ function joyMove(e){const r=joy.getBoundingClientRect();
  joyVec={x:dx,y:dy};
  knob.style.transform=`translate(calc(-50% + ${dx*32}px),calc(-50% + ${dy*32}px))`}
 
+
+/* ================= SANITASI SAVE (anti-NaN) =================
+   Semua field dari save versi lama/rusak dinormalisasi di sini:
+   angka jadi finite, id tidak dikenal dibuang, berat ikan format lama
+   (weight/berat/size/hilang) dipulihkan dari rentang spesiesnya. */
+function sanitizeCustom(c){
+ const src=(c&&typeof c==="object"&&!Array.isArray(c))?c:{};
+ const out={...DEFAULT_CUSTOM};
+ const pair=(list,v,d)=>list.some(o=>o[0]===v)?v:d;
+ const hex=v=>typeof v==="string"&&/^#[0-9a-fA-F]{6}$/.test(v)?v:null;
+ const idx=(v,list,d)=>{if(typeof v==="string"&&list.includes(v))return list.indexOf(v);
+  return intNum(v,d,0,list.length-1)};
+ out.hair=pair(HAIR_STYLES,src.hair,DEFAULT_CUSTOM.hair);
+ out.hairColor=hex(src.hairColor)||DEFAULT_CUSTOM.hairColor;
+ out.skin=hex(src.skin)||DEFAULT_CUSTOM.skin;
+ out.eyes=pair(EYES,src.eyes,DEFAULT_CUSTOM.eyes);
+ out.mouth=pair(MOUTHS,src.mouth,DEFAULT_CUSTOM.mouth);
+ out.blush=!!src.blush;
+ out.shirtModel=pair(SHIRT_MODELS,src.shirtModel,DEFAULT_CUSTOM.shirtModel);
+ out.shirt=idx(src.shirt,SHIRT_COLORS,DEFAULT_CUSTOM.shirt);
+ out.pantsModel=pair(PANTS_MODELS,src.pantsModel,DEFAULT_CUSTOM.pantsModel);
+ out.pants=idx(src.pants,PANTS_COLORS,DEFAULT_CUSTOM.pants);
+ out.hat=pair(HATS,src.hat,DEFAULT_CUSTOM.hat);
+ out.hatColor=hex(src.hatColor)||DEFAULT_CUSTOM.hatColor;
+ out.scarf=pair(SCARVES,src.scarf,DEFAULT_CUSTOM.scarf);
+ out.scarfColor=hex(src.scarfColor)||DEFAULT_CUSTOM.scarfColor;
+ out.glasses=pair(GLASSES,src.glasses,DEFAULT_CUSTOM.glasses);
+ out.shoes=pair(SHOES,src.shoes,DEFAULT_CUSTOM.shoes);
+ out.shoeColor=hex(src.shoeColor)||DEFAULT_CUSTOM.shoeColor;
+ return out;
+}
+const DAILY_DEFS={catch3:{txt:"Quest harian: tangkap 3 ikan",need:3,reward:70},
+ sell2:{txt:"Quest harian: jual 2 ikan di warung",need:2,reward:60},
+ cook1:{txt:"Quest harian: masak 1 hidangan",need:1,reward:55},
+ catchRare:{txt:"Quest harian: tangkap ikan UNCOMMON ke atas",need:1,reward:110}};
+function sanitizeState(){
+ if(!S||typeof S!=="object"||Array.isArray(S))S=defaultSave();
+ const fishByName={};for(const f of FISH)fishByName[f.name.toLowerCase()]=f;
+ const fishOf=f=>{
+  if(!f||typeof f!=="object")return null;
+  return FISH_BY_ID[f.id]||FISH_BY_ID[f.species]||FISH_BY_ID[f.fishId]||
+   fishByName[String(f.name||"").toLowerCase()]||null};
+ /* nama */
+ S.name=(typeof S.name==="string"?S.name.trim():"").slice(0,16);
+ if(!S.name||/^(nan|undefined|null)$/i.test(S.name))S.name="Pemancing";
+ S.custom=sanitizeCustom(S.custom);
+ /* angka inti */
+ S.level=intNum(S.level,1,1,99);
+ S.xp=Math.max(0,num(S.xp,0));
+ while(S.level<99&&S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++}
+ S.coins=intNum(S.coins,150,0,999999999);
+ S.rod=(num(S.rod,-1)>=0&&num(S.rod,-1)<RODS.length)?Math.round(num(S.rod,0)):0;
+ S.hunger=clamp(num(S.hunger,85),0,100);
+ S.day=intNum(S.day,1,1,9999);
+ S.minutes=((num(S.minutes,420)%1440)+1440)%1440;
+ if(!WEATHERS[S.weather])S.weather="salju";
+ S.quest=intNum(S.quest,0,0,QUESTS.length);
+ S.tutorial=intNum(S.tutorial,0,0,TUTORIAL.length);
+ S.tutorialDone=!!S.tutorialDone||S.tutorial>=TUTORIAL.length;
+ S.muted=!!S.muted;S.started=!!S.started;
+ S.buffZone=clamp(num(S.buffZone,0),0,.2);
+ S.buffUntil=num(S.buffUntil,0);
+ if(S.buffUntil>performance.now()/1000+185||S.buffUntil<0){S.buffUntil=0;S.buffZone=0}
+ /* umpan & makanan: hanya id dikenal, stok integer >= 0 */
+ const cleanCounts=(src,defs)=>{
+  const out={};if(!src||typeof src!=="object"||Array.isArray(src))return out;
+  const byName={};for(const d of defs)byName[d.name.toLowerCase()]=d.id;
+  for(const[k,v]of Object.entries(src)){
+   const id=defs.some(d=>d.id===k)?k:byName[String(k).toLowerCase()];
+   if(!id)continue;
+   const n=intNum(v,0,0,99999);if(n>0)out[id]=(out[id]||0)+n;
+  }return out};
+ S.baits=cleanCounts(S.baits,BAITS);
+ S.foods=cleanCounts(S.foods,[...FOODS,...RECIPES]);
+ if(S.selBait!=="none"&&!BAIT_BY_ID[S.selBait])S.selBait="none";
+ /* inventori ikan: id dikenal + berat selalu finite */
+ S.inventory=(Array.isArray(S.inventory)?S.inventory:[]).slice(0,999)
+  .map(f=>{const sp=fishOf(f);if(!sp)return null;
+   const rawW=f.w??f.weight??f.berat??f.grams??f.gram??f.size;
+   const w=clamp(num(rawW,Math.round((sp.wMin+sp.wMax)/2)),1,Math.max(sp.wMax*2,1000));
+   return{id:sp.id,w:Math.round(w)}})
+  .filter(Boolean);
+ /* dex: bentuk lama (angka/bool/{n,max}) dinormalisasi */
+ const dexSrc=(S.dex&&typeof S.dex==="object"&&!Array.isArray(S.dex))?S.dex:{};
+ S.dex={};
+ for(const[k,v]of Object.entries(dexSrc)){
+  const sp=FISH_BY_ID[k]||fishByName[String(k).toLowerCase()];if(!sp)continue;
+  let count=1,best=sp.wMin;
+  if(typeof v==="number"){count=v}
+  else if(v&&typeof v==="object"){
+   count=v.count??v.n??v.caught??1;
+   best=v.best??v.max??v.biggest??v.weight??sp.wMin;
+  }
+  S.dex[sp.id]={count:intNum(count,1,1,999999),
+   best:clamp(num(best,sp.wMin),1,Math.max(sp.wMax*2,1000))};
+ }
+ /* quest flags: numerik tetap numerik, boolean tetap boolean */
+ const qSrc=(S.qflags&&typeof S.qflags==="object"&&!Array.isArray(S.qflags))?S.qflags:{};
+ S.qflags={};
+ for(const k of["qCatch","qSold","qCook","festFish"])
+  if(qSrc[k]!=null)S.qflags[k]=intNum(qSrc[k]===true?1:qSrc[k],0,0,999999);
+ for(const k of["talkSari","qDeliver","helpFarmer","helpFisher","qRare","festTree","festival"])
+  if(qSrc[k])S.qflags[k]=true;
+ /* statistik */
+ const stSrc=(S.stats&&typeof S.stats==="object"&&!Array.isArray(S.stats))?S.stats:{};
+ S.stats={};
+ for(const k of["caught","sold","cooked","eaten","boughtBait"])
+  S.stats[k]=intNum(stSrc[k],0,0,999999999);
+ /* quest harian */
+ const d=S.daily,def=d&&DAILY_DEFS[d.id];
+ S.daily=def?{id:d.id,txt:def.txt,need:def.need,reward:def.reward,
+  prog:intNum(d.prog,0,0,def.need),done:!!d.done||num(d.prog,0)>=def.need}:null;
+ return S;
+}
+
 /* ================= LOOP & DEBUG HOOK ================= */
+sanitizeState();
 if(!S.daily)newDaily();
 updateHud();
 if(!S.started)showCreator(false);
@@ -2082,7 +2259,7 @@ window.__game={
  giveFish:(id,w)=>{S.inventory.push({id,w:w||500});save();updateHud()},
  actionDown,actionUp,interact,openShop,openBag,openDex,openCook,sleep,zoneSize,
  setHeld:v=>{actionHeld=v},
- save,updateHud};
+ save,updateHud,sanitizeState,fmt,num};
 window.danauSenja=window.__game;
 </script>
 </body>
