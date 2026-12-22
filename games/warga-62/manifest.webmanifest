@@ -1,0 +1,41 @@
+{
+  "name": "Warga 62 Simulator: Dari Kontrakan Jadi Sultan Kampung",
+  "short_name": "Warga 62",
+  "description": "Game simulasi kehidupan dan bisnis 3D khas +62 di Kelurahan Sukamaju.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "categories": ["games", "simulation"],
+  "icons": [
+    {
+      "src": "./pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./splash-screen.png",
+      "sizes": "1376x768",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Warga 62 Simulator 3D - Kelurahan Sukamaju"
+    }
+  ]
+}
