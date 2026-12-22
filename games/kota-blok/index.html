@@ -8,9 +8,9 @@
 <title>Game GTA ThreeJS — Kota Blok</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;background:#1b2436;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#1b2436;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
   #game{position:fixed;inset:0;touch-action:none}
-  #game canvas{display:block}
+  #game canvas{display:block;width:100%;height:100%}
   .hud{position:fixed;z-index:5;pointer-events:none}
   /* ---------- top-right status ala GTA ---------- */
   #status{top:calc(10px + env(safe-area-inset-top,0px));right:14px;text-align:right;text-shadow:2px 2px 0 rgba(0,0,0,.55)}
@@ -48,20 +48,33 @@
   #topBtns{top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
   .iconBtn{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(10,14,24,.62);color:#fff;font-size:18px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
   .iconBtn:active{background:rgba(255,216,61,.85);color:#111}
-  /* ---------- touch controls ---------- */
-  #touchUI{position:fixed;inset:0;z-index:6;pointer-events:none;display:none}
+  /* ---------- touch controls (joystick kiri bawah, cluster kanan bawah) ---------- */
+  #touchUI{position:fixed;inset:0;z-index:6;pointer-events:none;display:none;touch-action:none}
   body.touch.started #touchUI{display:block}
-  #joyBase{position:absolute;left:22px;bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.45);pointer-events:auto;touch-action:none}
-  #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.85);transform:translate(-50%,-50%)}
-  #btnCluster{position:absolute;right:18px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:172px;height:172px;pointer-events:none}
-  .tBtn{position:absolute;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(10,14,24,.55);color:#fff;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:.4px;cursor:pointer;pointer-events:auto;touch-action:none;padding:0}
+  #joyBase{position:absolute;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.45);box-shadow:inset 0 0 0 10px rgba(255,255,255,.05);pointer-events:auto;touch-action:none}
+  #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid rgba(255,255,255,.85);transform:translate(-50%,-50%);pointer-events:none}
+  #btnCluster{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:212px;height:212px;pointer-events:none}
+  .tBtn{position:absolute;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(10,14,24,.55);color:#fff;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:.4px;line-height:1.1;cursor:pointer;pointer-events:auto;touch-action:none;padding:0;user-select:none;-webkit-user-select:none}
   .tBtn:active,.tBtn.held{background:rgba(255,216,61,.9);color:#111}
-  #btnAction{right:0;bottom:54px;width:76px;height:76px;background:rgba(255,180,0,.55);font-size:14px}
-  #btnJump{right:88px;bottom:0}
-  #btnRun{right:6px;bottom:140px;width:56px;height:56px}
+  #btnAction{right:0;bottom:0;width:80px;height:80px;background:rgba(255,180,0,.55);font-size:13px}
+  #btnJump{right:92px;bottom:0;width:68px;height:68px}
+  #btnRun{right:10px;bottom:92px;width:60px;height:60px}
+  #btnGas{right:0;bottom:92px;width:76px;height:76px;background:rgba(46,160,67,.55);font-size:14px}
+  #btnBrake{right:92px;bottom:0;width:68px;height:68px;background:rgba(229,72,77,.5)}
+  #btnDrift{right:92px;bottom:82px;width:64px;height:64px}
+  /* kontekstual: jalan kaki = LARI/LOMPAT/NAIK MOBIL, nyetir = GAS/REM/DRIFT/TURUN MOBIL */
+  #btnGas,#btnBrake,#btnDrift{display:none}
+  body.driving #btnGas,body.driving #btnBrake,body.driving #btnDrift{display:block}
+  body.driving #btnJump,body.driving #btnRun{display:none}
+  /* HUD digeser supaya tidak tumpang tindih kontrol sentuh */
+  body.touch #minimapWrap{left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(156px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:96px;height:96px}
+  body.touch #speedo{right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(242px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.touch #prompt{bottom:calc(242px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:min(92vw,520px);white-space:normal;text-align:center}
+  body.touch.driving #prompt{bottom:calc(332px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.touch .iconBtn{width:48px;height:48px}
   /* ---------- overlays ---------- */
   .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(180deg,rgba(12,16,30,.18),rgba(12,16,30,.55))}
-  .card{background:rgba(12,17,30,.88);border:2px solid rgba(255,255,255,.28);border-radius:16px;padding:22px 26px;max-width:520px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.55);max-height:calc(100dvh - 32px);overflow:auto}
+  .card{touch-action:pan-y;background:rgba(12,17,30,.88);border:2px solid rgba(255,255,255,.28);border-radius:16px;padding:22px 26px;max-width:520px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.55);max-height:calc(100dvh - 32px);overflow:auto}
   .gameTitle{font-family:Impact,"Arial Narrow Bold",sans-serif;font-size:clamp(42px,10vw,68px);line-height:.95;letter-spacing:2px;color:#fff;text-shadow:4px 4px 0 #d64570,8px 8px 0 rgba(0,0,0,.45);transform:rotate(-2deg)}
   .gameTitle em{font-style:normal;color:#ffd83d}
   .tagline{margin:10px 0 4px;font-size:15px;line-height:1.45;color:#e8ecf5}
@@ -80,11 +93,29 @@
     #money{font-size:23px}#stars{font-size:20px}
     #healthWrap,#armorWrap{width:118px}
     #minimapWrap{width:104px;height:104px;left:10px}
-    #joyBase{bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:14px;width:112px;height:112px}
-    #btnCluster{bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));right:10px}
-    #prompt{bottom:calc(300px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:13.5px;max-width:92vw;white-space:normal;text-align:center}
+    body.touch #minimapWrap{width:92px;height:92px}
+    #joyBase{width:116px;height:116px}
+    #btnCluster{width:204px;height:204px}
+    #prompt{font-size:13.5px;max-width:92vw;white-space:normal;text-align:center}
     .controlsGrid{grid-template-columns:1fr}
     #topBtns{left:auto;right:12px;top:calc(118px + env(safe-area-inset-top,0px));transform:none;flex-direction:column}
+  }
+  @media (orientation:landscape) and (max-height:500px){
+    #mission{max-width:300px;padding:7px 10px}
+    #missionTitle{font-size:16px}#missionText{font-size:12.5px}
+    #money{font-size:23px}#stars{font-size:20px}
+    #healthWrap,#armorWrap{width:118px}
+    #topBtns{top:calc(10px + env(safe-area-inset-top,0px));left:50%;right:auto;transform:translateX(-50%);flex-direction:row}
+    #joyBase{width:116px;height:116px}
+    #btnCluster{width:204px;height:204px}
+    body.touch #minimapWrap{width:84px;height:84px;bottom:calc(146px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.touch #speedo{right:calc(232px + env(safe-area-inset-right,0px));bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.touch #prompt,body.touch.driving #prompt{bottom:auto;top:calc(114px + env(safe-area-inset-top,0px))}
+    .card{padding:14px 20px}
+    .gameTitle{font-size:44px}
+    .tagline{font-size:13.5px;margin:6px 0 2px}
+    .controlsGrid{font-size:12.5px;margin:8px auto 2px}
+    .bigBtn{margin-top:10px;font-size:22px;padding:10px 36px}
   }
 </style>
 </head>
@@ -124,9 +155,12 @@
 <div id="touchUI">
   <div id="joyBase"><div id="joyKnob"></div></div>
   <div id="btnCluster">
-    <button class="tBtn" id="btnRun">LARI</button>
-    <button class="tBtn" id="btnJump">LOMPAT</button>
-    <button class="tBtn" id="btnAction">AKSI</button>
+    <button class="tBtn" id="btnRun" aria-label="Lari">LARI</button>
+    <button class="tBtn" id="btnJump" aria-label="Lompat">LOMPAT</button>
+    <button class="tBtn" id="btnGas" aria-label="Gas">&#9650;<br>GAS</button>
+    <button class="tBtn" id="btnBrake" aria-label="Rem atau mundur">&#9660;<br>REM</button>
+    <button class="tBtn" id="btnDrift" aria-label="Drift, rem tangan">DRIFT</button>
+    <button class="tBtn" id="btnAction" aria-label="Naik mobil">NAIK<br>MOBIL</button>
   </div>
 </div>
 
@@ -140,7 +174,7 @@
       <div><b>Shift</b> lari &nbsp;<b>Space</b> lompat / rem tangan</div>
       <div><b>E</b> naik / turun mobil</div>
       <div><b>C</b> jarak kamera &nbsp;<b>H</b> klakson</div>
-      <div><b>HP</b> joystick + tombol layar</div>
+      <div><b>HP</b> joystick kiri + tombol kanan; geser layar buat kamera</div>
     </div>
     <button class="bigBtn" id="btnStart">▶ MULAI MAIN</button>
   </div>
@@ -1093,13 +1127,14 @@ function respawn(){
   setMission("pickup",game.missionsDone);
   document.getElementById("endOverlay").style.display="none";
   el.speedo.style.display="none";
+  syncTouchMode();
   refreshHUD();
 }
 
 /* ================================================================
    INPUT — keyboard, mouse drag, sentuh
    ================================================================ */
-var keys={},joy={x:0,y:0,active:false},touchBtn={run:false,jump:false};
+var keys={},joy={x:0,y:0,active:false,id:null},touchBtn={run:false,jump:false,gas:false,brake:false,drift:false};
 window.addEventListener("keydown",function(e){
   var k=e.key.toLowerCase();
   keys[k]=true;
@@ -1110,6 +1145,7 @@ window.addEventListener("keydown",function(e){
   if(k==="h"&&player.car)sfx.horn();
   if(k==="p"||k==="escape")togglePause();
   if(k==="m")toggleSound();
+  if(k==="t"){document.body.classList.toggle("touch");if(!document.body.classList.contains("touch"))clearTouchInputs()}
 });
 window.addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false});
 function inputVector(){
@@ -1118,21 +1154,31 @@ function inputVector(){
   if(keys["s"]||keys["arrowdown"])y-=1;
   if(keys["a"]||keys["arrowleft"])x-=1;
   if(keys["d"]||keys["arrowright"])x+=1;
-  if(joy.active&&(Math.abs(joy.x)>0.12||Math.abs(joy.y)>0.12)){x=joy.x;y=-joy.y}
+  /* joystick analog (deadzone sudah diterapkan di joyMove) menimpa keyboard */
+  if(joy.active){x=joy.x;y=-joy.y}
+  /* tombol GAS/REM menimpa sumbu Y saja; setir tetap dari joystick sumbu X */
+  if(player.car&&(touchBtn.gas||touchBtn.brake)){
+    return{x:clamp(x,-1,1),y:touchBtn.gas?1:-1,mag:1};
+  }
   var len=Math.hypot(x,y);
   if(len>1){x/=len;y/=len}
   return{x:x,y:y,mag:Math.min(1,len)};
 }
 function wantRun(){return !!(keys["shift"]||touchBtn.run)}
-function wantJump(){return !!(keys[" "]||touchBtn.jump)}
-/* kamera drag */
-var dragging=false,lastPX=0,lastPY=0;
+/* Space = lompat saat jalan kaki, rem tangan/drift saat nyetir (logika lama) */
+function wantJump(){return !!(keys[" "]||touchBtn.jump||touchBtn.drift)}
+/* kamera drag di area canvas (kanan/atas layar); joystick & tombol adalah
+   elemen terpisah di atas canvas, jadi jari di sana tidak memutar kamera.
+   Satu pointerId khusus kamera: jari lain (joystick/tombol) tidak me-reset-nya. */
+var dragId=null,lastPX=0,lastPY=0;
 renderer.domElement.addEventListener("pointerdown",function(e){
-  dragging=true;lastPX=e.clientX;lastPY=e.clientY;
-  renderer.domElement.setPointerCapture(e.pointerId);
+  if(e.pointerType==="touch")document.body.classList.add("touch");
+  if(dragId!==null)return;
+  dragId=e.pointerId;lastPX=e.clientX;lastPY=e.clientY;
+  try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
 });
 renderer.domElement.addEventListener("pointermove",function(e){
-  if(!dragging)return;
+  if(e.pointerId!==dragId)return;
   var dx=e.clientX-lastPX,dy=e.clientY-lastPY;
   lastPX=e.clientX;lastPY=e.clientY;
   game.camYaw-=dx*0.0052;
@@ -1140,52 +1186,130 @@ renderer.domElement.addEventListener("pointermove",function(e){
   game.lastDrag=game.time;
 });
 ["pointerup","pointercancel"].forEach(function(ev){
-  renderer.domElement.addEventListener(ev,function(){dragging=false});
+  renderer.domElement.addEventListener(ev,function(e){
+    if(e.pointerId===dragId)dragId=null;
+  });
 });
 renderer.domElement.addEventListener("wheel",function(e){
   game.camDist=clamp(game.camDist+e.deltaY*0.01,5.5,18);
 },{passive:true});
 renderer.domElement.addEventListener("contextmenu",function(e){e.preventDefault()});
-/* joystick sentuh */
+/* joystick sentuh analog: deadzone 0.14, knob mengikuti jari, satu pointerId
+   khusus joystick supaya bisa bersamaan dengan tombol aksi & drag kamera */
 var joyBase=document.getElementById("joyBase"),joyKnob=document.getElementById("joyKnob");
+var JOY_DEADZONE=0.14;
 function joyMove(e){
   var r=joyBase.getBoundingClientRect();
   var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
   var max=r.width/2-8,len=Math.hypot(dx,dy);
-  if(len>max){dx*=max/len;dy*=max/len}
-  joy.x=dx/max;joy.y=dy/max;
+  if(len>max){dx*=max/len;dy*=max/len;len=max}
   joyKnob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";
+  var mag=len/max;
+  if(mag<=JOY_DEADZONE){joy.x=0;joy.y=0;return}
+  var scaled=(mag-JOY_DEADZONE)/(1-JOY_DEADZONE); /* analog 0..1 di luar deadzone */
+  joy.x=(dx/len)*scaled;joy.y=(dy/len)*scaled;
+}
+function joyReset(){
+  joy.active=false;joy.id=null;joy.x=0;joy.y=0;
+  joyKnob.style.transform="translate(-50%,-50%)";
 }
 joyBase.addEventListener("pointerdown",function(e){
-  joy.active=true;joyBase.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault();
+  e.preventDefault();
+  if(joy.id!==null)return;
+  joy.id=e.pointerId;joy.active=true;
+  try{joyBase.setPointerCapture(e.pointerId)}catch(_){}
+  joyMove(e);
 });
-joyBase.addEventListener("pointermove",function(e){if(joy.active)joyMove(e)});
+joyBase.addEventListener("pointermove",function(e){
+  if(e.pointerId===joy.id)joyMove(e);
+});
 ["pointerup","pointercancel"].forEach(function(ev){
-  joyBase.addEventListener(ev,function(){
-    joy.active=false;joy.x=0;joy.y=0;
-    joyKnob.style.transform="translate(-50%,-50%)";
+  joyBase.addEventListener(ev,function(e){
+    if(e.pointerId===joy.id)joyReset();
   });
 });
+/* tombol tahan: lacak pointerId per tombol + pointer capture, jadi jari yang
+   bergeser keluar tombol tidak membatalkan, dan multi-touch tetap jalan */
 function bindHold(id,onDown,onUp){
-  var b=document.getElementById(id);
-  b.addEventListener("pointerdown",function(e){e.preventDefault();b.classList.add("held");onDown()});
-  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
-    b.addEventListener(ev,function(){b.classList.remove("held");if(onUp)onUp()});
+  var b=document.getElementById(id),ids={};
+  b.addEventListener("pointerdown",function(e){
+    e.preventDefault();
+    if(ids[e.pointerId])return;
+    ids[e.pointerId]=true;
+    try{b.setPointerCapture(e.pointerId)}catch(_){}
+    b.classList.add("held");onDown();
   });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    b.addEventListener(ev,function(e){
+      if(!ids[e.pointerId])return;
+      delete ids[e.pointerId];
+      if(Object.keys(ids).length===0){b.classList.remove("held");if(onUp)onUp()}
+    });
+  });
+  b._clearHold=function(){ids={};b.classList.remove("held")};
 }
 bindHold("btnJump",function(){touchBtn.jump=true},function(){touchBtn.jump=false});
 bindHold("btnRun",function(){touchBtn.run=true},function(){touchBtn.run=false});
-document.getElementById("btnAction").addEventListener("click",function(){toggleCar()});
-if("ontouchstart" in window||navigator.maxTouchPoints>0)document.body.classList.add("touch");
+bindHold("btnGas",function(){touchBtn.gas=true},function(){touchBtn.gas=false});
+bindHold("btnBrake",function(){touchBtn.brake=true},function(){touchBtn.brake=false});
+bindHold("btnDrift",function(){touchBtn.drift=true},function(){touchBtn.drift=false});
+/* NAIK/TURUN MOBIL: pointerdown (bukan click) supaya responsif & bisa
+   ditekan jari lain selagi joystick ditahan */
+var btnAction=document.getElementById("btnAction"),actionIds={};
+btnAction.addEventListener("pointerdown",function(e){
+  e.preventDefault();
+  if(actionIds[e.pointerId])return;
+  actionIds[e.pointerId]=true;
+  try{btnAction.setPointerCapture(e.pointerId)}catch(_){}
+  btnAction.classList.add("held");
+  toggleCar();
+});
+["pointerup","pointercancel"].forEach(function(ev){
+  btnAction.addEventListener(ev,function(e){
+    delete actionIds[e.pointerId];
+    if(Object.keys(actionIds).length===0)btnAction.classList.remove("held");
+  });
+});
+btnAction._clearHold=function(){actionIds={};btnAction.classList.remove("held")};
+/* lepas semua tombol sentuh (joystick dibiarkan: jari mungkin masih menahannya) */
+function clearTouchInputs(){
+  touchBtn.run=touchBtn.jump=touchBtn.gas=touchBtn.brake=touchBtn.drift=false;
+  ["btnRun","btnJump","btnGas","btnBrake","btnDrift","btnAction"].forEach(function(id){
+    var b=document.getElementById(id);
+    if(b&&b._clearHold)b._clearHold();
+  });
+}
+/* mode kontekstual cluster + label NAIK/TURUN MOBIL mengikuti state mobil */
+var touchDrivingCache=null;
+function syncTouchMode(){
+  var driving=!!player.car;
+  if(driving===touchDrivingCache)return;
+  touchDrivingCache=driving;
+  document.body.classList.toggle("driving",driving);
+  clearTouchInputs(); /* GAS/DRIFT yang masih ditahan tidak bocor ke mode jalan kaki */
+  btnAction.innerHTML=driving?"TURUN<br>MOBIL":"NAIK<br>MOBIL";
+  btnAction.setAttribute("aria-label",driving?"Turun dari mobil":"Naik mobil");
+}
+/* hanya perangkat sentuh (pointer kasar); laptop touchscreen tidak dipaksa.
+   Tombol T di keyboard = toggle manual. */
+if((window.matchMedia&&window.matchMedia("(pointer:coarse)").matches)||"ontouchstart" in window)
+  document.body.classList.add("touch");
+window.addEventListener("blur",function(){keys={};clearTouchInputs();joyReset();dragId=null});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){keys={};clearTouchInputs();joyReset();dragId=null}
+});
 function fitCamera(){
   camera.aspect=window.innerWidth/window.innerHeight;
   camera.fov=camera.aspect<0.8?74:(camera.aspect<1.2?66:58);
   camera.updateProjectionMatrix();
 }
-window.addEventListener("resize",function(){
+function onResize(){
   fitCamera();
   renderer.setSize(window.innerWidth,window.innerHeight);
-});
+}
+window.addEventListener("resize",onResize);
+window.addEventListener("orientationchange",function(){setTimeout(onResize,60)});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",onResize);
 /* ================================================================
    GAMEPLAY
    ================================================================ */
@@ -1274,6 +1398,7 @@ function toggleCar(){
     car.kind="parked";car.speed=0;car.vel.set(0,0,0);
     player.car=null;player.body.group.visible=true;
     el.speedo.style.display="none";
+    syncTouchMode();
     sfx.door();
   }else{
     var c=nearestCar(3.6);
@@ -1286,7 +1411,10 @@ function toggleCar(){
     el.speedo.style.display="block";
     el.carName.textContent=c.name.toUpperCase();
     sfx.door();
-    toast(c.name,"W/S gas-rem • A/D belok • Space rem tangan");
+    syncTouchMode();
+    toast(c.name,document.body.classList.contains("touch")
+      ?"Joystick belok \u2022 GAS / REM / DRIFT di kanan"
+      :"W/S gas-rem \u2022 A/D belok \u2022 Space rem tangan");
   }
 }
 function cycleCamera(){
@@ -1750,15 +1878,16 @@ function updateWanted(dt){
 }
 var promptCache="";
 function updatePrompt(){
+  syncTouchMode();
   var txt="";
   var touch=document.body.classList.contains("touch");
   if(game.started&&!game.over&&!game.paused){
     if(player.car){
       if(Math.abs(player.car.speed)<9)
-        txt=touch?"Ketuk <b>AKSI</b> untuk turun dari mobil":"Tekan <b>E</b> untuk turun dari mobil";
+        txt=touch?"Ketuk <b>TURUN MOBIL</b> untuk turun":"Tekan <b>E</b> untuk turun dari mobil";
     }else{
       var c=nearestCar(3.6);
-      if(c)txt=touch?"Ketuk <b>AKSI</b> untuk naik "+c.name:"Tekan <b>E</b> untuk naik "+c.name;
+      if(c)txt=touch?"Ketuk <b>NAIK MOBIL</b> \u2014 "+c.name:"Tekan <b>E</b> untuk naik "+c.name;
     }
     if(!txt){
       var d=Math.hypot(mission.target.x-player.pos.x,mission.target.z-player.pos.z);

@@ -8,20 +8,20 @@
 <title>Harvest Moon ThreeJS — Kembali ke Mineral Town</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;background:#a8dcf0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#3a2a18;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#a8dcf0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#3a2a18;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
   #game{position:fixed;inset:0;touch-action:none}
-  #game canvas{display:block}
+  #game canvas{display:block;width:100%;height:100%;touch-action:none}
   .hud{position:fixed;z-index:5;pointer-events:none}
   .plate{background:rgba(255,250,235,.92);border:2px solid #8a5a2b;border-radius:12px;box-shadow:0 3px 0 rgba(90,55,20,.45),0 8px 20px rgba(60,40,10,.25)}
   /* tanggal & tujuan */
-  #dateCard{top:calc(10px + env(safe-area-inset-top,0px));left:12px;padding:8px 14px 9px;min-width:168px}
+  #dateCard{top:calc(10px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));padding:8px 14px 9px;min-width:168px}
   #dateLine{font-size:17px;font-weight:800;letter-spacing:.2px}
   #dateLine .season{color:#2e7d32}
   #clockLine{font-size:14px;font-weight:700;color:#6b4a22;margin-top:1px}
   #objective{margin-top:6px;padding-top:6px;border-top:1.5px dashed #c9a86a;font-size:12.5px;line-height:1.35;color:#5c421f;max-width:230px}
   #objective b{color:#b3541e}
   /* uang & stamina */
-  #status{top:calc(10px + env(safe-area-inset-top,0px));right:12px;padding:8px 14px 10px;text-align:right;min-width:172px}
+  #status{top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));padding:8px 14px 10px;text-align:right;min-width:172px}
   #money{font-size:24px;font-weight:800;color:#8a5a00;letter-spacing:.5px;font-variant-numeric:tabular-nums}
   #money small{font-size:14px;color:#b3541e}
   #stamLabel{font-size:11px;font-weight:800;letter-spacing:1px;color:#6b4a22;text-align:left;margin-top:3px}
@@ -75,7 +75,7 @@
   .dlgBtn:active,.dlgBtn:hover{background:#ffd83d}
   .dlgBtn.primary{background:#7ec850;border-color:#2e7d32;color:#173d0e}
   /* panel toko / tas */
-  .panel{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,94vw);max-height:calc(100dvh - 40px);overflow:auto;padding:18px 20px;display:none}
+  .panel{position:fixed;z-index:9;touch-action:pan-y;overscroll-behavior:contain;left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,94vw);max-height:calc(100dvh - 40px);overflow:auto;padding:18px 20px;display:none}
   .panel h2{margin:0 0 2px;font-size:22px;color:#b3541e}
   .panel .sub{font-size:13.5px;color:#6b4a22;margin-bottom:12px}
   .shopRow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1.5px dashed #dcc491}
@@ -88,17 +88,20 @@
   /* kontrol sentuh */
   #touchUI{position:fixed;inset:0;z-index:6;pointer-events:none;display:none}
   body.touch.started #touchUI{display:block}
-  #joyBase{position:absolute;left:20px;bottom:calc(156px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:122px;height:122px;border-radius:50%;background:rgba(255,250,235,.22);border:2px solid rgba(255,250,235,.75);pointer-events:auto;touch-action:none}
-  #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,250,235,.75);border:2px solid #8a5a2b;transform:translate(-50%,-50%)}
-  #btnCluster{position:absolute;right:16px;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:176px;height:176px;pointer-events:none}
-  .tBtn{position:absolute;width:64px;height:64px;border-radius:50%;border:2px solid #8a5a2b;background:rgba(255,250,235,.82);color:#5c421f;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;pointer-events:auto;touch-action:none;padding:0;box-shadow:0 3px 0 rgba(90,55,20,.4)}
+  #joyBase{position:absolute;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:124px;height:124px;border-radius:50%;background:rgba(255,250,235,.22);border:2px solid rgba(255,250,235,.75);pointer-events:auto;touch-action:none}
+  #joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,250,235,.78);border:2px solid #8a5a2b;transform:translate(-50%,-50%);pointer-events:none}
+  #btnCluster{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:212px;height:216px;pointer-events:none}
+  .tBtn{position:absolute;min-width:56px;min-height:56px;border-radius:50%;border:2px solid #8a5a2b;background:rgba(255,250,235,.84);color:#5c421f;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:.4px;cursor:pointer;pointer-events:auto;touch-action:none;padding:0;box-shadow:0 3px 0 rgba(90,55,20,.4)}
   .tBtn:active,.tBtn.held{background:#ffd83d}
-  #btnAction{right:0;bottom:52px;width:80px;height:80px;background:rgba(126,200,80,.9);border-color:#2e7d32;color:#173d0e;font-size:15px}
-  #btnTool{right:92px;bottom:0}
-  #btnRun{right:4px;bottom:142px;width:56px;height:56px}
+  #btnAction{right:0;bottom:44px;width:84px;height:84px;background:rgba(126,200,80,.92);border-color:#2e7d32;color:#173d0e;font-size:16px}
+  #btnTool{right:98px;bottom:0;width:68px;height:68px;background:rgba(255,243,214,.88)}
+  #btnRun{right:4px;bottom:138px;width:60px;height:60px}
+  #btnBagTouch{right:110px;bottom:76px;width:60px;height:60px}
+  #btnNext{right:98px;bottom:146px;width:76px;height:60px;border-radius:999px;background:rgba(255,183,77,.94);border-color:#b3541e;color:#5c2e08;font-size:13px;display:none}
+  body.touch.started.dialog-open #btnNext{display:block}
   /* overlay judul */
   .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:14px;background:linear-gradient(180deg,rgba(70,130,190,.10),rgba(58,90,40,.34))}
-  .card{background:rgba(255,250,235,.96);border:3px solid #8a5a2b;border-radius:20px;padding:24px 28px;max-width:560px;width:100%;text-align:center;box-shadow:0 10px 0 rgba(90,55,20,.35),0 24px 55px rgba(40,60,20,.4);max-height:calc(100dvh - 28px);overflow:auto}
+  .card{touch-action:pan-y;overscroll-behavior:contain;background:rgba(255,250,235,.96);border:3px solid #8a5a2b;border-radius:20px;padding:24px 28px;max-width:560px;width:100%;text-align:center;box-shadow:0 10px 0 rgba(90,55,20,.35),0 24px 55px rgba(40,60,20,.4);max-height:calc(100dvh - 28px);overflow:auto}
   .gameTitle{font-size:clamp(38px,9vw,62px);line-height:1.02;font-weight:800;letter-spacing:.5px;color:#2e7d32;text-shadow:3px 3px 0 #cdeeb4}
   .gameTitle em{font-style:normal;color:#e07b2a}
   .gameSub{font-size:clamp(15px,3.4vw,19px);font-weight:800;color:#b3541e;letter-spacing:3px;margin-top:2px}
@@ -130,6 +133,52 @@
     .seedChip{font-size:11.5px;padding:3px 8px}
     #joyBase{left:14px;bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:112px;height:112px}
     #btnCluster{right:10px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+  /* ---- mode sentuh: kontrol di sudut bawah, HUD/dialog tidak menimpanya ---- */
+  body.touch #btnBag{display:none} /* tas pindah ke cluster (TAS) */
+  body.touch .iconBtn{width:46px;height:46px;touch-action:none}
+  body.touch #minimapWrap{width:96px;height:96px;left:calc(12px + env(safe-area-inset-left,0px));top:calc(132px + env(safe-area-inset-top,0px));bottom:auto}
+  body.touch #dialog{bottom:calc(240px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));touch-action:none}
+  body.touch #prompt{bottom:calc(240px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.touch #hotbarWrap{touch-action:none}
+  body.touch .slot,body.touch .dlgBtn,body.touch #dlgSkip{touch-action:none}
+  body.touch .seedChip{touch-action:pan-x}
+  body.touch #seedChips{flex-wrap:nowrap;overflow-x:auto;max-width:94vw;padding:2px;scrollbar-width:none;touch-action:pan-x}
+  body.touch #seedChips::-webkit-scrollbar{display:none}
+  body.touch .seedChip{flex:0 0 auto;white-space:nowrap;min-height:36px}
+  /* portrait sempit (mis. 390x844): hotbar di atas baris kontrol, dialog di atas hotbar */
+  @media (orientation:portrait) and (max-width:680px){
+    body.touch #topBtns{left:auto;right:calc(12px + env(safe-area-inset-right,0px));top:calc(116px + env(safe-area-inset-top,0px));transform:none}
+    body.touch #minimapWrap{width:84px;height:84px;top:calc(74px + env(safe-area-inset-top,0px))}
+    body.touch #joyBase{left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:118px;height:118px}
+    body.touch #btnCluster{right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.touch .slot{width:56px;height:54px}
+    body.touch #hotbarWrap{bottom:calc(236px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.touch #prompt{bottom:calc(356px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:92vw;white-space:normal;text-align:center}
+    body.touch #dialog{bottom:calc(348px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(620px,94vw)}
+  }
+  /* landscape pendek (mis. 844x390): HUD ringkas, hotbar tengah bawah,
+     dialog digeser ke kiri cluster agar tidak menimpa tombol */
+  @media (orientation:landscape) and (max-height:520px){
+    body.touch #dateCard{min-width:0;padding:6px 10px}
+    body.touch #dateLine{font-size:14.5px}body.touch #clockLine{font-size:12.5px}
+    body.touch #objective{display:none}
+    body.touch #status{min-width:132px;padding:6px 10px 8px}
+    body.touch #money{font-size:19px}
+    body.touch #minimapWrap{width:76px;height:76px;top:calc(72px + env(safe-area-inset-top,0px))}
+    body.touch #joyBase{left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:118px;height:118px}
+    body.touch #btnCluster{right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.touch .slot{width:56px;height:54px}
+    body.touch #hotbarWrap{bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.touch #prompt{bottom:calc(124px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:min(520px,calc(100vw - 340px));white-space:normal;text-align:center}
+    body.touch #dialog{left:calc(148px + env(safe-area-inset-left,0px));transform:none;width:min(452px,calc(100vw - 400px));bottom:calc(124px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:10px 14px 8px}
+    body.touch #dlgPortrait{flex-basis:62px;width:62px;height:62px}
+    body.touch #dlgText{font-size:15px;min-height:42px}
+    body.touch .card{padding:14px 22px}
+    body.touch .gameTitle{font-size:40px}
+    body.touch .tagline{margin:6px 0 2px;font-size:13.5px}
+    body.touch .controlsGrid{grid-template-columns:1fr 1fr;font-size:12.5px;margin:8px auto 2px}
+    body.touch .bigBtn{margin-top:10px;padding:10px 34px;font-size:20px;min-height:52px}
   }
 </style>
 </head>
@@ -196,11 +245,13 @@
 </div>
 
 <div id="touchUI">
-  <div id="joyBase"><div id="joyKnob"></div></div>
+  <div id="joyBase" role="application" aria-label="Joystick gerak"><div id="joyKnob"></div></div>
   <div id="btnCluster">
-    <button class="tBtn" id="btnRun">LARI</button>
-    <button class="tBtn" id="btnTool">ALAT</button>
-    <button class="tBtn" id="btnAction">AKSI</button>
+    <button type="button" class="tBtn" id="btnNext" aria-label="Lanjut dialog">LANJUT ▼</button>
+    <button type="button" class="tBtn" id="btnRun" aria-label="Lari (tahan)">LARI</button>
+    <button type="button" class="tBtn" id="btnBagTouch" aria-label="Tas / menu">TAS</button>
+    <button type="button" class="tBtn" id="btnTool" aria-label="Pakai alat">ALAT</button>
+    <button type="button" class="tBtn" id="btnAction" aria-label="Aksi / interaksi">AKSI</button>
   </div>
 </div>
 
@@ -215,7 +266,7 @@
       <div><b>Space / Klik</b> pakai alat</div>
       <div><b>E</b> bicara / interaksi</div>
       <div><b>1–4</b> pilih alat &nbsp;<b>Q</b> ganti benih</div>
-      <div><b>HP</b> joystick + tombol AKSI/ALAT</div>
+      <div><b>HP</b> joystick + AKSI/ALAT/TAS/LARI · <b>T</b> kontrol sentuh</div>
     </div>
     <button class="bigBtn" id="btnStart">▶ MULAI BERTANI</button>
   </div>
@@ -1435,7 +1486,7 @@ function finishTyping(){
       btns.appendChild(b);
     });
   }else{
-    $("dlgNext").textContent="▼ lanjut (E / ketuk)";
+    $("dlgNext").textContent=document.body.classList.contains("touch")?"▼ tombol LANJUT / ketuk dialog":"▼ lanjut (E / ketuk)";
   }
 }
 function advanceStory(){
@@ -1465,6 +1516,7 @@ function skipScene(){
 function closeDialog(){
   clearInterval(story.timer);clearTimeout(story.capTimer);
   story.queue=[];story.menu=false;story.onDone=null;dialogNPC=null;
+  syncTouchDialog();
   $("dialog").style.display="none";
   $("caption").style.display="none";
   $("flashTint").style.opacity="0";
@@ -1476,6 +1528,7 @@ $("caption").addEventListener("click",advanceStory);
 /* menu interaksi NPC setelah adegan ngobrol */
 function showNpcMenu(npc,text){
   story.menu=true;story.queue=[];dialogNPC=npc;
+  syncTouchDialog();
   $("dialog").style.display="block";
   $("dlgSkip").style.display="none";
   drawPortrait(npc.def.id);
@@ -2069,13 +2122,29 @@ function checkWin(){
 var keys={},camYaw=0,camPitch=0.62,camDist=15;
 var touchBtn={run:false};
 var joy={active:false,x:0,y:0,id:null};
+var touchOverride=null; /* null=otomatis, true/false=pilihan manual (tombol T) */
+function setTouchUI(on){touchOverride=on;document.body.classList.toggle("touch",on)}
 if(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches)document.body.classList.add("touch");
-window.addEventListener("touchstart",function(){document.body.classList.add("touch")},{once:true,passive:true});
+window.addEventListener("touchstart",function(){if(touchOverride!==false)document.body.classList.add("touch")},{once:true,passive:true});
+/* cegah scroll/zoom halaman saat bermain; panel & kartu tetap bisa di-scroll */
+document.addEventListener("touchmove",function(e){
+  if(e.target&&e.target.closest&&e.target.closest(".panel,.card,#seedChips"))return;
+  e.preventDefault();
+},{passive:false});
+document.getElementById("touchUI").addEventListener("contextmenu",function(e){e.preventDefault()});
+/* tombol LANJUT hanya saat dialog cerita menunggu (bukan pilihan/menu/caption) */
+function syncTouchDialog(){
+  var line=story.queue[story.idx];
+  var canNext=storyActive()&&!story.menu&&!!line&&!line.caption&&
+    !(line.choices&&line.choices.length&&!story.typing);
+  document.body.classList.toggle("dialog-open",canNext);
+}
 
 window.addEventListener("keydown",function(e){
   var k=e.key.toLowerCase();
   keys[k]=true;
   if([" ","arrowup","arrowdown","arrowleft","arrowright"].indexOf(k)>=0)e.preventDefault();
+  if(k==="t"){setTouchUI(!document.body.classList.contains("touch"));return}
   if(!S.started)return;
   if(k==="1")selectTool("hoe");
   else if(k==="2")selectTool("seed");
@@ -2107,13 +2176,14 @@ function inputVector(){
 function wantRun(){return !!(keys["shift"]||touchBtn.run)}
 
 /* drag kamera + klik pakai alat */
-var dragging=false,dragMoved=0,lastPX=0,lastPY=0,downT=0;
+var dragging=false,dragId=null,dragMoved=0,lastPX=0,lastPY=0,downT=0;
 renderer.domElement.addEventListener("pointerdown",function(e){
   initAudio();
-  dragging=true;dragMoved=0;lastPX=e.clientX;lastPY=e.clientY;downT=performance.now();
+  if(dragging)return;
+  dragging=true;dragId=e.pointerId;dragMoved=0;lastPX=e.clientX;lastPY=e.clientY;downT=performance.now();
 });
 renderer.domElement.addEventListener("pointermove",function(e){
-  if(!dragging)return;
+  if(!dragging||e.pointerId!==dragId)return;
   var dx=e.clientX-lastPX,dy=e.clientY-lastPY;
   lastPX=e.clientX;lastPY=e.clientY;
   dragMoved+=Math.abs(dx)+Math.abs(dy);
@@ -2122,10 +2192,11 @@ renderer.domElement.addEventListener("pointermove",function(e){
 });
 ["pointerup","pointercancel"].forEach(function(ev){
   renderer.domElement.addEventListener(ev,function(e){
-    if(dragging&&dragMoved<7&&performance.now()-downT<350&&S.started&&!S.paused&&!anyPanelOpen()){
+    if(!dragging||e.pointerId!==dragId)return;
+    if(dragMoved<7&&performance.now()-downT<350&&S.started&&!S.paused&&!anyPanelOpen()){
       if(e.pointerType==="mouse")useTool();
     }
-    dragging=false;
+    dragging=false;dragId=null;
   });
 });
 renderer.domElement.addEventListener("wheel",function(e){
@@ -2133,38 +2204,84 @@ renderer.domElement.addEventListener("wheel",function(e){
 },{passive:true});
 renderer.domElement.addEventListener("contextmenu",function(e){e.preventDefault()});
 
-/* joystick */
+/* joystick analog: deadzone radial 0.14, knob mengikuti jari, satu pointer saja
+   (jari lain bebas menekan tombol cluster bersamaan) */
 var joyBase=$("joyBase"),joyKnob=$("joyKnob");
+var JOY_DEADZONE=0.14;
 function joyMove(e){
   var r=joyBase.getBoundingClientRect();
   var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
-  var max=r.width/2-8,len=Math.hypot(dx,dy);
-  if(len>max){dx*=max/len;dy*=max/len}
-  joy.x=dx/max;joy.y=dy/max;
+  var max=r.width*0.38,len=Math.hypot(dx,dy);
+  if(len>max){dx*=max/len;dy*=max/len;len=max}
+  var mag=len/max; /* 0..1 */
+  if(mag<=JOY_DEADZONE){joy.x=0;joy.y=0}
+  else{
+    var scaled=(mag-JOY_DEADZONE)/(1-JOY_DEADZONE); /* analog penuh di luar deadzone */
+    joy.x=(dx/len)*scaled;joy.y=(dy/len)*scaled;
+  }
   joyKnob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";
+}
+function joyReset(){
+  joy.active=false;joy.id=null;joy.x=0;joy.y=0;
+  joyKnob.style.transform="translate(-50%,-50%)";
 }
 joyBase.addEventListener("pointerdown",function(e){
   e.preventDefault();initAudio();
+  if(joy.active)return;
   joy.active=true;joy.id=e.pointerId;
-  joyBase.setPointerCapture(e.pointerId);joyMove(e);
+  try{joyBase.setPointerCapture(e.pointerId)}catch(err){}
+  joyMove(e);
 });
 joyBase.addEventListener("pointermove",function(e){if(joy.active&&e.pointerId===joy.id)joyMove(e)});
-["pointerup","pointercancel"].forEach(function(ev){
-  joyBase.addEventListener(ev,function(){
-    joy.active=false;joy.x=0;joy.y=0;
-    joyKnob.style.transform="translate(-50%,-50%)";
+["pointerup","pointercancel","lostpointercapture"].forEach(function(ev){
+  joyBase.addEventListener(ev,function(e){
+    if(joy.active&&e.pointerId!==undefined&&e.pointerId!==joy.id)return;
+    joyReset();
   });
 });
-function bindHold(id,onDown,onUp){
-  var b=$(id);
-  b.addEventListener("pointerdown",function(e){e.preventDefault();initAudio();b.classList.add("held");onDown()});
-  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
-    b.addEventListener(ev,function(){b.classList.remove("held");if(onUp)onUp()});
+/* tombol cluster: aksi di pointerdown (responsif + multi-touch saat joystick ditahan),
+   click hanya untuk keyboard/aksesibilitas (detail 0) agar tidak dobel */
+function bindTap(id,fn){
+  var b=$(id),lastTap=0;
+  b.addEventListener("pointerdown",function(e){
+    e.preventDefault();initAudio();lastTap=performance.now();
+    b.classList.add("held");
+    try{b.setPointerCapture(e.pointerId)}catch(err){}
+    fn();
+  });
+  ["pointerup","pointercancel","lostpointercapture"].forEach(function(ev){
+    b.addEventListener(ev,function(){b.classList.remove("held")});
+  });
+  b.addEventListener("click",function(e){
+    if(e.detail===0&&performance.now()-lastTap>700){initAudio();fn()}
   });
 }
+function bindHold(id,onDown,onUp){
+  var b=$(id),holdId=null;
+  b.addEventListener("pointerdown",function(e){
+    e.preventDefault();initAudio();
+    if(holdId!==null)return;
+    holdId=e.pointerId;b.classList.add("held");
+    try{b.setPointerCapture(e.pointerId)}catch(err){}
+    onDown();
+  });
+  ["pointerup","pointercancel","lostpointercapture"].forEach(function(ev){
+    b.addEventListener(ev,function(e){
+      if(holdId!==null&&e.pointerId!==undefined&&e.pointerId!==holdId)return;
+      holdId=null;b.classList.remove("held");if(onUp)onUp();
+    });
+  });
+}
+function toggleBag(){
+  if($("bagPanel").style.display==="block")$("bagPanel").style.display="none";else openBag();
+}
 bindHold("btnRun",function(){touchBtn.run=true},function(){touchBtn.run=false});
-$("btnAction").addEventListener("click",function(){initAudio();doAction()});
-$("btnTool").addEventListener("click",function(){initAudio();useTool()});
+bindTap("btnAction",function(){doAction()});
+bindTap("btnTool",function(){
+  if(storyActive()&&!story.menu)advanceStory();else useTool();
+});
+bindTap("btnBagTouch",function(){toggleBag()});
+bindTap("btnNext",function(){advanceStory()});
 
 /* ================================================================
    UPDATE — pemain, NPC, hewan, waktu & langit
@@ -2348,6 +2465,7 @@ function loop(now){
   requestAnimationFrame(loop);
   try{
     var dt=Math.min((now-lastT)/1000,0.05);lastT=now;perfNow=now;
+    syncTouchDialog();
     if(S.started&&!S.paused){
       if(!storyActive())S.minutes+=dt*(60/26); /* 1 jam game = 26 detik nyata; berhenti saat dialog */
       if(S.minutes>=24*60){
@@ -2416,10 +2534,7 @@ $("btnStart").addEventListener("click",startGame);
 $("btnPause").addEventListener("click",function(){initAudio();togglePause()});
 $("btnResume").addEventListener("click",togglePause);
 $("btnRestart").addEventListener("click",function(){location.reload()});
-$("btnBag").addEventListener("click",function(){
-  initAudio();
-  if($("bagPanel").style.display==="block")$("bagPanel").style.display="none";else openBag();
-});
+$("btnBag").addEventListener("click",function(){initAudio();toggleBag()});
 $("btnSound").addEventListener("click",function(){
   initAudio();soundOn=!soundOn;
   this.textContent=soundOn?"♪":"✕";
@@ -2431,11 +2546,16 @@ $("btnSleepYes").addEventListener("click",sleepNow);
 $("btnSleepNo").addEventListener("click",function(){$("sleepOverlay").style.display="none"});
 $("btnWinContinue").addEventListener("click",function(){$("winOverlay").style.display="none"});
 
-window.addEventListener("resize",function(){
-  camera.aspect=window.innerWidth/window.innerHeight;
+function fitCanvas(){
+  var w=window.innerWidth,h=window.innerHeight;
+  camera.aspect=w/h;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth,window.innerHeight);
-});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+  renderer.setSize(w,h);
+}
+window.addEventListener("resize",fitCanvas);
+window.addEventListener("orientationchange",function(){setTimeout(fitCanvas,60)});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",fitCanvas);
 refreshHUD();buildHotbar();applySeasonVisuals();
 </script>
 </body>

@@ -64,5 +64,239 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- w62-touch: lapisan kontrol sentuh (wrapper). Menggantikan joystick/cluster
+         native di hud-bottom saat perangkat sentuh aktif, menyuntikkan
+         KeyboardEvent sintetis ke window (target listener game: e.code).
+         Desktop mouse-only: tidak tampil, HUD native utuh. ?touch=1 memaksa
+         tampil, ?touch=0 mematikan. -->
+    <style>
+      #w62-touch{position:fixed;inset:0;z-index:30;pointer-events:none;
+        font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+        -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+      #w62-touch[hidden]{display:none!important}
+      html.w62-touch-on .hud-bottom-left,html.w62-touch-on .hud-bottom-right{display:none!important}
+      html.w62-touch-on .hud-bottom{justify-content:center}
+      html.w62-touch-on .hud-bottom-center{transform:translateY(-150px);max-width:94vw}
+      html.w62-touch-on .vehicle-hud{flex-wrap:wrap;justify-content:center;max-width:94vw}
+      #w62-joy{pointer-events:auto;touch-action:none;position:absolute;
+        left:max(14px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));
+        width:124px;height:124px;border-radius:50%;
+        background:radial-gradient(circle,rgba(255,255,255,.08),rgba(15,23,42,.45));
+        border:2px solid rgba(255,255,255,.28);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+      #w62-joy.active{border-color:rgba(56,189,248,.8);box-shadow:0 0 22px rgba(56,189,248,.25)}
+      #w62-joy.sprint{border-color:rgba(250,204,21,.92);box-shadow:0 0 26px rgba(250,204,21,.38)}
+      .w62-joy-ring{position:absolute;inset:16px;border:1px dashed rgba(255,255,255,.22);border-radius:50%;pointer-events:none}
+      #w62-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;
+        background:radial-gradient(circle at 35% 35%,#fff,#cbd5e1);box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none;will-change:transform}
+      #w62-joy.sprint #w62-knob{background:radial-gradient(circle at 35% 35%,#fef08a,#f59e0b)}
+      .w62-joy-label{position:absolute;left:0;right:0;bottom:7px;text-align:center;color:rgba(248,250,252,.75);
+        font-size:9px;font-weight:800;letter-spacing:.08em;pointer-events:none}
+      #w62-cluster{pointer-events:none;position:absolute;display:flex;flex-direction:column;gap:8px;align-items:flex-end;
+        right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}
+      .w62-row{display:flex;gap:8px;align-items:flex-end}
+      .w62-btn{pointer-events:auto;touch-action:none;position:relative;cursor:pointer;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+        width:56px;height:56px;border-radius:50%;padding:2px;
+        color:#f8fafc;background:rgba(15,23,42,.88);border:2px solid rgba(255,255,255,.24);
+        box-shadow:0 6px 16px rgba(0,0,0,.4);font:inherit}
+      .w62-btn .w62-ic{font-size:17px;line-height:1;font-weight:900}
+      .w62-btn .w62-lb{font-size:9.5px;line-height:1.05;font-weight:800;max-width:52px;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .w62-btn.active{transform:scale(.92);background:rgba(56,189,248,.85);border-color:#bae6fd}
+      .w62-btn[data-code="ShiftLeft"],.w62-btn[data-code="KeyF"]{width:64px;height:64px}
+      .w62-btn[data-code="ShiftLeft"].active{background:linear-gradient(135deg,#facc15,#ea580c);color:#111827;border-color:#fef08a}
+      .w62-btn.w62-primary{width:78px;height:78px;border-width:2.5px;
+        background:radial-gradient(circle at 30% 30%,rgba(51,65,85,.92),rgba(15,23,42,.94));border-color:rgba(148,163,184,.55)}
+      .w62-btn.w62-primary .w62-ic{font-size:22px}
+      .w62-btn.w62-primary .w62-lb{font-size:10.5px;max-width:70px}
+      .w62-btn.w62-primary.ready{color:#111827;background:linear-gradient(145deg,#fde047,#f59e0b);border-color:#fef9c3;
+        box-shadow:0 0 24px rgba(250,204,21,.55)}
+      .w62-badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:99px;
+        background:#ef4444;color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center}
+      @media (orientation:landscape) and (max-height:540px){
+        #w62-joy{width:112px;height:112px;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom))}
+        #w62-knob{width:48px;height:48px;margin:-24px 0 0 -24px}
+        #w62-cluster{gap:6px;bottom:max(10px,env(safe-area-inset-bottom))}
+        .w62-row{gap:6px}
+        .w62-btn.w62-primary{width:70px;height:70px}
+        .w62-btn[data-code="ShiftLeft"],.w62-btn[data-code="KeyF"]{width:60px;height:60px}
+        html.w62-touch-on .hud-bottom-center{transform:translateY(-132px)}
+      }
+    </style>
+    <div id="w62-touch" hidden aria-label="Kontrol sentuh">
+      <div id="w62-joy" role="application" aria-label="Joystick gerak">
+        <div class="w62-joy-ring"></div><div id="w62-knob"></div>
+        <span class="w62-joy-label">GERAK</span>
+      </div>
+      <div id="w62-cluster">
+        <div class="w62-row">
+          <button type="button" class="w62-btn" data-code="Tab" aria-label="Buka HP Warga (Tab)">
+            <span class="w62-ic">&#128241;</span><span class="w62-lb">HP</span><span class="w62-badge"></span></button>
+          <button type="button" class="w62-btn" data-code="KeyC" aria-label="Ganti kamera (C)">
+            <span class="w62-ic">&#127909;</span><span class="w62-lb">Kamera</span></button>
+          <button type="button" class="w62-btn" data-code="KeyH" aria-label="Klakson (H)">
+            <span class="w62-ic">&#128226;</span><span class="w62-lb">Klakson</span></button>
+        </div>
+        <div class="w62-row">
+          <button type="button" class="w62-btn" data-code="ShiftLeft" aria-label="Tahan untuk lari (Shift)">
+            <span class="w62-ic">&#9889;</span><span class="w62-lb">Lari</span></button>
+          <button type="button" class="w62-btn" data-code="KeyF" aria-label="Naik atau turun kendaraan (F)">
+            <span class="w62-ic">&#128663;</span><span class="w62-lb" id="w62-f-label">Naik</span></button>
+          <button type="button" class="w62-btn w62-primary" data-code="KeyE" aria-label="Interaksi (E)">
+            <span class="w62-ic">&#9995;</span><span class="w62-lb" id="w62-e-label">Aksi</span></button>
+        </div>
+      </div>
+    </div>
+    <script>
+    (function(){
+      'use strict';
+      var KEYS={KeyW:['w',87],KeyA:['a',65],KeyS:['s',83],KeyD:['d',68],
+        ShiftLeft:['Shift',16],KeyE:['e',69],KeyF:['f',70],KeyH:['h',72],
+        KeyC:['c',67],Tab:['Tab',9]};
+      var REPEATABLE={KeyW:1,KeyA:1,KeyS:1,KeyD:1,ShiftLeft:1};
+      var q=new URLSearchParams(location.search).get('touch');
+      var enabled = q==='1' ? true : q==='0' ? false :
+        ((window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window);
+      var root=document.getElementById('w62-touch');
+      var joy=document.getElementById('w62-joy');
+      var knob=document.getElementById('w62-knob');
+      var held={};            // code -> {source:true}
+      var joyVec={x:0,y:0,mag:0};
+      var joyPointer=null, visible=false, suppressClickUntil=0;
+      // Klik susulan setelah tap (mis. HP membuka modal di pointerdown) bisa
+      // mengenai backdrop modal dan langsung menutupnya: telan satu klik itu.
+      window.addEventListener('click',function(e){
+        if(Date.now()<suppressClickUntil && !root.contains(e.target)){
+          e.preventDefault(); e.stopPropagation(); suppressClickUntil=0;
+        }
+      },true);
+
+      function send(type,code,repeat){
+        var k=KEYS[code]; if(!k) return;
+        var ev=new KeyboardEvent(type,{key:k[0],code:code,bubbles:true,cancelable:true,
+          repeat:!!repeat,shiftKey:!!held.ShiftLeft});
+        try{Object.defineProperty(ev,'keyCode',{value:k[1]});
+            Object.defineProperty(ev,'which',{value:k[1]});}catch(e){}
+        window.dispatchEvent(ev);
+      }
+      function acquire(code,src){
+        var h=held[code]||(held[code]={});
+        if(h[src]) return; var first=Object.keys(h).length===0; h[src]=true;
+        if(first) send('keydown',code,false);
+      }
+      function release(code,src){
+        var h=held[code]; if(!h||!h[src]) return; delete h[src];
+        if(Object.keys(h).length===0){delete held[code]; send('keyup',code,false);}
+      }
+      function releaseAll(){
+        Object.keys(held).forEach(function(code){delete held[code]; send('keyup',code,false);});
+        joyPointer=null; joyVec={x:0,y:0,mag:0};
+        knob.style.transform=''; joy.classList.remove('active','sprint');
+        root.querySelectorAll('.w62-btn.active').forEach(function(b){b.classList.remove('active');});
+      }
+      // repeat ala keyboard fisik hanya untuk gerak/lari (E/F/H/C/Tab sekali per tekan)
+      setInterval(function(){
+        if(!visible) return;
+        Object.keys(held).forEach(function(c){ if(REPEATABLE[c]) send('keydown',c,true); });
+      },550);
+
+      function setJoyKeys(nx,ny,mag){
+        var want={};
+        if(mag>0.18){
+          if(ny<-0.35) want.KeyW=1; if(ny>0.35) want.KeyS=1;
+          if(nx<-0.35) want.KeyA=1; if(nx>0.35) want.KeyD=1;
+          if(!Object.keys(want).length) // tetap bergerak: sumbu dominan
+            want[Math.abs(nx)>Math.abs(ny)?(nx<0?'KeyA':'KeyD'):(ny<0?'KeyW':'KeyS')]=1;
+          if(mag>=0.92) want.ShiftLeft=1; // analog penuh = lari, spt joystick native
+        }
+        ['KeyW','KeyA','KeyS','KeyD','ShiftLeft'].forEach(function(c){
+          if(want[c]) acquire(c,'joy'); else release(c,'joy');
+        });
+      }
+      function joyMove(e){
+        var r=joy.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+        var dx=e.clientX-cx, dy=e.clientY-cy, max=r.width/2-10;
+        var d=Math.hypot(dx,dy), cl=Math.min(d,max);
+        var ux=d>0.001?dx/d:0, uy=d>0.001?dy/d:0;
+        knob.style.transform='translate3d('+(ux*cl)+'px,'+(uy*cl)+'px,0)';
+        var mag=max>0?cl/max:0;
+        joyVec={x:ux*mag,y:uy*mag,mag:mag};
+        joy.classList.toggle('sprint',mag>=0.92);
+        setJoyKeys(ux*mag,uy*mag,mag);
+      }
+      function joyEnd(e){
+        if(e.pointerId!==joyPointer) return;
+        joyPointer=null; joyVec={x:0,y:0,mag:0};
+        knob.style.transform=''; joy.classList.remove('active','sprint');
+        setJoyKeys(0,0,0); suppressClickUntil=Date.now()+500;
+      }
+      joy.addEventListener('pointerdown',function(e){
+        if(joyPointer!==null) return; e.preventDefault();
+        joyPointer=e.pointerId; joy.classList.add('active');
+        try{joy.setPointerCapture(e.pointerId);}catch(err){}
+        joyMove(e);
+      });
+      joy.addEventListener('pointermove',function(e){
+        if(e.pointerId!==joyPointer) return; e.preventDefault(); joyMove(e);
+      });
+      joy.addEventListener('pointerup',joyEnd);
+      joy.addEventListener('pointercancel',joyEnd);
+      joy.addEventListener('lostpointercapture',joyEnd);
+
+      root.querySelectorAll('.w62-btn').forEach(function(btn){
+        var code=btn.getAttribute('data-code'), pointers={};
+        function down(e){ e.preventDefault(); pointers[e.pointerId]=true;
+          try{btn.setPointerCapture(e.pointerId);}catch(err){}
+          btn.classList.add('active'); acquire(code,'btn'); }
+        function up(e){ if(!pointers[e.pointerId]) return; delete pointers[e.pointerId];
+          suppressClickUntil=Date.now()+500;
+          if(!Object.keys(pointers).length){btn.classList.remove('active'); release(code,'btn');} }
+        btn.addEventListener('pointerdown',down);
+        btn.addEventListener('pointerup',up);
+        btn.addEventListener('pointercancel',up);
+        btn.addEventListener('lostpointercapture',up);
+        btn.addEventListener('contextmenu',function(e){e.preventDefault();});
+      });
+      joy.addEventListener('contextmenu',function(e){e.preventDefault();});
+
+      function enable(){
+        if(enabled) return; enabled=true;
+        document.documentElement.classList.add('w62-touch-on'); sync();
+      }
+      if(!enabled && q!=='0')
+        window.addEventListener('touchstart',enable,{once:true,passive:true});
+
+      var eLabel=document.getElementById('w62-e-label');
+      var fLabel=document.getElementById('w62-f-label');
+      var eBtn=root.querySelector('[data-code="KeyE"]');
+      var badge=root.querySelector('.w62-badge');
+      function sync(){
+        if(enabled) document.documentElement.classList.add('w62-touch-on');
+        var show=enabled && !!document.querySelector('.hud-bottom') &&
+          !document.querySelector('.modal-backdrop') &&
+          !document.querySelector('.rpg-dialogue-backdrop');
+        if(show!==visible){
+          visible=show; root.hidden=!show;
+          if(!show) releaseAll();
+        }
+        if(!show) return;
+        // cerminkan label/badge/ready dari HUD native yang digantikan
+        var nl=document.querySelector('.rpg-primary-label');
+        if(nl&&nl.textContent) eLabel.textContent=nl.textContent;
+        var np=document.querySelector('.rpg-primary-btn');
+        eBtn.classList.toggle('ready',!!(np&&np.classList.contains('ready')));
+        var nf=document.querySelector('.rpg-sat-top span');
+        if(nf&&nf.textContent) fLabel.textContent=nf.textContent;
+        var nb=document.querySelector('.phone-btn .badge');
+        badge.textContent=nb?nb.textContent:'';
+        badge.style.display=nb&&nb.textContent?'flex':'none';
+      }
+      setInterval(sync,300); sync();
+      window.addEventListener('blur',releaseAll);
+      document.addEventListener('visibilitychange',function(){if(document.hidden)releaseAll();});
+      window.__w62={state:function(){return{enabled:enabled,visible:visible,
+        held:Object.keys(held),joy:joyVec};}};
+    })();
+    </script>
   </body>
 </html>
