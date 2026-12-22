@@ -2,802 +2,890 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Pulau Mancing — Game Mancing Pixel Lokal</title>
-<meta name="description" content="Pulau Mancing: buat karakter, jelajahi pulau bersalju, dan tangkap 24 spesies ikan. Single-player lokal, progres tersimpan di browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Danau Senja — Mancing Sendiri di Danau Kabut</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%232e7d8c'/%3E%3Crect x='3' y='6' width='8' height='4' fill='%23ffb26b'/%3E%3Crect x='1' y='5' width='3' height='6' fill='%23b84a2b'/%3E%3Crect x='9' y='7' width='1' height='1' fill='%2316121a'/%3E%3C/svg%3E">
+<meta name="description" content="Danau Senja: game mancing pixel art single-player. Jelajahi danau, sungai, dan muara sendirian, tangkap 28 spesies ikan pixel, progres tersimpan di browser.">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#9fd8ef;font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#3d2c1c}
-button{font:inherit;cursor:pointer}
-#game{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
-.hidden{display:none!important}
-.panel{background:#fff7e6;border:3px solid #175a9e;border-radius:22px;box-shadow:0 18px 50px rgba(20,50,80,.35),inset 0 0 0 3px #ffe9ad;overflow:hidden}
-.panel-head{background:linear-gradient(#1d8fe8,#0872cf);color:#fff;font-weight:900;font-size:22px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.panel-body{padding:18px}
-.bigbtn{background:linear-gradient(#1d9bf0,#0872cf);color:#fff;border:0;border-radius:16px;padding:15px 26px;font-weight:900;font-size:18px;box-shadow:0 5px 0 #07548f,0 10px 20px rgba(0,80,140,.25)}
-.bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #07548f}
-.softbtn{background:#fff3d6;border:2px solid #e5cf9e;color:#5b4020;border-radius:14px;padding:11px 20px;font-weight:800}
-.iconbtn{width:46px;height:46px;border-radius:14px;border:2px solid rgba(255,255,255,.8);background:rgba(255,248,230,.94);font-size:21px;box-shadow:0 4px 12px rgba(30,60,90,.25)}
-/* Creator */
-#creatorWrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(38,93,130,.28);z-index:30}
-#creator{width:min(1060px,100%);max-height:96vh;display:flex;flex-direction:column}
-.creator-grid{display:grid;grid-template-columns:170px 300px 1fr;gap:16px;padding:16px;min-height:0}
-.tabs{display:flex;flex-direction:column;gap:10px}
-.tab{border:0;border-radius:14px;padding:15px;text-align:left;font-weight:900;font-size:17px;background:#f3e5c8;color:#6a4b24}
-.tab.active{background:linear-gradient(#1d9bf0,#0872cf);color:#fff;box-shadow:0 4px 0 #07548f}
-.previewBox{background:radial-gradient(circle at 50% 35%,#fffdf4,#f7e8c6);border:2px solid #ead9ae;border-radius:18px;padding:14px;text-align:center}
-#preview{width:190px;height:230px;image-rendering:pixelated}
-#nameInput{width:100%;padding:12px;border:2px solid #e0c98f;border-radius:12px;font-size:17px;font-weight:800;text-align:center;background:#fffdf6;color:#4a3319;outline:none}
-#nameInput:focus{border-color:#1590e8}
-.options{overflow-y:auto;padding-right:6px;min-height:0}
-.opt-title{font-weight:900;color:#7a5a33;margin:4px 0 10px}
-.opt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:10px;margin-bottom:18px}
-.opt{position:relative;background:#fffdf6;border:3px solid #eee0bd;border-radius:16px;padding:8px 4px 6px;text-align:center;font-size:12px;font-weight:800;color:#6a4b24}
-.opt canvas{width:52px;height:58px;image-rendering:pixelated;display:block;margin:auto}
-.opt.selected{border-color:#0872cf;background:#eaf6ff}
-.opt.selected:after{content:"✓";position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:#22a447;color:#fff;font-weight:900;line-height:22px}
-.swatches{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:18px}
-.swatch{width:42px;height:42px;border-radius:13px;border:3px solid #fff;box-shadow:0 0 0 2px #e2d0a5}
-.swatch.selected{box-shadow:0 0 0 4px #0872cf}
-/* HUD */
-#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
-#hud button{pointer-events:auto}
-.pill{background:rgba(255,248,230,.95);border:2px solid #f0dcab;border-radius:999px;box-shadow:0 5px 16px rgba(30,60,90,.22)}
-#profile{position:absolute;top:12px;left:12px;padding:8px 16px 9px 10px;display:flex;gap:10px;align-items:center;min-width:225px}
-#avatar{width:48px;height:48px;border-radius:50%;background:#dff3ff;border:2px solid #fff;image-rendering:pixelated}
-#profileName{font-weight:900;line-height:1.05;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#titleLine{font-size:12px;font-weight:800;color:#0872cf}
-#xpbar{width:150px;height:9px;background:#e8dcc0;border-radius:99px;overflow:hidden;margin-top:4px}
-#xpfill{height:100%;background:linear-gradient(90deg,#35c759,#8ee06a);width:0%}
-#levelLine{font-size:12px;font-weight:800;color:#7a5a33}
-#coins{position:absolute;top:12px;right:12px;padding:11px 18px;font-weight:900;font-size:18px}
-#coins span{color:#1590e8}
-#topBtns{position:absolute;top:66px;right:12px;display:flex;flex-direction:column;gap:8px}
-#place{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:9px 18px;font-weight:900}
-#hotbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:7px;padding:7px;border-radius:18px}
-.slot{width:54px;height:54px;border-radius:13px;border:2px solid #d9c48d;background:rgba(70,80,95,.72);color:#fff;font-weight:900;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-.slot b{font-size:21px;line-height:1}
-.slot.active{border-color:#ffd94d;box-shadow:0 0 0 2px #fff2b0}
-#fishBtn{position:absolute;right:22px;bottom:88px;width:118px;height:118px;border-radius:50%;border:5px solid #ffe9ad;background:radial-gradient(circle at 35% 30%,#35aef5,#0872cf 70%);color:#fff;font-weight:900;font-size:20px;box-shadow:0 10px 26px rgba(0,80,140,.4);touch-action:none;user-select:none}
-#fishBtn small{display:block;font-size:26px}
-#fishBtn:disabled{filter:grayscale(.55);opacity:.65}
-#fishBtn.pulse{animation:pulse .55s infinite alternate}
-@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
-#chargeWrap{position:absolute;right:42px;bottom:218px;width:78px;height:14px;background:rgba(255,255,255,.85);border:2px solid #175a9e;border-radius:99px;overflow:hidden}
-#chargeFill{height:100%;width:0;background:linear-gradient(90deg,#35c759,#ffd94d,#ff7a45)}
-#joy{position:absolute;left:24px;bottom:82px;width:126px;height:126px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.65);pointer-events:auto;touch-action:none}
-#joyKnob{position:absolute;left:38px;top:38px;width:50px;height:50px;border-radius:50%;background:rgba(255,248,230,.92);box-shadow:0 5px 14px rgba(0,0,0,.25)}
-/* Tutorial */
-#tutorial{position:absolute;left:18px;bottom:225px;width:min(430px,calc(100vw - 170px));pointer-events:auto;background:#fff8e8;border:3px solid #175a9e;border-radius:20px;padding:14px 16px;box-shadow:0 14px 34px rgba(20,50,80,.3)}
-#tutorial:before{content:"";position:absolute;left:-14px;bottom:28px;border:8px solid transparent;border-right-color:#175a9e}
-.tut-head{display:flex;justify-content:space-between;font-weight:900;color:#0872cf}
-.tut-progress{height:8px;background:#eadfc2;border-radius:99px;overflow:hidden;margin:7px 0}
-#tutFill{height:100%;background:#ffc53d}
-#tutText{font-size:17px;font-weight:750;line-height:1.35;margin:8px 0 12px}
-.tut-actions{display:flex;justify-content:flex-end;gap:9px}
-#naraTag{display:inline-block;background:#0872cf;color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:900}
-/* Fishing minigame */
-#mini{position:absolute;right:158px;bottom:76px;display:flex;gap:10px;align-items:stretch;pointer-events:none}
-#track{position:relative;width:58px;height:300px;border-radius:18px;background:linear-gradient(#147d9e,#0b5878);border:3px solid #fff3cf;overflow:hidden;box-shadow:0 12px 28px rgba(0,50,90,.35)}
-#zone{position:absolute;left:5px;right:5px;height:74px;border-radius:12px;background:rgba(105,230,120,.75);border:2px solid #d8ffd2}
-#miniFish{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:30px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
-#meter{width:18px;height:300px;background:rgba(60,45,25,.75);border:3px solid #fff3cf;border-radius:99px;overflow:hidden;display:flex;align-items:flex-end}
-#meterFill{width:100%;height:35%;background:linear-gradient(#ffd94d,#ffb020)}
-/* Modal panels */
-.modalWrap{position:fixed;inset:0;background:rgba(35,70,100,.42);display:flex;align-items:center;justify-content:center;padding:14px;z-index:25}
-.modal{width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column}
-.modal .panel-body{overflow-y:auto}
-.closeX{background:#ff5b45;color:#fff;border:0;width:40px;height:40px;border-radius:12px;font-size:22px;font-weight:900}
-.row{display:flex;align-items:center;gap:12px;background:#fffdf6;border:2px solid #eee0bd;border-radius:15px;padding:10px 12px;margin-bottom:9px}
-.row .grow{flex:1}.row b{display:block}.muted{color:#8a7150;font-size:13px}
-.smallbtn{background:#1590e8;color:#fff;border:0;border-radius:11px;padding:9px 13px;font-weight:900}
-.smallbtn:disabled{opacity:.45}
-.dexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.dexcard{background:#fffdf6;border:2px solid #eee0bd;border-radius:16px;padding:12px;text-align:center}
-.dexcard canvas{width:92px;height:58px}
-.rarity{font-weight:900;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
-#catchWrap{z-index:28}
-#catchCard{width:min(430px,100%);text-align:center;padding:22px;position:relative}
-#catchFish{width:190px;height:120px}
-#catchName{font-size:30px;font-weight:950;margin:4px}
-#catchWeight{font-size:25px;font-weight:950;color:#b23b25}
-.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:13px 0}
-.chip{background:#eef7ff;border:1.5px solid #c9e4f7;border-radius:99px;padding:6px 11px;font-weight:800;font-size:13px}
-#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:40;background:rgba(52,40,24,.92);color:#fff;padding:11px 18px;border-radius:999px;font-weight:850;box-shadow:0 10px 24px rgba(0,0,0,.25);pointer-events:none}
-.confetti{position:fixed;width:9px;height:14px;z-index:50;pointer-events:none;border-radius:2px}
-@media(max-width:760px){
- .creator-grid{grid-template-columns:92px 1fr;grid-template-rows:auto 1fr;padding:11px;gap:10px}
- .previewBox{grid-column:2}.options{grid-column:1/-1;max-height:34vh}
- #preview{width:118px;height:142px}.tab{padding:12px 9px;font-size:15px}
- #profile{min-width:0;padding-right:12px}#avatar{width:40px;height:40px}#xpbar{width:96px}#place{display:none}
- #coins{font-size:15px;padding:9px 13px}#topBtns{top:58px}
- #hotbar{bottom:8px;max-width:calc(100vw - 150px);overflow-x:auto}.slot{width:46px;height:46px;flex:0 0 auto}
- #fishBtn{width:102px;height:102px;right:14px;bottom:76px;font-size:18px}
- #chargeWrap{right:27px;bottom:190px}
- #joy{left:14px;bottom:72px;width:112px;height:112px}#joyKnob{left:32px;top:32px}
- #tutorial{left:10px;bottom:196px;width:calc(100vw - 132px);padding:11px 12px}#tutText{font-size:15px}
- #mini{right:126px;bottom:66px}#track,#meter{height:250px}
-}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;background:#1d1420;overflow:hidden;
+    font-family:"Courier New",ui-monospace,monospace;color:#fff3df}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(120% 120% at 50% 0%,#3a2135 0%,#1d1420 70%)}
+  #wrap{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh)}
+  canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;
+    image-rendering:pixelated;image-rendering:crisp-edges;background:#2c4a3e}
+  .px{image-rendering:pixelated;image-rendering:crisp-edges}
+  #hud{position:absolute;inset:0;pointer-events:none}
+  .plate{background:#2a1c26;border:3px solid #0f0a12;box-shadow:0 0 0 2px #8a5a3b,4px 4px 0 rgba(0,0,0,.45)}
+  #profile{position:absolute;top:10px;left:10px;padding:7px 12px 8px;min-width:170px}
+  #profile .nm{font-weight:bold;font-size:15px;letter-spacing:.5px}
+  #profile .ttl{color:#ffb26b;font-size:12px}
+  #xpbar{height:8px;background:#0f0a12;margin-top:5px;border:2px solid #0f0a12}
+  #xpfill{height:100%;background:repeating-linear-gradient(90deg,#ffc24d 0 6px,#ff9e3d 6px 12px);width:0%}
+  #coins{position:absolute;top:10px;right:10px;padding:8px 12px;font-weight:bold;font-size:15px;color:#ffd76e}
+  #menuBtns{position:absolute;top:58px;right:10px;display:flex;gap:8px;pointer-events:auto}
+  .iconBtn{width:44px;height:44px;padding:5px;cursor:pointer;background:#2a1c26;
+    border:3px solid #0f0a12;box-shadow:0 0 0 2px #8a5a3b,3px 3px 0 rgba(0,0,0,.45)}
+  .iconBtn:active{transform:translate(2px,2px);box-shadow:0 0 0 2px #8a5a3b}
+  .iconBtn canvas{width:100%;height:100%}
+  #hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:92%;
+    padding:8px 16px;font-size:14px;text-align:center;background:rgba(24,14,20,.88);
+    border:3px solid #0f0a12;box-shadow:0 0 0 2px #8a5a3b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);padding:10px 18px;
+    font-size:16px;font-weight:bold;background:#3d5a3a;border:3px solid #0f0a12;
+    box-shadow:0 0 0 2px #a8c686,4px 4px 0 rgba(0,0,0,.45);opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
+  #joy{position:absolute;left:18px;bottom:64px;width:112px;height:112px;border-radius:50%;
+    background:rgba(20,12,18,.35);border:3px solid rgba(255,243,223,.35);pointer-events:auto;touch-action:none;display:none}
+  #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;
+    background:rgba(255,178,107,.85);border:3px solid #0f0a12;transform:translate(-50%,-50%)}
+  #actionBtn{position:absolute;right:20px;bottom:64px;width:104px;height:104px;border-radius:50%;
+    background:#b84a2b;color:#fff3df;font-family:inherit;font-weight:bold;font-size:16px;letter-spacing:1px;
+    border:4px solid #0f0a12;box-shadow:0 0 0 3px #ffb26b,5px 5px 0 rgba(0,0,0,.5);
+    pointer-events:auto;touch-action:none;cursor:pointer;display:none}
+  #actionBtn:active,#actionBtn.held{background:#d95d39}
+  #actionBtn.ready{animation:pulse .7s infinite alternate}
+  @keyframes pulse{from{box-shadow:0 0 0 3px #ffb26b,5px 5px 0 rgba(0,0,0,.5)}
+    to{box-shadow:0 0 0 7px #ffd76e,5px 5px 0 rgba(0,0,0,.5)}}
+  body.touch #joy,body.touch #actionBtn{display:block}
+  body.touch #hint{bottom:auto;top:58px;font-size:12px}
+  .overlay{position:absolute;inset:0;background:rgba(16,9,16,.72);display:none;
+    align-items:center;justify-content:center;pointer-events:auto;z-index:20;padding:12px}
+  .overlay.open{display:flex}
+  .panel{background:#f3e2c2;color:#33241a;border:4px solid #0f0a12;
+    box-shadow:0 0 0 3px #8a5a3b,8px 8px 0 rgba(0,0,0,.5);
+    max-width:640px;width:100%;max-height:94%;overflow:auto;padding:0}
+  .panelHead{background:#5a3a26;color:#ffe9c4;padding:12px 18px;font-size:19px;font-weight:bold;
+    letter-spacing:1px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #0f0a12}
+  .panelBody{padding:16px 18px}
+  .closeX{background:#b84a2b;color:#fff;border:3px solid #0f0a12;width:34px;height:34px;
+    font-family:inherit;font-weight:bold;font-size:16px;cursor:pointer;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+  .btn{background:#3d5a3a;color:#fff3df;border:3px solid #0f0a12;padding:11px 20px;
+    font-family:inherit;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.45)}
+  .btn.warn{background:#b84a2b}.btn.alt{background:#8a5a3b}.btn:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .muted{color:#7a6248;font-size:13px;line-height:1.55}
+  #creator .panel{max-width:700px}
+  .creatorGrid{display:grid;grid-template-columns:210px 1fr;gap:18px}
+  #previewBox{background:linear-gradient(180deg,#f7b267 0 55%,#7a9e57 55% 100%);
+    border:3px solid #0f0a12;display:flex;flex-direction:column;align-items:center;padding:12px 6px}
+  #preview{width:128px;height:160px}
+  #nameInput{width:100%;padding:10px;font-family:inherit;font-size:16px;font-weight:bold;
+    background:#fff8ea;border:3px solid #0f0a12;color:#33241a;margin-top:10px;text-align:center}
+  .optLabel{font-weight:bold;font-size:13px;letter-spacing:1px;margin:12px 0 6px;color:#5a3a26}
+  .optLabel:first-child{margin-top:0}
+  .opts{display:flex;gap:7px;flex-wrap:wrap}
+  .opt{min-width:42px;height:38px;padding:4px 9px;background:#fff8ea;border:3px solid #c9b18c;
+    font-family:inherit;font-weight:bold;font-size:13px;cursor:pointer;color:#33241a}
+  .opt.sel{border-color:#0f0a12;box-shadow:0 0 0 2px #b84a2b;background:#ffe9c4}
+  .swatch{width:38px;height:38px;padding:0}
+  .fishRow{display:flex;gap:12px;align-items:center;background:#fff8ea;border:3px solid #c9b18c;
+    padding:8px 12px;margin-bottom:8px}
+  .fishRow img{width:84px;height:42px}
+  .fishRow .grow{flex:1}
+  .rar{font-size:11px;font-weight:bold;letter-spacing:1px;padding:2px 7px;border:2px solid #0f0a12;color:#fff}
+  .dexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:9px}
+  .dexCell{background:#fff8ea;border:3px solid #c9b18c;padding:8px;text-align:center;font-size:12px}
+  .dexCell img{width:100%;height:48px;object-fit:contain}
+  .dexCell.unknown img{filter:brightness(0);opacity:.55}
+  #caught .panel{max-width:420px;text-align:center}
+  #caughtImg{width:280px;height:140px;margin:6px auto}
+  #caughtName{font-size:26px;font-weight:bold;margin:4px 0}
+  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+  .chip{background:#fff8ea;border:3px solid #c9b18c;padding:5px 11px;font-size:13px;font-weight:bold}
+  #reel{position:absolute;right:6%;top:50%;transform:translateY(-50%);display:none;z-index:15;
+    align-items:flex-end;gap:10px;pointer-events:none}
+  #reel.open{display:flex}
+  #reelTrack{position:relative;width:54px;height:min(56vh,340px);background:rgba(18,42,52,.9);
+    border:4px solid #0f0a12;box-shadow:0 0 0 3px #8a5a3b;overflow:hidden}
+  #reelZone{position:absolute;left:0;right:0;background:rgba(120,220,120,.55);
+    border-top:3px solid #b6f2a0;border-bottom:3px solid #b6f2a0}
+  #reelFish{position:absolute;left:50%;width:44px;height:22px;transform:translate(-50%,50%)}
+  #reelMeter{position:relative;width:18px;height:min(56vh,340px);background:rgba(20,12,18,.9);
+    border:4px solid #0f0a12;box-shadow:0 0 0 3px #8a5a3b}
+  #reelFill{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,#ffc24d 0 8px,#ff9e3d 8px 16px)}
+  #reelLabel{position:absolute;right:6%;top:calc(50% - min(28vh,170px) - 44px);z-index:15;display:none;
+    font-weight:bold;font-size:15px;text-shadow:2px 2px 0 #000}
+  #reelLabel.open{display:block}
+  #charge{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);width:220px;height:18px;
+    background:rgba(20,12,18,.9);border:3px solid #0f0a12;box-shadow:0 0 0 2px #8a5a3b;display:none;z-index:15}
+  #chargeFill{height:100%;background:repeating-linear-gradient(90deg,#7fd4ea 0 8px,#3d9db8 8px 16px);width:0%}
+  @media (orientation:portrait){
+    body.touch #hint{display:none}
+    #joy{width:76px;height:76px;bottom:10px;left:10px}
+    #knob{width:34px;height:34px}
+    #actionBtn{width:76px;height:76px;bottom:10px;right:10px;font-size:12px}
+    #menuBtns{top:46px}.iconBtn{width:32px;height:32px}
+  }
+  @media (max-width:640px){
+    .creatorGrid{grid-template-columns:1fr}
+    #previewBox{flex-direction:row;justify-content:center;gap:14px}
+    #preview{width:96px;height:120px}
+    #profile{min-width:132px;padding:5px 9px}#profile .nm{font-size:13px}
+    #coins{font-size:13px;padding:6px 9px}
+    .iconBtn{width:38px;height:38px}
+    #caughtImg{width:220px;height:110px}
+  }
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
-
-<div id="creatorWrap">
- <section id="creator" class="panel">
-  <div class="panel-head"><span>☺&nbsp; Buat Karakter</span><span style="font-size:13px">Pulau Mancing</span></div>
-  <div class="creator-grid">
-   <nav class="tabs">
-    <button class="tab active" data-tab="body">☺ Tubuh</button>
-    <button class="tab" data-tab="clothes">👕 Baju</button>
-   </nav>
-   <div class="previewBox">
-    <canvas id="preview" width="190" height="230"></canvas>
-    <input id="nameInput" maxlength="18" value="Pemancing" aria-label="Nama karakter">
-    <div style="height:12px"></div>
-    <button id="startBtn" class="bigbtn" style="width:100%">Mulai main</button>
-    <p class="muted">Progres tersimpan otomatis di browser ini.</p>
-   </div>
-   <div class="options" id="options"></div>
+<div id="stage"><div id="wrap">
+  <canvas id="game" width="480" height="270"></canvas>
+  <div id="hud">
+    <div id="profile" class="plate">
+      <div class="nm"><span id="pName">Pemancing</span> <span class="ttl" id="pTitle">Lv1 · Pendatang Senja</span></div>
+      <div id="xpbar"><div id="xpfill"></div></div>
+    </div>
+    <div id="coins" class="plate">◆ 0</div>
+    <div id="menuBtns">
+      <button class="iconBtn" id="btnBag" title="Tas ikan"><canvas width="16" height="16" class="px"></canvas></button>
+      <button class="iconBtn" id="btnDex" title="Koleksi ikan"><canvas width="16" height="16" class="px"></canvas></button>
+      <button class="iconBtn" id="btnShop" title="Toko umpan &amp; joran"><canvas width="16" height="16" class="px"></canvas></button>
+      <button class="iconBtn" id="btnHelp" title="Cara main"><canvas width="16" height="16" class="px"></canvas></button>
+      <button class="iconBtn" id="btnSet" title="Pengaturan"><canvas width="16" height="16" class="px"></canvas></button>
+    </div>
+    <div id="toast"></div>
+    <div id="hint">Jelajahi danau…</div>
+    <div id="joy"><div id="knob"></div></div>
+    <button id="actionBtn">MANCING</button>
   </div>
- </section>
-</div>
-
-<div id="hud" class="hidden">
- <div id="profile" class="pill">
-  <canvas id="avatar" width="64" height="64"></canvas>
-  <div><div id="profileName">Pemancing</div><div id="titleLine">🏝 Pendatang Baru</div>
-  <div id="levelLine">Lv 1 · 0/65 XP</div><div id="xpbar"><div id="xpfill"></div></div></div>
- </div>
- <div id="place" class="pill">🏝 Pulau Salju · <span id="popCount">9 warga</span></div>
- <div id="coins" class="pill"><span>◆</span> <b id="coinVal">0</b> &nbsp;🪱 <b id="baitVal">0</b></div>
- <div id="topBtns">
-  <button class="iconbtn" id="bagBtn" title="Tas (B)">🎒</button>
-  <button class="iconbtn" id="dexBtn" title="Koleksi ikan (C)">📖</button>
-  <button class="iconbtn" id="shopBtn" title="Toko">🛒</button>
-  <button class="iconbtn" id="soundBtn" title="Suara (M)">🔊</button>
-  <button class="iconbtn" id="setBtn" title="Pengaturan">⚙️</button>
- </div>
- <div id="tutorial" class="hidden">
-  <div class="tut-head"><span>Tutorial</span><span id="tutStep">1/10</span></div>
-  <div class="tut-progress"><div id="tutFill"></div></div>
-  <span id="naraTag">Nara · Pemandu Pulau</span>
-  <div id="tutText"></div>
-  <div class="tut-actions"><button id="tutLater" class="softbtn">Nanti</button><button id="tutNext" class="bigbtn" style="padding:11px 22px;font-size:16px">Lanjut</button></div>
- </div>
- <div id="mini" class="hidden"><div id="track"><div id="zone"></div><div id="miniFish">🐟</div></div><div id="meter"><div id="meterFill"></div></div></div>
- <div id="chargeWrap" class="hidden"><div id="chargeFill"></div></div>
- <button id="fishBtn"><small>🎣</small><span id="fishLabel">Mancing</span></button>
- <div id="joy"><div id="joyKnob"></div></div>
- <div id="hotbar" class="pill">
-  <button class="slot active" id="rodSlot"><b>🎣</b><span id="rodName">Kayu</span></button>
-  <button class="slot" id="baitSlot"><b>🪱</b><span id="baitSlotVal">×10</span></button>
-  <button class="slot" id="fishSlot"><b>🐟</b><span id="fishCount">0 ikan</span></button>
-  <button class="slot" id="tutSlot"><b>?</b><span>Tutorial</span></button>
- </div>
-</div>
-
-<div id="modalWrap" class="modalWrap hidden"><section class="panel modal">
- <div class="panel-head"><span id="modalTitle">Panel</span><button class="closeX" id="modalClose">×</button></div>
- <div class="panel-body" id="modalBody"></div>
-</section></div>
-
-<div id="catchWrap" class="modalWrap hidden"><section id="catchCard" class="panel">
- <div id="catchRarity" class="rarity">Common · 1 dari 3</div>
- <canvas id="catchFish" width="380" height="240"></canvas>
- <div id="catchName">Ikan</div><div id="catchWeight">1 kg</div>
- <div class="chips" id="catchChips"></div>
- <div id="catchXp" style="font-weight:900;color:#1590e8"></div>
- <p class="muted">Ketuk kartu untuk menutupnya.</p>
-</section></div>
-<div id="toast" class="hidden"></div>
+  <div id="charge"><div id="chargeFill"></div></div>
+  <div id="reelLabel">TAHAN buat naik · LEPAS buat turun</div>
+  <div id="reel">
+    <div id="reelTrack"><div id="reelZone"></div><img id="reelFish" class="px" alt=""></div>
+    <div id="reelMeter"><div id="reelFill"></div></div>
+  </div>
+  <div class="overlay" id="creator"><div class="panel">
+    <div class="panelHead"><span>DANAU SENJA</span><span style="font-size:13px">buat karaktermu</span></div>
+    <div class="panelBody">
+      <p class="muted" style="margin-top:0">Kamu baru tiba di sebuah danau tropis menjelang senja. Tidak ada siapa-siapa di sini — cuma air, hutan, dan ikan. Jelajahi sendiri, mancing sesukamu.</p>
+      <div class="creatorGrid">
+        <div id="previewBox">
+          <canvas id="preview" width="64" height="80" class="px"></canvas>
+          <input id="nameInput" maxlength="16" value="Pemancing" aria-label="Nama karakter">
+        </div>
+        <div id="creatorOpts"></div>
+      </div>
+      <div class="row" style="margin-top:18px;justify-content:flex-end">
+        <button class="btn" id="startBtn" style="font-size:17px;padding:13px 30px">Mulai menjelajah ▶</button>
+      </div>
+    </div>
+  </div></div>
+  <div class="overlay" id="panelOv"><div class="panel">
+    <div class="panelHead"><span id="panelTitle">Panel</span><button class="closeX" id="panelClose">✕</button></div>
+    <div class="panelBody" id="panelBody"></div>
+  </div></div>
+  <div class="overlay" id="caught"><div class="panel">
+    <div class="panelHead"><span id="caughtHead">Dapat ikan!</span><span class="rar" id="caughtRar">COMMON</span></div>
+    <div class="panelBody">
+      <img id="caughtImg" class="px" alt="Ikan hasil tangkapan">
+      <div id="caughtName">Wader</div>
+      <div class="muted" id="caughtSub"></div>
+      <div class="chips" id="caughtChips"></div>
+      <button class="btn" id="caughtOk" style="font-size:16px;padding:12px 34px">Simpan di tas</button>
+    </div>
+  </div></div>
+</div></div>
 <script>
 "use strict";
-const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
-const rand=(a,b)=>a+Math.random()*(b-a), irand=(a,b)=>Math.floor(rand(a,b+1)), choice=a=>a[Math.floor(Math.random()*a.length)];
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const fmt=n=>Math.round(n).toLocaleString("id-ID");
-function hash(x,y){let n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)}
-const SAVE_KEY="pulau-mancing-save-v1";
-const HAIR_STYLES=[
- {id:"rapi",name:"Rapi",group:"Rambut cowok"},{id:"acak",name:"Berantakan",group:"Rambut cowok"},
- {id:"belah",name:"Belah Samping",group:"Rambut cowok"},{id:"spike",name:"Spike",group:"Rambut cowok"},
- {id:"panjang",name:"Panjang",group:"Rambut cewek"},{id:"kuncir",name:"Kuncir",group:"Rambut cewek"},
- {id:"bob",name:"Bob",group:"Rambut cewek"},{id:"kepang",name:"Kepang",group:"Rambut cewek"}];
-const HAIR_COLORS=["#5b3a22","#2b211c","#d97732","#f2c14e","#b84a6b","#4a7fc1","#62a66f","#e8e2d4"];
-const SKINS=["#f2c79b","#e0aa7e","#c98a5e","#a96a42","#7c4a2d"];
-const EYES=[{id:"polos",name:"Mata Polos"},{id:"ceria",name:"Mata Ceria"},{id:"ngantuk",name:"Mata Santai"},{id:"bintang",name:"Mata Bintang"}];
-const SHIRTS=[["Kaos Langit","#1590e8"],["Kaos Daun","#3da35d"],["Kaos Tanah","#a9744f"],["Kaos Awan","#f4ead2"],["Kaos Senja","#e86a4a"],["Kaos Anggur","#7b5ea7"],["Kaos Arang","#3c4450"],["Kaos Mawar","#e58bb1"]];
-const PANTS=[["Celana Denim","#315a8c"],["Celana Hutan","#38634a"],["Celana Pasir","#c2a06b"],["Celana Malam","#2e3440"],["Celana Bata","#9c4a38"]];
-const RARITY={
- Common:{color:"#7b8794",weight:52,odds:"1 dari 2",diff:1},
- Uncommon:{color:"#35a852",weight:26,odds:"1 dari 4",diff:1.25},
- Rare:{color:"#1590e8",weight:13,odds:"1 dari 8",diff:1.55},
- Epic:{color:"#8b5cf6",weight:6,odds:"1 dari 17",diff:1.9},
- Legendary:{color:"#f59e0b",weight:2.4,odds:"1 dari 42",diff:2.3},
- Secret:{color:"#e11d63",weight:.6,odds:"1 dari 167",diff:2.8}};
-const SPECIES=[
- ["Wader Salju","Common","Kolam",.02,.25,18,"#9fb7c9"],["Nila Kaca","Common","Kolam",.1,.8,35,"#7fb6c9"],
- ["Lele Lumpur","Common","Kolam",.2,1.8,55,"#6b6257"],["Mas Emas Muda","Uncommon","Kolam",.3,2.5,120,"#e8b84b"],
- ["Gabus Rawa","Uncommon","Kolam",.5,4,170,"#5f7d5a"],["Patin Perak","Rare","Kolam",1,7,340,"#c7d3dc"],
- ["Koi Pelangi","Rare","Kolam",.4,3,520,"#f08a4b"],["Belut Listrik Biru","Epic","Kolam",.8,5,980,"#3b82f6"],
- ["Arwana Bulan","Epic","Kolam",1,6,1450,"#d9e6f2"],["Naga Kolam Kecil","Legendary","Kolam",3,15,4200,"#22a447"],
- ["Ratu Es Abadi","Secret","Kolam",5,30,15000,"#bfefff"],
- ["Teri Ombak","Common","Laut",.01,.12,15,"#b8c9d4"],["Kembung Pesisir","Common","Laut",.08,.5,42,"#6fa8b8"],
- ["Bandeng Karang","Common","Laut",.3,2,75,"#a9b8a4"],["Kakap Merah","Uncommon","Laut",.5,4,210,"#d96a5a"],
- ["Tenggiri Cepat","Uncommon","Laut",1,8,320,"#7d99ae"],["Kerapu Yulur","Rare","Laut",2,18,760,"#8a6f4d"],
- ["Tuna Sirip Biru","Rare","Laut",5,45,1250,"#2f6fb2"],["Pari Bintang","Epic","Laut",4,35,2400,"#6d5bd0"],
- ["Hiu Martil Muda","Epic","Laut",8,70,3600,"#8fa3b0"],["Paus Mercon","Legendary","Laut",80,600,18000,"#4a7fc1"],
- ["Kraken Mini","Legendary","Laut",20,160,14000,"#b84a6b"],["Leviathan Salju","Secret","Laut",150,900,65000,"#dff6ff"],
- ["Ikan Komet","Secret","Laut",.2,1.2,22000,"#ffd94d"]
-].map((s,i)=>({id:i,name:s[0],rarity:s[1],habitat:s[2],minW:s[3],maxW:s[4],value:s[5],color:s[6]}));
-const RODS=[{name:"Kayu",price:0,zone:1,power:1},{name:"Bambu",price:350,zone:1.18,power:1.1},{name:"Karbon",price:1500,zone:1.38,power:1.25},{name:"Aurora",price:6000,zone:1.65,power:1.5}];
-let S={name:"Pemancing",custom:{hair:"rapi",hairColor:HAIR_COLORS[0],skin:SKINS[0],eyes:"polos",shirt:0,pants:0},
- level:1,xp:0,coins:120,bait:10,rod:0,inventory:[],dex:{},tutorial:0,tutorialDone:false,muted:false,started:false};
-try{const raw=localStorage.getItem(SAVE_KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
-/* ---------- Audio ---------- */
+function hash(x,y){let h=(x*374761393+y*668265263)^0x5bf03635;h=(h^(h>>13))*1274126177;return((h^(h>>16))>>>0)/4294967295}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ================= DATA ================= */
+const HAIR_STYLES=[["pendek","Pendek"],["jambul","Jambul"],["panjang","Panjang"],["kuncir","Kuncir"],["botak","Botak"],["topi","Topi jerami"]];
+const HAIR_COLORS=["#2b1d16","#4a2c17","#7a4a21","#b5762e","#d9d9d9","#8a3324","#33526b","#5b3a6e"];
+const SKINS=["#f2c79b","#e0a878","#c68642","#9c5a2e","#6f3f1d"];
+const EYES=[["polos","Polos"],["sipit","Sipit"],["bulat","Bulat"]];
+const SHIRTS=["#3d7a5a","#b84a2b","#2e6b8a","#d9a441","#7a4a7e","#e8e0cc","#40513b","#94455e"];
+const PANTS=["#4a3a5a","#5a4632","#2e4a5a","#6e6e5a","#3a3a3a"];
+const RARITIES=[
+ {id:"common",name:"COMMON",color:"#6e8a5a",diff:0,w:52,xp:8},
+ {id:"uncommon",name:"UNCOMMON",color:"#3d8a7a",diff:1,w:26,xp:14},
+ {id:"rare",name:"RARE",color:"#2e6b9e",diff:2,w:13,xp:24},
+ {id:"epic",name:"EPIC",color:"#7a4a9e",diff:3,w:6,xp:40},
+ {id:"legendary",name:"LEGENDARY",color:"#c8862a",diff:4,w:2.4,xp:70},
+ {id:"secret",name:"SECRET",color:"#b83a5e",diff:5,w:.6,xp:120}];
+const RAR=Object.fromEntries(RARITIES.map(r=>[r.id,r]));
+/* shape: slim|round|long|flat|cat|koi|arrow|eel ; pattern: plain|stripes|spots|patch|band|glow */
+const FISH=[
+ ["wader","Wader Kali","sungai","common","slim","stripes",["#b8c4b0","#e8ecd8","#7a8a6e","#5a6e4e"],18,90,6],
+ ["sepat","Sepat Rawa","danau","common","flat","band",["#8a9a7a","#d8dcb8","#5a6e4e","#3d4a34"],25,120,8],
+ ["betik","Betik","danau","common","round","spots",["#6e7a52","#c8cfae","#4a5638","#2e3826"],60,260,14],
+ ["nila","Nila Danau","danau","common","round","band",["#7a8a94","#d3dade","#54646e","#3a4852"],150,700,26],
+ ["mujair","Mujair","danau","common","round","stripes",["#5f7263","#c2cfc0","#40513f","#2b382c"],120,550,22],
+ ["keperas","Keperas","sungai","common","slim","plain",["#c9b98a","#f0e6c8","#9a8a5e","#6e5f3d"],30,140,9],
+ ["seluang","Seluang","sungai","common","slim","band",["#c8d4d8","#f4f8f8","#8aa4ae","#5a7a88"],12,60,5],
+ ["belanak","Belanak Muara","muara","common","slim","stripes",["#aebfc2","#e6eeee","#74888e","#4e6268"],80,320,18],
+ ["kakap-putih","Kakap Putih","muara","uncommon","arrow","plain",["#c3ccd2","#eef2f4","#8b98a2","#5d6b76"],400,2400,70],
+ ["lele","Lele Lokal","danau","uncommon","cat","spots",["#4c4a44","#8a877c","#33312c","#1f1e1a"],200,1100,42],
+ ["gabus","Gabus","danau","uncommon","long","patch",["#5d6b4a","#a9b58c","#3e4a30","#26301e"],300,1600,58],
+ ["baung","Baung Sungai","sungai","uncommon","cat","plain",["#7a6a52","#c4b294","#54452f","#382d1e"],250,1300,48],
+ ["patin","Patin","sungai","uncommon","arrow","plain",["#8fa3ad","#dfe8ec","#617985","#42565f"],500,3200,84],
+ ["bandeng","Bandeng","muara","uncommon","slim","band",["#b9c8cc","#eef4f4","#7f969c","#54686e"],300,1400,52],
+ ["gurame","Gurame","danau","rare","flat","band",["#7d7461","#cfc4a8","#57503f","#3a3528"],600,3800,130],
+ ["koi-senja","Koi Senja","danau","rare","koi","patch",["#f2ede2","#ffffff","#e0d6c2","#d95d39"],400,2600,150],
+ ["koi-hitam","Koi Arang","danau","rare","koi","patch",["#33302e","#5a554e","#1f1d1b","#e8e0cc"],400,2600,150],
+ ["belida","Belida","sungai","rare","long","spots",["#9aa5a0","#dde3dc","#6b7670","#47514c"],700,4200,170],
+ ["sidat","Sidat Kabut","sungai","rare","eel","plain",["#4a5a54","#93a89e","#2f3d38","#1c2622"],350,1800,140],
+ ["kerapu","Kerapu Karang","muara","rare","round","spots",["#8a5a44","#d8b294","#5f3d2c","#40281c"],600,3600,165],
+ ["arwana","Arwana Perak","danau","epic","arrow","band",["#c8cfd4","#f2f5f7","#8b98a2","#b84a2b"],900,5200,320],
+ ["toman","Toman Raksasa","danau","epic","long","patch",["#4e5e46","#93a37e","#33402c","#7a3b2e"],1500,9000,360],
+ ["pari-sungai","Pari Air Tawar","muara","epic","flat","spots",["#6e6257","#b8ab98","#4a4038","#2e2822"],1200,8000,380],
+ ["tapah","Tapah Purba","sungai","epic","cat","patch",["#5a4a3a","#a38a6e","#3d2f22","#241a12"],2000,12000,420],
+ ["arwana-emas","Arwana Emas","danau","legendary","arrow","band",["#e8b84a","#ffe9a8","#b8862a","#8a5a14"],1000,6000,900],
+ ["koi-bulan","Koi Bulan","danau","legendary","koi","glow",["#e8e4f4","#ffffff","#b8b0d8","#ffd76e"],500,3000,850],
+ ["hiu-muara","Hiu Muara Kecil","muara","legendary","arrow","plain",["#7d8f99","#d7e2e8","#526670","#33424a"],3000,16000,950],
+ ["naga-danau","Belut Naga Senja","danau","secret","eel","glow",["#3a2a4e","#7a5aa8","#241838","#ffb26b"],800,5000,2400],
+].map(a=>({id:a[0],name:a[1],habitat:a[2],rarity:a[3],shape:a[4],pattern:a[5],colors:a[6],wMin:a[7],wMax:a[8],value:a[9]}));
+const RODS=[{name:"Joran Bambu",price:0,zone:0},{name:"Joran Kayu Ulin",price:250,zone:.04},
+ {name:"Joran Serat Karbon",price:800,zone:.08},{name:"Joran Senja Emas",price:2200,zone:.13}];
+const TITLES=[[1,"Pendatang Senja"],[3,"Penjelajah Danau"],[5,"Pemancing Ulung"],[8,"Pemburu Arwana"],[12,"Legenda Danau Senja"]];
+
+/* ================= SAVE (migrasi dari Pulau Mancing) ================= */
+const SAVE_KEY="danau-senja-save-v1";
+let S={name:"Pemancing",custom:{hair:"pendek",hairColor:HAIR_COLORS[1],skin:SKINS[1],eyes:"polos",shirt:0,pants:0},
+ level:1,xp:0,coins:120,bait:10,rod:0,inventory:[],dex:{},muted:false,started:false};
+try{const raw=localStorage.getItem(SAVE_KEY);
+ if(raw)S=Object.assign(S,JSON.parse(raw));
+ else{const old=localStorage.getItem("pulau-mancing-save-v1");
+  if(old){const o=JSON.parse(old);
+   S.name=o.name||S.name;S.level=o.level||1;S.xp=o.xp||0;S.coins=o.coins??120;
+   S.bait=o.bait??10;S.rod=o.rod||0;S.muted=!!o.muted;
+   if(o.custom){if(SKINS.includes(o.custom.skin))S.custom.skin=o.custom.skin;
+    if(HAIR_COLORS.includes(o.custom.hairColor))S.custom.hairColor=o.custom.hairColor;}}}}
+catch(e){}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+function xpNeed(lv){return 40+(lv-1)*35}
+function titleOf(lv){let t=TITLES[0][1];for(const[a,b]of TITLES)if(lv>=a)t=b;return t}
+function gainXp(n){S.xp+=n;while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;
+ toast("Naik level! Lv"+S.level+" · "+titleOf(S.level));sfx("level")}updateHud();save()}
+
+/* ================= AUDIO ================= */
 let AC=null;
-function beep(f,d=.12,type="sine",g=.08,delay=0){if(S.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
- const o=AC.createOscillator(),gn=AC.createGain(),t=AC.currentTime+delay;o.type=type;o.frequency.value=f;
- gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn).connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){}}
-const sfx={click:()=>beep(660,.06,"triangle",.05),cast:()=>{beep(420,.16,"sine",.06);beep(760,.14,"sine",.05,.08)},
- splash:()=>beep(240,.18,"triangle",.07),bite:()=>{beep(980,.09,"square",.045);beep(1240,.11,"square",.045,.1)},
- catch:()=>{[523,659,784,1046].forEach((f,i)=>beep(f,.16,"triangle",.07,i*.09))},
- coin:()=>{beep(1046,.08,"square",.04);beep(1568,.14,"square",.04,.07)},escape:()=>beep(220,.3,"sawtooth",.035),
- level:()=>{[440,554,659,880].forEach((f,i)=>beep(f,.18,"triangle",.07,i*.1))}};
-/* ---------- Character drawing ---------- */
-function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h))}
-function drawCharacter(c,cx,baseY,scale,custom,dir=1,walk=0,rod=false){
- const u=scale, x=cx-8*u, y=baseY-20*u, bob=Math.abs(Math.sin(walk))*0.7*u, yy=y-bob;
- const shirt=SHIRTS[custom.shirt][1],pants=PANTS[custom.pants][1],skin=custom.skin,hair=custom.hairColor;
- c.fillStyle="rgba(50,80,100,.22)";c.beginPath();c.ellipse(cx,baseY+1*u,7*u,1.8*u,0,0,7);c.fill();
- const step=Math.sin(walk)*1.4*u;
- rect(c,x+4*u,yy+15*u,3*u,4*u-step*.25,pants);rect(c,x+9*u,yy+15*u,3*u,4*u+step*.25,pants);
- rect(c,x+3.6*u,yy+18.7*u,3.8*u,1.3*u,"#4a3319");rect(c,x+8.6*u,yy+18.7*u,3.8*u,1.3*u,"#4a3319");
- rect(c,x+3*u,yy+9*u,10*u,7*u,shirt);rect(c,x+3*u,yy+14.6*u,10*u,1.2*u,"rgba(0,0,0,.18)");
- rect(c,x+6.8*u,yy+9*u,2.4*u,5*u,"rgba(255,255,255,.35)");
- const armSwing=Math.sin(walk)*1.1*u;
- rect(c,x+1.2*u,yy+9.5*u+armSwing*.3,2.2*u,5.5*u,shirt);rect(c,x+12.6*u,yy+9.5*u-armSwing*.3,2.2*u,5.5*u,shirt);
- rect(c,x+1.4*u,yy+14.6*u+armSwing*.3,1.8*u,1.8*u,skin);rect(c,x+12.8*u,yy+14.6*u-armSwing*.3,1.8*u,1.8*u,skin);
- if(custom.hair==="panjang"||custom.hair==="kepang"){rect(c,x+2.2*u,yy+2*u,2.2*u,11*u,hair);rect(c,x+11.6*u,yy+2*u,2.2*u,11*u,hair)}
- rect(c,x+3.5*u,yy+1.5*u,9*u,8*u,skin);
- rect(c,x+3.5*u,yy+8.7*u,9*u,.8*u,"rgba(0,0,0,.08)");
- const ex=dir*0.7*u;
- if(custom.eyes==="ceria"){rect(c,x+5.2*u+ex,yy+5.4*u,1.7*u,.7*u,"#2b211c");rect(c,x+9.2*u+ex,yy+5.4*u,1.7*u,.7*u,"#2b211c")}
- else if(custom.eyes==="ngantuk"){rect(c,x+5.2*u+ex,yy+5.8*u,1.7*u,.55*u,"#2b211c");rect(c,x+9.2*u+ex,yy+5.8*u,1.7*u,.55*u,"#2b211c")}
- else if(custom.eyes==="bintang"){c.fillStyle="#f59e0b";c.font=`900 ${2.6*u}px sans-serif`;c.fillText("★",x+4.7*u+ex,yy+7*u);c.fillText("★",x+8.7*u+ex,yy+7*u)}
- else{rect(c,x+5.6*u+ex,yy+4.8*u,1.15*u,2*u,"#2b211c");rect(c,x+9.4*u+ex,yy+4.8*u,1.15*u,2*u,"#2b211c");
-  rect(c,x+5.9*u+ex,yy+5*u,.45*u,.6*u,"#fff");rect(c,x+9.7*u+ex,yy+5*u,.45*u,.6*u,"#fff")}
- rect(c,x+7.1*u+ex,yy+7.7*u,1.8*u,.55*u,"#b4654a");
- rect(c,x+4.2*u,yy+7*u,1.4*u,.8*u,"rgba(244,140,140,.55)");rect(c,x+10.5*u,yy+7*u,1.4*u,.8*u,"rgba(244,140,140,.55)");
- // hair
- const H=custom.hair;
- if(H==="rapi"){rect(c,x+3*u,yy,10*u,3.2*u,hair);rect(c,x+3*u,yy+2.4*u,2*u,2.4*u,hair);rect(c,x+11*u,yy+2.4*u,2*u,1.6*u,hair)}
- else if(H==="acak"){for(let i=0;i<6;i++)rect(c,x+(3+i*1.55)*u,yy-(i%2)*1.1*u,2*u,3.4*u,hair);rect(c,x+3*u,yy+2*u,10*u,1.5*u,hair)}
- else if(H==="belah"){rect(c,x+3*u,yy,10*u,2.6*u,hair);rect(c,x+3*u,yy+1.8*u,6.5*u,2.2*u,hair);rect(c,x+11.4*u,yy+2*u,1.6*u,3*u,hair)}
- else if(H==="spike"){for(let i=0;i<5;i++){const h=3.4-Math.abs(i-2)*.55;rect(c,x+(3.6+i*1.8)*u,yy+(2.6-h)*u,1.7*u,h*u,hair)}rect(c,x+3.2*u,yy+2.2*u,9.6*u,1.4*u,hair)}
- else if(H==="panjang"){rect(c,x+2.7*u,yy-.3*u,10.6*u,3.4*u,hair);rect(c,x+2.7*u,yy+2*u,2*u,6*u,hair);rect(c,x+11.3*u,yy+2*u,2*u,6*u,hair)}
- else if(H==="kuncir"){rect(c,x+3*u,yy,10*u,3*u,hair);rect(c,x+11.8*u,yy-1.5*u,2.4*u,2.4*u,hair);rect(c,x+12.6*u,yy+.6*u,2*u,7*u,hair);rect(c,x+11.6*u,yy-.4*u,2.8*u,1*u,"#e11d63")}
- else if(H==="bob"){rect(c,x+2.7*u,yy-.2*u,10.6*u,3.2*u,hair);rect(c,x+2.7*u,yy+2*u,2.3*u,5.6*u,hair);rect(c,x+11*u,yy+2*u,2.3*u,5.6*u,hair)}
- else if(H==="kepang"){rect(c,x+3*u,yy,10*u,3*u,hair);for(let i=0;i<5;i++)rect(c,x+(12+(i%2)*.8)*u,yy+(2.5+i*1.7)*u,2*u,1.8*u,hair)}
- if(rod){c.strokeStyle="#7a4a22";c.lineWidth=Math.max(2,u*.55);c.beginPath();c.moveTo(x+13.5*u,yy+13*u);c.lineTo(x+(13.5+dir*10)*u,yy+3*u);c.stroke()}
-}
-function drawFish(c,cx,cy,w,species,silhouette=false){
- const col=silhouette?"#44515e":species.color,h=w*.42;
- c.save();c.translate(cx,cy);
- c.fillStyle=col;c.beginPath();c.ellipse(0,0,w*.36,h*.48,0,0,7);c.fill();
- c.beginPath();c.moveTo(w*.3,0);c.lineTo(w*.52,-h*.48);c.lineTo(w*.52,h*.48);c.closePath();c.fill();
- c.beginPath();c.moveTo(-w*.05,-h*.42);c.lineTo(w*.12,-h*.78);c.lineTo(w*.24,-h*.36);c.closePath();c.fill();
- if(!silhouette){c.fillStyle="rgba(255,255,255,.45)";c.beginPath();c.ellipse(-w*.08,h*.13,w*.24,h*.2,0,0,7);c.fill();
-  c.strokeStyle="rgba(0,0,0,.2)";c.lineWidth=2;for(let i=0;i<3;i++){c.beginPath();c.arc(w*(.02+i*.1),0,h*.3,-1.1,1.1);c.stroke()}
-  c.fillStyle="#fff";c.beginPath();c.arc(-w*.25,-h*.12,w*.045,0,7);c.fill();c.fillStyle="#20303c";c.beginPath();c.arc(-w*.25,-h*.12,w*.025,0,7);c.fill();
-  c.strokeStyle="#20303c";c.beginPath();c.arc(-w*.34,h*.08,w*.05,.4,2.4);c.stroke()}
- c.restore();
-}
-/* ---------- Creator UI ---------- */
-let creatorTab="body";
-function miniCanvas(draw){const cv=document.createElement("canvas");cv.width=64;cv.height=72;draw(cv.getContext("2d"));return cv}
-function optionBtn(label,selected,onClick,draw){
- const b=document.createElement("button");b.className="opt"+(selected?" selected":"");
- b.appendChild(miniCanvas(draw));const s=document.createElement("span");s.textContent=label;b.appendChild(s);
- b.onclick=()=>{onClick();sfx.click();renderCreator()};return b}
-function swatchRow(title,colors,current,onPick){
- const wrap=document.createElement("div");wrap.innerHTML=`<div class="opt-title">${title}</div>`;
- const row=document.createElement("div");row.className="swatches";
- colors.forEach(col=>{const b=document.createElement("button");b.className="swatch"+(col===current?" selected":"");b.style.background=col;b.title=col;
-  b.onclick=()=>{onPick(col);sfx.click();renderCreator()};row.appendChild(b)});wrap.appendChild(row);return wrap}
-function renderCreator(){
- document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===creatorTab));
- const box=$("options");box.innerHTML="";const cu=S.custom;
- const pc=$("preview").getContext("2d");pc.clearRect(0,0,190,230);drawCharacter(pc,95,212,8.2,cu,1,performance.now()/180);
- if(creatorTab==="body"){
-  ["Rambut cowok","Rambut cewek"].forEach(group=>{
-   const h=document.createElement("div");h.className="opt-title";h.textContent=group;box.appendChild(h);
-   const g=document.createElement("div");g.className="opt-grid";
-   HAIR_STYLES.filter(s=>s.group===group).forEach(st=>g.appendChild(optionBtn(st.name,cu.hair===st.id,()=>cu.hair=st.id,
-    c=>drawCharacter(c,32,68,3,{...cu,hair:st.id}))));
-   box.appendChild(g)});
-  box.appendChild(swatchRow("Warna rambut",HAIR_COLORS,cu.hairColor,c=>cu.hairColor=c));
-  const h=document.createElement("div");h.className="opt-title";h.textContent="Muka";box.appendChild(h);
-  const g=document.createElement("div");g.className="opt-grid";
-  EYES.forEach(e=>g.appendChild(optionBtn(e.name,cu.eyes===e.id,()=>cu.eyes=e.id,c=>drawCharacter(c,32,68,3,{...cu,eyes:e.id}))));
-  box.appendChild(g);
-  box.appendChild(swatchRow("Warna kulit",SKINS,cu.skin,c=>cu.skin=c));
+function beep(f,d=.12,type="square",g=.05,delay=0){if(S.muted)return;
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),gn=AC.createGain(),t=AC.currentTime+delay;
+ o.type=type;o.frequency.setValueAtTime(f,t);gn.gain.setValueAtTime(g,t);
+ gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(AC.destination);
+ o.start(t);o.stop(t+d+.02)}catch(e){}}
+function sfx(k){if(k==="click")beep(660,.06);
+ else if(k==="cast"){beep(320,.18,"sine",.06);beep(520,.2,"sine",.05,.08)}
+ else if(k==="splash"){beep(180,.16,"triangle",.09);beep(120,.2,"triangle",.07,.05)}
+ else if(k==="bite"){beep(880,.1);beep(1174,.14,"square",.06,.1)}
+ else if(k==="catch"){beep(523,.12);beep(659,.12,"square",.05,.1);beep(784,.2,"square",.06,.2)}
+ else if(k==="escape")beep(220,.3,"sawtooth",.04);
+ else if(k==="coin"){beep(988,.08);beep(1318,.16,"square",.05,.07)}
+ else if(k==="level"){beep(523,.14);beep(659,.14,"square",.05,.12);beep(784,.14,"square",.05,.24);beep(1046,.3,"square",.06,.36)}}
+
+/* ================= PIXEL SPRITES ================= */
+function pxRect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function shade(hex,f){if(hex[0]!=="#")return hex;const n=parseInt(hex.slice(1),16);
+ const r=clamp(((n>>16)&255)*f,0,255),g=clamp(((n>>8)&255)*f,0,255),b=clamp((n&255)*f,0,255);
+ return `rgb(${r|0},${g|0},${b|0})`}
+/* karakter per-pixel: 4 arah, walk cycle 4 frame, pose mancing */
+function drawPlayer(c,x,y,dir,frame,custom,pose){
+ const skin=custom.skin,shirt=SHIRTS[custom.shirt],pants=PANTS[custom.pants],hair=custom.hairColor;
+ const walking=frame>=0,f=walking?frame%4:0;
+ const bob=walking?[0,-1,0,-1][f]:(Math.sin(performance.now()/600)>0?0:-1);
+ const lean=pose==="reel"?1:0, top=y-22+bob, side=(dir==="left"||dir==="right");
+ pxRect(c,x-6,y-1,12,2,"rgba(20,10,10,.35)");pxRect(c,x-4,y+1,8,1,"rgba(20,10,10,.25)");
+ let l1=0,l2=0;
+ if(walking){if(f===1){l1=side?2:-1;l2=side?-2:1}else if(f===3){l1=side?-2:1;l2=side?2:-1}}
+ const legY=top+15;
+ if(side){const s=dir==="right"?1:-1;
+   pxRect(c,x-2+l1*s,legY,3,6-Math.abs(l1),shade(pants,.85));
+   pxRect(c,x-1+l2*s,legY,3,6-Math.abs(l2),pants);
+   pxRect(c,x-2+l1*s+(s>0?1:-1),y-2,4,2,"#3a2a1e");
+   pxRect(c,x-1+l2*s+(s>0?1:-1),y-2,4,2,"#3a2a1e");
  }else{
-  const h=document.createElement("div");h.className="opt-title";h.textContent="Kaos";box.appendChild(h);
-  const g=document.createElement("div");g.className="opt-grid";
-  SHIRTS.forEach((s,i)=>g.appendChild(optionBtn(s[0],cu.shirt===i,()=>cu.shirt=i,c=>drawCharacter(c,32,68,3,{...cu,shirt:i}))));
-  box.appendChild(g);
-  const h2=document.createElement("div");h2.className="opt-title";h2.textContent="Celana";box.appendChild(h2);
-  const g2=document.createElement("div");g2.className="opt-grid";
-  PANTS.forEach((s,i)=>g2.appendChild(optionBtn(s[0],cu.pants===i,()=>cu.pants=i,c=>drawCharacter(c,32,68,3,{...cu,pants:i}))));
-  box.appendChild(g2);
+   pxRect(c,x-4,legY+l1,3,7-Math.abs(l1),pants);
+   pxRect(c,x+1,legY+l2,3,7-Math.abs(l2),shade(pants,.88));
+   pxRect(c,x-4,legY+6+l1,4,2,"#3a2a1e");pxRect(c,x+1,legY+6+l2,4,2,"#3a2a1e");
  }
- $("nameInput").value=S.name;
- $("startBtn").textContent=S.started?"Lanjut main":"Mulai main";
+ pxRect(c,x-5+lean,top+8,10,8,shirt);
+ pxRect(c,x-5+lean,top+14,10,2,shade(shirt,.75));
+ pxRect(c,x-5+lean,top+8,10,1,shade(shirt,1.18));
+ if(dir==="down")pxRect(c,x-1+lean,top+10,2,4,shade(shirt,1.25));
+ const swing=walking?[0,2,0,-2][f]:0;
+ if(pose){const s=dir==="left"?-1:1;
+   pxRect(c,x+(side?3*s:-6)+lean,top+9,3,6,shade(shirt,.9));
+   pxRect(c,x+(side?3*s:-6)+lean,top+14,3,2,skin);
+   pxRect(c,x+(side?5*s:3)+lean,top+(pose==="cast"?5:8),3,5,shirt);
+   pxRect(c,x+(side?6*s:4)+lean,top+(pose==="cast"?4:12),3,2,skin);
+ }else if(side){const s=dir==="right"?1:-1;
+   pxRect(c,x-2+swing*s,top+9,3,6,shade(shirt,.88));
+   pxRect(c,x-2+swing*s,top+14,3,2,skin);
+ }else{
+   pxRect(c,x-8,top+9+swing,3,6,shade(shirt,.9));pxRect(c,x-8,top+14+swing,3,2,skin);
+   pxRect(c,x+5,top+9-swing,3,6,shirt);pxRect(c,x+5,top+14-swing,3,2,skin);
+ }
+ pxRect(c,x-4+lean,top,9,8,skin);
+ pxRect(c,x-4+lean,top+7,9,1,shade(skin,.82));
+ if(dir==="down"||side){const ex=side?(dir==="right"?2:-3):0;
+   if(custom.eyes==="sipit"){pxRect(c,x-3+ex+lean,top+4,2,1,"#241a14");if(!side)pxRect(c,x+2+lean,top+4,2,1,"#241a14")}
+   else if(custom.eyes==="bulat"){pxRect(c,x-3+ex+lean,top+3,2,3,"#241a14");if(!side)pxRect(c,x+2+lean,top+3,2,3,"#241a14");
+     pxRect(c,x-3+ex+lean,top+3,1,1,"#fff");if(!side)pxRect(c,x+2+lean,top+3,1,1,"#fff")}
+   else{pxRect(c,x-3+ex+lean,top+3,2,2,"#241a14");if(!side)pxRect(c,x+2+lean,top+3,2,2,"#241a14")}
+   if(dir==="down")pxRect(c,x-1+lean,top+6,3,1,shade(skin,.6));
+ }
+ const hs=custom.hair;
+ if(hs==="topi"){pxRect(c,x-7+lean,top+1,15,2,"#d9b96a");pxRect(c,x-4+lean,top-2,9,4,"#e8cc82");
+   pxRect(c,x-4+lean,top+1,9,1,"#b84a2b")}
+ else if(hs==="botak"){pxRect(c,x-4+lean,top,9,1,shade(skin,1.12))}
+ else{
+   pxRect(c,x-5+lean,top-1,11,3,hair);
+   if(dir!=="down")pxRect(c,x-5+lean,top+2,11,dir==="up"?6:3,hair);
+   else{pxRect(c,x-5+lean,top+2,2,3,hair);pxRect(c,x+4+lean,top+2,2,3,hair)}
+   if(hs==="jambul")pxRect(c,x-1+lean,top-4,4,3,hair);
+   if(hs==="panjang"){pxRect(c,x-6+lean,top+2,3,11,hair);pxRect(c,x+4+lean,top+2,3,11,shade(hair,.9))}
+   if(hs==="kuncir"){const s=dir==="left"?1:-1;pxRect(c,x+(side?5*s:3)+lean,top,3,9,hair);
+     pxRect(c,x+(side?5*s:3)+lean,top,3,2,"#b84a2b")}
+   pxRect(c,x-5+lean,top-1,11,1,shade(hair,1.35));
+ }
 }
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{creatorTab=t.dataset.tab;sfx.click();renderCreator()});
-setInterval(()=>{if(!$("creatorWrap").classList.contains("hidden")){const pc=$("preview").getContext("2d");pc.clearRect(0,0,190,230);drawCharacter(pc,95,212,8.2,S.custom,1,performance.now()/180)}},90);
-/* ---------- World ---------- */
-const WORLD={w:2400,h:1600}, POND={x:820,y:760,rx:350,ry:195}, ISLAND={x:300,y:170,w:1800,h:1260,r:240};
-const player={x:1240,y:930,dir:1,walk:0,moving:false};
-const cam={x:0,y:0};
-const trees=[];for(let i=0;i<170&&trees.length<92;i++){const x=rand(360,2040),y=rand(230,1370);
- const pondD=((x-POND.x)/POND.rx)**2+((y-POND.y)/POND.ry)**2;
- if(pondD<1.45||Math.hypot(x-1240,y-930)<170||Math.hypot(x-1620,y-470)<230||Math.hypot(x-610,y-1160)<210||Math.hypot(x-1780,y-1120)<220)continue;
- if(Math.hypot(x-1325,y-500)<190||Math.hypot(x-1450,y-700)<185||Math.hypot(x-1120,y-700)<130)continue;
- if(trees.some(t=>Math.hypot(x-t.x,y-t.y)<92))continue;
- trees.push({x,y,s:rand(.8,1.45),seed:hash(x,y)})}
-const cabins=[{x:1620,y:470,w:250,h:170,c:"#a9744f",roof:"#7c4a2d"},{x:610,y:1160,w:220,h:155,c:"#8a9a7b",roof:"#5f7355"},{x:1780,y:1120,w:230,h:160,c:"#b58a6a",roof:"#8a4a3a"}];
-const lamps=[[1120,650],[1450,850],[900,1080],[520,760],[1700,760],[1350,1220]].map(p=>({x:p[0],y:p[1]}));
-const NPC_DEFS=[
- ["Nara",12,"Pemandu Pulau",1120,700,"guide"],["Om Bimo",31,"Pemancing Ulung",1010,600,"fish"],
- ["Sinta",24,"Pemburu Rare",650,560,"fish"],["Raka",8,"Pendatang Baru",430,820,"fish"],
- ["Dewi",42,"Ratu Kolam",900,1010,"fish"],["Pak Jaka",57,"Legenda Dermaga",330,760,"fish"],
- ["Tania",16,"Kolektor Ikan",1480,980,"wander"],["Fajar",5,"Anak Pulau",1360,620,"wander"],
- ["Mbah Sari",73,"Penjaga Api Unggun",1530,780,"wander"]];
-const npcs=NPC_DEFS.map((d,i)=>({name:d[0],level:d[1],title:d[2],x:d[3],y:d[4],kind:d[5],homeX:d[3],homeY:d[4],
- tx:d[3],ty:d[4],wait:rand(0,3),walk:rand(0,9),dir:i%2?1:-1,bubble:"",bubbleT:rand(4,14),
- custom:{hair:HAIR_STYLES[i%8].id,hairColor:HAIR_COLORS[(i*2)%8],skin:SKINS[i%5],eyes:EYES[i%4].id,shirt:(i*3)%8,pants:i%5}}));
-const NPC_LINES=["Ikan di kolam lagi galak hari ini!","Umpan segar bikin beda, percaya deh.","Kemarin aku dapat ikan Rare!","Jaga zona hijau tetap kena ikan ya.","Laut lebih dalam, ikannya lebih gede.","Api unggunnya hangat banget.","Sudah isi koleksi ikanmu?","Tahan Tarik, lepas pelan-pelan."];
-function inPond(x,y,pad=0){return ((x-POND.x)/(POND.rx+pad))**2+((y-POND.y)/(POND.ry+pad))**2<1}
-function inIsland(x,y){const r=ISLAND.r,cx=clamp(x,ISLAND.x+r,ISLAND.x+ISLAND.w-r),cy=clamp(y,ISLAND.y+r,ISLAND.y+ISLAND.h-r);
- return Math.hypot(x-cx,y-cy)<=r}
-function onDock(x,y){return (x>1060&&x<1300&&y>725&&y<795)||(x>165&&x<385&&y>725&&y<800)}
-function isWater(x,y){return inPond(x,y)||!inIsland(x,y)}
-function walkable(x,y){
- if(onDock(x,y))return true;
- if(!inIsland(x,y)||inPond(x,y,-8))return false;
- for(const t of trees)if(Math.hypot(x-t.x,y-(t.y-8))<24*t.s)return false;
- for(const cb of cabins)if(x>cb.x-cb.w/2&&x<cb.x+cb.w/2&&y>cb.y-cb.h/2&&y<cb.y+cb.h/2+18)return false;
- if(Math.hypot(x-1450,y-700)<48)return false; // campfire
- if(Math.hypot(x-1330,y-560)<34)return false; // board
- return true}
-function nearestWater(){
- let best=null,bd=1e9;
- for(let a=0;a<Math.PI*2;a+=Math.PI/24)for(const d of[55,80,110,145,185]){
-  const x=player.x+Math.cos(a)*d,y=player.y+Math.sin(a)*d;
-  if(isWater(x,y)&&!onDock(x,y)){const score=d-Math.cos(a)*player.dir*22;if(score<bd){bd=score;best={x,y,d,habitat:inPond(x,y)?"Kolam":"Laut"}}}}
- return bd<210?best:null}
-const canvas=$("game"),ctx=canvas.getContext("2d");let VW=0,VH=0,DPR=1;
-function resize(){DPR=Math.min(devicePixelRatio||1,2);VW=innerWidth;VH=innerHeight;canvas.width=VW*DPR;canvas.height=VH*DPR}
-addEventListener("resize",resize);resize();
-function drawTree(c,x,y,s,seed){
- rect(c,x-5*s,y-28*s,10*s,30*s,"#6b4426");
- const cols=["#2f6b4f","#35805c","#2a5f46"];
- for(let i=0;i<3;i++){const w=(74-i*17)*s,top=y-(118-i*30)*s;c.fillStyle=cols[i];c.beginPath();
-  c.moveTo(x-w/2,y-(28+i*27)*s);c.lineTo(x,top);c.lineTo(x+w/2,y-(28+i*27)*s);c.closePath();c.fill();
-  c.fillStyle="rgba(255,255,255,.9)";c.beginPath();c.moveTo(x-w*.22,top+24*s);c.lineTo(x,top);c.lineTo(x+w*.22,top+24*s);
-  c.lineTo(x+w*.08,top+18*s);c.lineTo(x,top+26*s);c.lineTo(x-w*.08,top+18*s);c.closePath();c.fill()}
- if(seed>.72){c.fillStyle="#e11d63";[[0,-88],[-16,-58],[15,-48]].forEach(p=>{c.beginPath();c.arc(x+p[0]*s,y+p[1]*s,4*s,0,7);c.fill()})}}
-function drawCabin(c,cb){
- rect(c,cb.x-cb.w/2,cb.y-cb.h/2+35,cb.w,cb.h-35,cb.c);
- for(let i=0;i<5;i++)rect(c,cb.x-cb.w/2,cb.y-cb.h/2+55+i*24,cb.w,3,"rgba(0,0,0,.14)");
- c.fillStyle=cb.roof;c.beginPath();c.moveTo(cb.x-cb.w/2-24,cb.y-cb.h/2+42);c.lineTo(cb.x,cb.y-cb.h/2-52);c.lineTo(cb.x+cb.w/2+24,cb.y-cb.h/2+42);c.closePath();c.fill();
- c.fillStyle="#fff";c.beginPath();c.moveTo(cb.x-cb.w/2-24,cb.y-cb.h/2+42);c.lineTo(cb.x,cb.y-cb.h/2-52);c.lineTo(cb.x+cb.w/2+24,cb.y-cb.h/2+42);
- c.lineTo(cb.x+cb.w/2-8,cb.y-cb.h/2+42);c.lineTo(cb.x,cb.y-cb.h/2-30);c.lineTo(cb.x-cb.w/2+8,cb.y-cb.h/2+42);c.closePath();c.fill();
- rect(c,cb.x-27,cb.y+8,54,78,"#5b3a22");rect(c,cb.x+14,cb.y+42,7,7,"#ffd94d");
- rect(c,cb.x-cb.w/2+28,cb.y-8,48,44,"#ffe9a8");rect(c,cb.x+cb.w/2-76,cb.y-8,48,44,"#ffe9a8");
- c.strokeStyle="#5b3a22";c.lineWidth=5;c.strokeRect(cb.x-cb.w/2+28,cb.y-8,48,44);c.strokeRect(cb.x+cb.w/2-76,cb.y-8,48,44);
- rect(c,cb.x+cb.w/2-58,cb.y-cb.h/2-64,30,58,"#8a8f96");
- const t=performance.now()/700;for(let i=0;i<3;i++){c.fillStyle=`rgba(255,255,255,${.55-i*.14})`;c.beginPath();
-  c.arc(cb.x+cb.w/2-42+Math.sin(t+i)*7,cb.y-cb.h/2-78-i*24,12+i*6,0,7);c.fill()}}
-function drawWorld(now){
- ctx.setTransform(DPR,0,0,DPR,0,0);
- const zoom=VW<700?.72:1;ctx.scale(zoom,zoom);
- const viewW=VW/zoom,viewH=VH/zoom;
- cam.x=clamp(player.x-viewW/2,0,Math.max(0,WORLD.w-viewW));cam.y=clamp(player.y-viewH/2,0,Math.max(0,WORLD.h-viewH));
- // sea
- const sea=ctx.createLinearGradient(0,0,0,viewH);sea.addColorStop(0,"#57b7dd");sea.addColorStop(1,"#2f8fc4");
- ctx.fillStyle=sea;ctx.fillRect(0,0,viewW,viewH);
- ctx.save();ctx.translate(-cam.x,-cam.y);
- ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=3;
- for(let i=0;i<90;i++){const x=hash(i,7)*WORLD.w,y=hash(i,13)*WORLD.h;if(inIsland(x,y))continue;
-  const wob=Math.sin(now/600+i)*8;ctx.beginPath();ctx.arc(x+wob,y,18+hash(i,3)*22,.15*Math.PI,.85*Math.PI);ctx.stroke()}
- // island snow
- ctx.fillStyle="#f4f8fb";ctx.beginPath();ctx.roundRect(ISLAND.x,ISLAND.y,ISLAND.w,ISLAND.h,ISLAND.r);ctx.fill();
- ctx.strokeStyle="#d9e8f2";ctx.lineWidth=18;ctx.stroke();
- for(let gx=340;gx<2080;gx+=72)for(let gy=210;gy<1400;gy+=72){
-  if(!inIsland(gx,gy)||inPond(gx,gy,10))continue;
-  if(hash(gx,gy)>.45){ctx.fillStyle=hash(gx,gy)>.8?"#ffffff":"#e8f1f7";ctx.beginPath();ctx.ellipse(gx+hash(gy,gx)*30,gy+hash(gx,gy)*24,22,9,0,0,7);ctx.fill()}
-  if(hash(gx+9,gy)>.93){ctx.fillStyle="#fff";ctx.font="15px sans-serif";ctx.fillText("✦",gx,gy)}}
- // paths
- ctx.lineCap="round";ctx.lineJoin="round";
- const path=(pts,w,col)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>ctx.lineTo(p[0],p[1]));ctx.stroke()};
- path([[360,765],[760,900],[1240,930],[1450,760],[1620,600]],74,"#e3d3ae");
- path([[1240,930],[1450,1120],[1780,1180]],62,"#e3d3ae");path([[900,930],[760,1120],[640,1240]],58,"#e8dab8");
- path([[360,765],[760,900],[1240,930],[1450,760],[1620,600]],52,"#efe0bd");
- for(let i=0;i<70;i++){const x=380+hash(i,31)*1650,y=560+hash(i,37)*760;ctx.fillStyle="rgba(160,130,90,.35)";ctx.beginPath();ctx.ellipse(x,y,9,5,hash(i,1)*3,0,7);ctx.fill()}
- // pond
- const pg=ctx.createRadialGradient(POND.x-90,POND.y-60,60,POND.x,POND.y,POND.rx);
- pg.addColorStop(0,"#7fd4ea");pg.addColorStop(.65,"#3da9cf");pg.addColorStop(1,"#247fae");
- ctx.fillStyle=pg;ctx.beginPath();ctx.ellipse(POND.x,POND.y,POND.rx,POND.ry,0,0,7);ctx.fill();
- ctx.strokeStyle="#fff";ctx.lineWidth=10;ctx.stroke();ctx.strokeStyle="rgba(160,210,235,.8)";ctx.lineWidth=4;ctx.stroke();
- ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=3;
- for(let i=0;i<22;i++){const a=hash(i,41)*6.28,r=Math.sqrt(hash(i,43))*.82,x=POND.x+Math.cos(a)*POND.rx*r,y=POND.y+Math.sin(a)*POND.ry*r;
-  ctx.beginPath();ctx.arc(x+Math.sin(now/700+i)*6,y,14+hash(i,5)*18,.15*Math.PI,.85*Math.PI);ctx.stroke()}
- // ice patches + lily
- ctx.fillStyle="rgba(255,255,255,.75)";[[620,690,90,28],[1010,850,110,30],[760,900,70,22]].forEach(p=>{ctx.beginPath();ctx.ellipse(p[0],p[1],p[2],p[3],-.2,0,7);ctx.fill()});
- // docks
- const dock=(x,y,w,h)=>{rect(ctx,x,y,w,h,"#a9744f");for(let i=0;i<w;i+=34)rect(ctx,x+i,y,4,h,"rgba(0,0,0,.2)");
-  rect(ctx,x,y,w,7,"#c58d5d");[[x+12,y+8],[x+w-18,y+8],[x+12,y+h-16],[x+w-18,y+h-16]].forEach(p=>{ctx.fillStyle="#6b4426";ctx.beginPath();ctx.arc(p[0],p[1],8,0,7);ctx.fill()})};
- dock(1060,725,240,70);dock(165,725,220,75);
- cabins.forEach(cb=>drawCabin(ctx,cb));
- // board
- rect(ctx,1318,500,14,72,"#6b4426");rect(ctx,1248,438,154,78,"#a9744f");rect(ctx,1258,448,134,58,"#fff3d6");
- ctx.fillStyle="#5b4020";ctx.font="900 19px sans-serif";ctx.textAlign="center";ctx.fillText("PERHATIAN",1325,472);
- ctx.font="700 13px sans-serif";ctx.fillText("Mancing santai,",1325,493);ctx.fillText("ikan besar menanti!",1325,510);ctx.textAlign="left";
- // campfire
- const fx=1450,fy=700;ctx.fillStyle="#9aa3ab";for(let i=0;i<9;i++){const a=i/9*6.28;ctx.beginPath();ctx.arc(fx+Math.cos(a)*42,fy+Math.sin(a)*22,11,0,7);ctx.fill()}
- rect(ctx,fx-34,fy+4,68,12,"#6b4426");rect(ctx,fx-28,fy-8,56,11,"#7c4a2d");
- for(let i=0;i<3;i++){const fh=42+Math.sin(now/130+i*2)*9-i*9;ctx.fillStyle=["#ff7a45","#ffb020","#ffe066"][i];
-  ctx.beginPath();ctx.moveTo(fx-20+i*8,fy+2);ctx.quadraticCurveTo(fx,fy-fh,fx+20-i*8,fy+2);ctx.closePath();ctx.fill()}
- // snowman + crates + lamps
- ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(1180,1120,34,0,7);ctx.arc(1180,1068,24,0,7);ctx.fill();
- rect(ctx,1162,1038,36,9,"#2e3440");rect(ctx,1170,1012,20,28,"#2e3440");
- ctx.fillStyle="#20303c";ctx.beginPath();ctx.arc(1172,1064,3,0,7);ctx.arc(1188,1064,3,0,7);ctx.fill();
- ctx.fillStyle="#ff7a45";ctx.beginPath();ctx.moveTo(1180,1070);ctx.lineTo(1202,1075);ctx.lineTo(1180,1079);ctx.fill();
- [[1520,900],[1562,918],[700,1010]].forEach(p=>{rect(ctx,p[0],p[1],42,42,"#b58255");ctx.strokeStyle="#7c4a2d";ctx.lineWidth=4;ctx.strokeRect(p[0],p[1],42,42);
-  ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+42,p[1]+42);ctx.moveTo(p[0]+42,p[1]);ctx.lineTo(p[0],p[1]+42);ctx.stroke()});
- lamps.forEach(l=>{rect(ctx,l.x-3,l.y-58,6,62,"#4a3a28");const g=ctx.createRadialGradient(l.x,l.y-66,2,l.x,l.y-66,42);
-  g.addColorStop(0,"rgba(255,220,120,.95)");g.addColorStop(1,"rgba(255,220,120,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(l.x,l.y-66,42,0,7);ctx.fill();
-  rect(ctx,l.x-9,l.y-76,18,20,"#ffd94d");ctx.strokeStyle="#4a3a28";ctx.lineWidth=3;ctx.strokeRect(l.x-9,l.y-76,18,20)});
- // falling snow
- ctx.fillStyle="rgba(255,255,255,.9)";
- for(let i=0;i<110;i++){const x=(hash(i,51)*WORLD.w+now/28*(1+hash(i,2)))%WORLD.w,y=(hash(i,53)*WORLD.h+now/16*(1+hash(i,4)))%WORLD.h;
-  ctx.beginPath();ctx.arc(x,y,1.6+hash(i,6)*2.4,0,7);ctx.fill()}
- // depth-sorted trees + characters
- const drawables=[];
- trees.forEach(t=>drawables.push({y:t.y,f:()=>drawTree(ctx,t.x,t.y,t.s,t.seed)}));
- npcs.forEach(n=>drawables.push({y:n.y,f:()=>drawNPC(n,now)}));
- drawables.push({y:player.y,f:()=>drawPlayer(now)});
- drawables.sort((a,b)=>a.y-b.y).forEach(d=>d.f());
- drawFishing(now);
- ctx.restore();
+/* ikan: sprite pixel unik per spesies 56x28, digambar per pixel */
+const fishCache={};
+function fishCanvas(sp){
+ if(fishCache[sp.id])return fishCache[sp.id];
+ const cv=document.createElement("canvas");cv.width=56;cv.height=28;
+ const c=cv.getContext("2d");const[body,belly,fin,accent]=sp.colors;
+ const long=sp.shape==="long"||sp.shape==="eel",flat=sp.shape==="flat";
+ const x0=long?7:13,x1=50,cy=14,len=x1-x0;
+ const maxH=flat?11:sp.shape==="round"?10:sp.shape==="slim"?6:sp.shape==="arrow"?7:8;
+ for(let x=x0;x<x1;x++){const t=(x-x0)/len;
+  let prof=Math.sin(Math.PI*Math.pow(t,.75));
+  if(sp.shape==="eel")prof=.45+.4*Math.sin(Math.PI*t);
+  if(sp.shape==="cat")prof=t<.3?1:.55+.45*Math.sin(Math.PI*(t-.3)/.7);
+  const h=Math.max(1,Math.round(maxH*prof));
+  for(let y=-h;y<=h;y++){let col=y>h*.35?belly:body;
+   if(y===-h)col=shade(body,.7);
+   if(sp.pattern==="stripes"&&((x/4)|0)%2===0&&y<=h*.35)col=shade(body,.72);
+   if(sp.pattern==="band"&&Math.abs(t-.45)<.07)col=accent;
+   if(sp.pattern==="spots"&&hash(x*3,y*7+sp.id.length)>.86&&y<=h*.4)col=accent;
+   if(sp.pattern==="patch"&&hash((x/6)|0,((y+14)/5)|0+sp.id.length)>.62)col=accent;
+   if(sp.pattern==="glow"&&hash(x,y+sp.id.length)>.9)col=accent;
+   pxRect(c,x,cy+y,1,1,col)}}
+ const tailH=flat?9:sp.shape==="eel"?4:8;
+ for(let i=1;i<10;i++){const hh=Math.round(tailH*(i/10));
+  for(let y=-hh;y<=hh;y++){if(sp.shape!=="eel"&&Math.abs(y)<hh*.35&&i>5)continue;
+   pxRect(c,x0-i,cy+y,1,1,i>7?shade(fin,.8):fin)}}
+ for(let i=0;i<12;i++){const hh=Math.round((flat?5:4)*Math.sin(Math.PI*i/12));
+  if(hh>0)pxRect(c,x0+10+i,cy-maxH+2-hh,1,hh,fin)}
+ for(let i=0;i<6;i++)pxRect(c,x1-13+i,cy+2+i,2,2,fin);
+ if(sp.shape==="cat")for(let i=0;i<5;i++){
+   pxRect(c,x1+i,cy+2+(i>>2),1,1,accent);pxRect(c,x1+i,cy-3-(i>>2),1,1,accent)}
+ if(sp.shape==="koi")for(let i=0;i<7;i++)pxRect(c,x0+4+i,cy-3+(i>>1),2,2,accent);
+ pxRect(c,x1-6,cy-3,3,3,"#fff");pxRect(c,x1-5,cy-2,2,2,"#16121a");
+ for(let y=-5;y<=5;y++)pxRect(c,x1-10+Math.round(Math.abs(y)/3),cy+y,1,1,shade(body,.65));
+ pxRect(c,x1-2,cy+2,2,1,shade(body,.55));
+ fishCache[sp.id]=cv;return cv;
 }
-function nameTag(x,y,name,level,title,color="#fff"){
- ctx.font="900 15px sans-serif";const label=`${name} · Lv${level}`,w=ctx.measureText(label).width+18;
- ctx.fillStyle="rgba(35,55,75,.55)";ctx.beginPath();ctx.roundRect(x-w/2,y-92,w,24,12);ctx.fill();
- ctx.fillStyle=color;ctx.textAlign="center";ctx.fillText(label,x,y-75);
- ctx.font="800 11px sans-serif";ctx.fillStyle="#ffe9ad";ctx.fillText(title,x,y-94);ctx.textAlign="left"}
-function drawNPC(n,now){
- const fishing=n.kind==="fish";
- drawCharacter(ctx,n.x,n.y,2.55,n.custom,n.dir,fishing?0:n.walk,fishing);
- if(fishing){const bx=n.x+n.dir*78,by=n.y+26+Math.sin(now/500+n.walk)*3;
-  ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.6;ctx.beginPath();
-  ctx.moveTo(n.x+n.dir*58,n.y-43);ctx.quadraticCurveTo(n.x+n.dir*72,n.y-18,bx,by);ctx.stroke();
-  ctx.fillStyle="#ff5b45";ctx.beginPath();ctx.arc(bx,by,5,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(bx,by-3,3.4,0,7);ctx.fill()}
- nameTag(n.x,n.y,n.name,n.level,n.title,n.name==="Nara"?"#ffe066":"#fff");
- if(n.bubble){ctx.font="750 13px sans-serif";const w=Math.min(230,ctx.measureText(n.bubble).width+24);
-  ctx.fillStyle="rgba(255,248,230,.96)";ctx.beginPath();ctx.roundRect(n.x-w/2,n.y-142,w,34,14);ctx.fill();
-  ctx.fillStyle="#5b4020";ctx.textAlign="center";ctx.fillText(n.bubble,n.x,n.y-120, w-14);ctx.textAlign="left"}}
-function drawPlayer(now){
- drawCharacter(ctx,player.x,player.y,2.7,S.custom,player.dir,player.walk,fish.state!=="idle");
- nameTag(player.x,player.y,S.name,S.level,titleFor(S.level),"#b8ffb0")}
-function titleFor(lv){return lv>=30?"Legenda Pulau":lv>=20?"Master Pancing":lv>=12?"Pawang Kolam":lv>=6?"Penangkap Ikan":lv>=3?"Pemancing Pemula":"Pendatang Baru"}
-/* ---------- Fishing ---------- */
-const fish={state:"idle",charge:0,chargeDir:1,bobber:null,wait:0,biteWindow:0,habitat:"Kolam",power:0,
- mini:null,holding:false,castT:0,from:null,to:null};
-let toastTimer=null;
-function toast(msg,ms=2400){const t=$("toast");t.textContent=msg;t.classList.remove("hidden");
- clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add("hidden"),ms)}
-function xpNeed(lv){return 40+lv*25}
-function gainXp(amount){S.xp+=amount;while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;sfx.level();
-  toast(`🎉 Naik level ${S.level}! Gelar: ${titleFor(S.level)}`,3400);confetti(50)}}
-function updateHUD(){
- $("profileName").textContent=S.name;$("titleLine").textContent="🏝 "+titleFor(S.level);
- $("levelLine").textContent=`Lv ${S.level} · ${S.xp}/${xpNeed(S.level)} XP`;
+function fishImg(sp){return fishCanvas(sp).toDataURL()}
+const ICONS={
+ bag:["....######....","...#......#...","..##########..","..#........#..","..#.######.#..","..#.#....#.#..","..#.######.#..","..#........#..","..##########.."],
+ book:["..##########..","..#...##...#..","..#..####..#..","..#...##...#..","..##########..","..#........#..","..#.######.#..","..#........#..","..##########.."],
+ shop:["...########...","..##########..","..#.#.#.#.#.#.","...########...","...#......#...","...#.####.#...","...#.#..#.#...","...#.####.#...","...########..."],
+ help:["....######....","...##....##...","...#......#...",".......##.....","......##......","......#.......","..............","......##......","......##......"],
+ gear:["......##......","..#...##...#..","...#######....","....#####.....",".###########..","....#####.....","...#######....","..#...##...#..","......##......"]};
+function drawIcon(cv,name,col){const c=cv.getContext("2d");c.clearRect(0,0,16,16);
+ ICONS[name].forEach((r,y)=>{[...r].forEach((ch,x)=>{if(ch==="#")pxRect(c,x+1,y+3,1,1,col)})})}
+
+/* ================= MAP: danau senja rancangan sendiri ================= */
+const T=16,MW=96,MH=64;
+/* tile: 0 rumput 1 rumput gelap 2 bunga 3 pasir 4 danau 5 danau dalam 6 sungai 7 muara
+         8 tebing 9 jalan tanah 10 dermaga 11 jembatan 12 tanah pondok */
+const map=new Uint8Array(MW*MH), trees=[], rocks=[], reeds=[], lilies=[], tufts=[];
+const tileAt=(tx,ty)=>(tx<0||ty<0||tx>=MW||ty>=MH)?8:map[ty*MW+tx];
+const isWater=t=>t>=4&&t<=7;
+function genMap(){
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+  let t=hash(x,y)>.5?0:1;
+  if(y<5+Math.round(hash(x,3)*3)||x<3+Math.round(hash(7,y)*2))t=8; /* tebing utara & barat */
+  /* danau organik: tiga gumpalan menyatu */
+  const lake=(cx,cy,rx,ry)=>{const dx=(x-cx)/rx,dy=(y-cy)/ry;
+    return dx*dx+dy*dy+ (hash(x>>1,y>>1)-.5)*.35<1};
+  if(lake(34,29,19,13)||lake(22,22,10,8)||lake(46,37,11,8))t=4;
+  if(lake(34,29,12,8))t=5;
+  /* pulau kecil di tengah danau */
+  const ix=(x-34)/4.2,iy=(y-28)/3; if(ix*ix+iy*iy<1)t=hash(x,y)>.4?0:2;
+  /* sungai berkelok ke timur, melebar jadi muara */
+  const riverY=40+Math.round(Math.sin((x-50)/9)*4+(x-50)*.08);
+  if(x>=50&&Math.abs(y-riverY)<=(x>80?4:2))t=x>80?7:6;
+  if(x>=88&&Math.abs(y-riverY)<=6)t=7;
+  /* ladang bunga selatan */
+  if(y>50&&x>18&&x<44&&hash(x,y)>.45)t=2;
+  map[y*MW+x]=t;
+ }
+ /* pasir di tepi air */
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=tileAt(x,y);
+  if(!isWater(t)&&t!==8&&(isWater(tileAt(x+1,y))||isWater(tileAt(x-1,y))||isWater(tileAt(x,y+1))||isWater(tileAt(x,y-1))))
+   if(t!==2||hash(x,y)>.5)map[y*MW+x]=3;}
+ /* pondok kecil barat daya + tanahnya */
+ for(let y=44;y<49;y++)for(let x=10;x<17;x++)map[y*MW+x]=12;
+ /* jalan tanah: pondok -> dermaga -> ladang -> jembatan sungai */
+ const path=(x0,y0,x1,y1)=>{let x=x0,y=y0;while(x!==x1||y!==y1){
+   if(!isWater(tileAt(x,y)))map[y*MW+x]=9;
+   if(x!==x1)x+=Math.sign(x1-x);else y+=Math.sign(y1-y)}};
+ path(16,46,30,46);path(30,46,30,43);path(16,48,28,54);path(30,46,52,46);
+ path(52,46,66,46);path(66,46,66,44);
+ /* dermaga kayu menjorok ke danau dari selatan */
+ for(let y=38;y<44;y++){map[y*MW+30]=10;map[y*MW+31]=10}
+ /* jembatan di atas sungai */
+ const by=40+Math.round(Math.sin((66-50)/9)*4+(66-50)*.08);
+ for(let y=by-3;y<=by+3;y++){map[y*MW+66]=11;map[y*MW+67]=11}
+ /* pohon, batu, alang-alang, teratai, rumput liar */
+ for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){const t=tileAt(x,y),h=hash(x*31+7,y*17+3),forest=(x>56&&y<32)||(x<15&&y>28&&y<42)||(y>52&&x>46);
+  if((t===0||t===1)&&h>(forest?.76:.9)&&!(x>8&&x<19&&y>42&&y<51))trees.push({x,y,k:h>.95?1:0});
+  else if((t===0||t===1||t===3)&&h<.018)rocks.push({x,y});
+  else if(t===3&&h>.55)reeds.push({x,y});
+  else if((t===4||t===6)&&h>.93)lilies.push({x,y});
+  else if((t===0||t===1||t===2)&&h>.6)tufts.push({x,y});}
+ trees.push({x:34,y:27,k:1}); /* pohon besar di pulau */
+}
+genMap();
+const treeSet=new Set(trees.map(t=>t.x+","+t.y));
+function solidAt(px,py){const tx=Math.floor(px/T),ty=Math.floor(py/T),t=tileAt(tx,ty);
+ if(isWater(t)||t===8)return true;
+ if(treeSet.has(tx+","+ty))return true;
+ if(tx>=11&&tx<=15&&ty>=44&&ty<=47)return true; /* pondok */
+ return false}
+
+/* ================= GAME STATE ================= */
+const cv=$("game"),ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=false;
+const player={x:17.5*T,y:46.5*T,dir:"right",frame:-1,frameT:0,moving:false};
+let state="explore"; /* explore|charge|castFly|wait|bite|reel|jump|card */
+let cam={x:0,y:0}, keys={}, joyVec={x:0,y:0}, actionHeld=false;
+let charge=0,chargeDir=1,bobber=null,flyT=0,waitT=0,biteT=0,spot="danau";
+let reel=null,caught=null,jumpT=0,particles=[],fireflies=[];
+for(let i=0;i<36;i++)fireflies.push({x:Math.random()*MW*T,y:Math.random()*MH*T,p:Math.random()*9});
+const DIRV={down:[0,1],up:[0,-1],left:[-1,0],right:[1,0]};
+function nearestWater(){const[dx,dy]=DIRV[player.dir];
+ for(let d=14;d<=30;d+=8){const tx=Math.floor((player.x+dx*d)/T),ty=Math.floor((player.y+dy*d)/T);
+  const t=tileAt(tx,ty);if(isWater(t))return t===6?"sungai":t===7?"muara":"danau"}
+ for(const[dx2,dy2]of[[1,0],[-1,0],[0,1],[0,-1]]){
+  const t=tileAt(Math.floor(player.x/T)+dx2,Math.floor(player.y/T)+dy2);
+  if(isWater(t))return t===6?"sungai":t===7?"muara":"danau"}
+ return null}
+function toast(msg){const el=$("toast");el.textContent=msg;el.style.opacity=1;
+ clearTimeout(toast._t);toast._t=setTimeout(()=>el.style.opacity=0,2600)}
+function setHint(m){if($("hint").textContent!==m)$("hint").textContent=m}
+function updateHud(){$("pName").textContent=S.name;
+ $("pTitle").textContent="Lv"+S.level+" · "+titleOf(S.level);
  $("xpfill").style.width=clamp(S.xp/xpNeed(S.level)*100,0,100)+"%";
- $("coinVal").textContent=fmt(S.coins);$("baitVal").textContent=S.bait;$("baitSlotVal").textContent="×"+S.bait;
- $("fishCount").textContent=S.inventory.length+" ikan";$("rodName").textContent=RODS[S.rod].name;
- $("soundBtn").textContent=S.muted?"🔇":"🔊";
- const ac=$("avatar").getContext("2d");ac.clearRect(0,0,64,64);drawCharacter(ac,32,62,2.7,S.custom,1,0);
- const near=nearestWater();
- const btn=$("fishBtn");
- if(fish.state==="idle"){btn.disabled=!near;$("fishLabel").textContent=near?"Mancing":"Ke air dulu";btn.classList.toggle("pulse",!!near&&!S.tutorialDone)}
- else if(fish.state==="charging"){$("fishLabel").textContent="Lepas!";btn.disabled=false;btn.classList.remove("pulse")}
- else if(fish.state==="waiting"){$("fishLabel").textContent="Menunggu…";btn.disabled=true}
- else if(fish.state==="bite"){$("fishLabel").textContent="Tarik!";btn.disabled=false;btn.classList.add("pulse")}
- else if(fish.state==="mini"){$("fishLabel").textContent="Tarik";btn.disabled=false;btn.classList.remove("pulse")}
- else{$("fishLabel").textContent="…";btn.disabled=true}
-}
-function fishPress(){
- if($("creatorWrap").classList.contains("hidden")===false)return;
- if(!$("modalWrap").classList.contains("hidden")||!$("catchWrap").classList.contains("hidden"))return;
- fish.holding=true;
- if(fish.state==="idle"){
-  const near=nearestWater();if(!near){toast("Dekati kolam atau laut dulu ya.");return}
-  fish.state="charging";fish.charge=0;fish.chargeDir=1;fish.habitat=near.habitat;fish.target=near;
-  $("chargeWrap").classList.remove("hidden");advanceTutorial("castStart");
- }else if(fish.state==="bite"){startMini()}
- updateHUD()}
-function fishRelease(){
- fish.holding=false;
- if(fish.state==="charging"){
-  fish.power=fish.charge;$("chargeWrap").classList.add("hidden");
-  const t=fish.target||nearestWater();if(!t){fish.state="idle";return}
-  const dist=55+fish.power*1.55*RODS[S.rod].power;
-  let bx=player.x+(t.x-player.x)/Math.max(1,Math.hypot(t.x-player.x,t.y-player.y))*dist;
-  let by=player.y+(t.y-player.y)/Math.max(1,Math.hypot(t.x-player.x,t.y-player.y))*dist;
-  if(!isWater(bx,by)||onDock(bx,by)){bx=t.x;by=t.y}
-  fish.from={x:player.x+player.dir*30,y:player.y-52};fish.to={x:bx,y:by};fish.castT=0;fish.state="casting";
-  fish.habitat=inPond(bx,by)?"Kolam":"Laut";
-  if(S.bait>0)S.bait--;save();sfx.cast();advanceTutorial("cast");
- }
- updateHUD()}
-function pickSpecies(){
- const pool=SPECIES.filter(s=>s.habitat===fish.habitat);
- const bonus=1+fish.power/220+S.level*.008+(S.bait>0?.06:0);
- let total=0;const weights=pool.map(s=>{let w=RARITY[s.rarity].weight;
-  if(s.rarity!=="Common"&&s.rarity!=="Uncommon")w*=bonus;total+=w;return w});
+ $("coins").textContent="◆ "+fmt(S.coins)+" · umpan "+S.bait}
+
+/* ================= FISHING ================= */
+function rollFish(habitat){
+ const pool=FISH.filter(f=>f.habitat===habitat);
+ const baitBonus=S.bait>0?1:0.55;
+ let total=0;const weights=pool.map(f=>{let w=RAR[f.rarity].w;
+  if(RAR[f.rarity].diff>=2)w*=baitBonus;total+=w;return w});
  let r=Math.random()*total;
  for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0)return pool[i]}
  return pool[0]}
-function startMini(){
- const sp=pickSpecies(),diff=RARITY[sp.rarity].diff;
- fish.mini={species:sp,y:rand(25,75),vy:0,target:rand(15,85),retarget:0,
-  zoneY:42,zoneH:clamp(27*RODS[S.rod].zone/diff,11,30),progress:38,speed:diff};
- fish.state="mini";$("mini").classList.remove("hidden");sfx.bite();advanceTutorial("mini");updateHUD()}
-function endFishing(msg){
- fish.state="idle";fish.bobber=null;fish.mini=null;$("mini").classList.add("hidden");$("chargeWrap").classList.add("hidden");
- if(msg)toast(msg);updateHUD()}
-function catchFish(){
- const sp=fish.mini.species;
- const t=Math.pow(Math.random(),1.7),weight=sp.minW+(sp.maxW-sp.minW)*t;
- const length=Math.max(3,Math.cbrt(weight)*22*rand(.9,1.12));
- const value=Math.max(2,Math.round(sp.value*(0.55+weight/sp.maxW*1.15)*rand(.9,1.15)));
- const isNew=!S.dex[sp.id];
- const item={species:sp.id,weight:+weight.toFixed(weight<1?3:2),length:+length.toFixed(1),value,at:Date.now()};
- S.inventory.push(item);S.dex[sp.id]=(S.dex[sp.id]||0)+1;
- const xp=Math.round(6+RARITY[sp.rarity].diff*7+Math.min(30,weight));
- gainXp(xp);save();sfx.catch();
- if(["Rare","Epic","Legendary","Secret"].includes(sp.rarity))confetti(sp.rarity==="Secret"?130:75);
- // card
- $("catchRarity").textContent=`${sp.rarity} · ${RARITY[sp.rarity].odds}`;
- $("catchRarity").style.color=RARITY[sp.rarity].color;
- const fc=$("catchFish").getContext("2d");fc.clearRect(0,0,380,240);drawFish(fc,190,120,300,sp);
- $("catchName").textContent=sp.name;
- $("catchWeight").textContent=weight<1?`${Math.round(weight*1000)} gr (${length.toFixed(1).replace(".",",")} cm)`
-  :`${weight.toFixed(weight<10?2:1).replace(".",",")} kg (${Math.round(length)} cm)`;
- $("catchChips").innerHTML=`<span class="chip">${sp.habitat==="Kolam"?"🟢":"🌊"} ${sp.habitat}</span>`+
-  (isNew?`<span class="chip">✨ Spesies baru!</span>`:`<span class="chip">Sudah dapat ${S.dex[sp.id]}×</span>`)+
-  `<span class="chip">Nilai ◆ ${fmt(value)}</span>`;
- $("catchXp").textContent=`Lv ${S.level} · XP +${xp}`;
- $("catchWrap").classList.remove("hidden");
- endFishing();advanceTutorial("catch");updateHUD()}
-function confetti(n=70){
- const colors=["#1590e8","#35c759","#ffd94d","#ff7a45","#e58bb1","#8b5cf6"];
- for(let i=0;i<n;i++){const d=document.createElement("div");d.className="confetti";d.style.background=choice(colors);
-  d.style.left=rand(15,85)+"vw";d.style.top="-20px";document.body.appendChild(d);
-  d.animate([{transform:"translateY(0) rotate(0)",opacity:1},
-   {transform:`translateY(${rand(45,90)}vh) translateX(${rand(-140,140)}px) rotate(${rand(360,900)}deg)`,opacity:0}],
-   {duration:rand(1300,2400),easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>d.remove()}}
-function updateFishing(dt){
- if(fish.state==="charging"){
-  fish.charge+=fish.chargeDir*dt*95;if(fish.charge>=100){fish.charge=100;fish.chargeDir=-1}
-  if(fish.charge<=0){fish.charge=0;fish.chargeDir=1}
-  $("chargeFill").style.width=fish.charge+"%";
- }else if(fish.state==="casting"){
-  fish.castT+=dt*1.7;
-  if(fish.castT>=1){fish.bobber={...fish.to};fish.state="waiting";
-   fish.wait=rand(1.6,5.2)/(S.bait>0?1.25:1);sfx.splash();updateHUD()}
- }else if(fish.state==="waiting"){
-  fish.wait-=dt;if(fish.wait<=0){fish.state="bite";fish.biteWindow=1.7;sfx.bite();toast("❗ Ikan nyangkut — tekan Tarik!",1100);updateHUD()}
- }else if(fish.state==="bite"){
-  fish.biteWindow-=dt;if(fish.biteWindow<=0){sfx.escape();endFishing("Ikannya kabur… coba lagi!")}
- }else if(fish.state==="mini"){
-  const m=fish.mini;m.retarget-=dt;
-  if(m.retarget<=0){m.target=rand(8,92);m.retarget=rand(.55,1.25)/m.speed}
-  const accel=(m.target-m.y)*2.4*m.speed;m.vy+=accel*dt;m.vy*=Math.pow(.12,dt);m.y=clamp(m.y+m.vy*dt*3.2,3,97);
-  if(m.y<=4||m.y>=96)m.vy*=-.55;
-  m.zoneY=clamp(m.zoneY+(fish.holding?-62:42)*dt,0,100-m.zoneH);
-  const inZone=m.y>=m.zoneY&&m.y<=m.zoneY+m.zoneH;
-  m.progress=clamp(m.progress+(inZone?17:-13)*dt,0,100);
-  const trackH=$("track").clientHeight;
-  $("zone").style.top=(m.zoneY/100*trackH)+"px";$("zone").style.height=(m.zoneH/100*trackH)+"px";
-  $("zone").style.background=inZone?"rgba(105,230,120,.9)":"rgba(255,190,80,.65)";
-  $("miniFish").style.top=(m.y/100*trackH)+"px";
-  $("meterFill").style.height=m.progress+"%";
-  if(m.progress>=100)catchFish();
-  else if(m.progress<=0){sfx.escape();endFishing("Yah, ikannya lepas di detik terakhir…")}
- }}
-function drawFishing(now){
- if(fish.state==="casting"){
-  const t=clamp(fish.castT,0,1),x=lerp(fish.from.x,fish.to.x,t),y=lerp(fish.from.y,fish.to.y,t)-Math.sin(t*Math.PI)*95;
-  ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(player.x+player.dir*58,player.y-48);
-  ctx.quadraticCurveTo((player.x+x)/2,Math.min(player.y-70,y-30),x,y);ctx.stroke();
-  ctx.fillStyle="#ff5b45";ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();return}
- if(!fish.bobber||fish.state==="idle"||fish.state==="charging")return;
- const b=fish.bobber,bobY=b.y+Math.sin(now/420)*3+(fish.state==="bite"?Math.sin(now/45)*5:0);
- ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineWidth=2;ctx.beginPath();
- ctx.moveTo(player.x+player.dir*58,player.y-48);ctx.quadraticCurveTo((player.x+b.x)/2,Math.min(player.y,b.y)-72,b.x,bobY);ctx.stroke();
- ctx.strokeStyle="rgba(255,255,255,.75)";ctx.beginPath();ctx.ellipse(b.x,b.y+4,17+Math.sin(now/300)*4,6,0,0,7);ctx.stroke();
- ctx.fillStyle="#ff5b45";ctx.beginPath();ctx.arc(b.x,bobY,6.5,0,7);ctx.fill();
- ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(b.x,bobY-3.5,4.2,0,7);ctx.fill();
- if(fish.state==="bite"){ctx.font="950 42px sans-serif";ctx.fillStyle="#ffd94d";ctx.strokeStyle="#8a5a00";ctx.lineWidth=5;
-  ctx.strokeText("!",b.x-6,bobY-28);ctx.fillText("!",b.x-6,bobY-28)}}
-/* ---------- Tutorial ---------- */
-const TUTORIAL=[
- {text:"Halo! Aku Nara, pemandu Pulau Salju. Yuk, tangkap ikan pertamamu!",event:null},
- {text:"Jalan pakai WASD / panah, atau joystick di HP. Dekati tepi kolam di sebelah barat.",event:null},
- {text:"Sudah dekat air? Tahan tombol Mancing untuk mengisi tenaga lemparan.",event:"castStart"},
- {text:"Lepas tombolnya untuk melempar kail. Makin penuh bar-nya, makin jauh lemparannya!",event:"cast"},
- {text:"Tunggu sampai tanda seru muncul, lalu cepat tekan Tarik!",event:"mini"},
- {text:"Cara narik ikan: tahan Tarik, zona hijau naik. Lepas, zona turun pelan-pelan.",event:null},
- {text:"Jaga ikan tetap di zona hijau sampai meter kuning penuh. Kalau kosong, ikan lepas!",event:null},
- {text:"Dapat ikan! Ketuk kartu hasil tangkapan untuk menutupnya.",event:"catch"},
- {text:"Ikan masuk tas 🎒. Jual ikan buat dapat koin, lalu beli umpan atau joran lebih bagus di toko 🛒.",event:null},
- {text:"Ada 24 spesies di kolam dan laut, dari Common sampai Secret. Lengkapi koleksimu di 📖. Selamat mancing!",event:null}];
-let tutHidden=false;
-function showTutorial(){
- const box=$("tutorial");
- if(S.tutorialDone||tutHidden||S.tutorial>=TUTORIAL.length){box.classList.add("hidden");return}
- box.classList.remove("hidden");
- $("tutStep").textContent=`${S.tutorial+1}/${TUTORIAL.length}`;
- $("tutFill").style.width=((S.tutorial+1)/TUTORIAL.length*100)+"%";
- $("tutText").textContent=TUTORIAL[S.tutorial].text;
- $("tutNext").textContent=S.tutorial===TUTORIAL.length-1?"Mulai!":"Lanjut"}
-function advanceTutorial(event){
- if(S.tutorialDone)return;
- const idx=TUTORIAL.findIndex((st,i)=>i>=S.tutorial&&st.event===event);
- if(idx>=0){S.tutorial=idx+1;if(S.tutorial>=TUTORIAL.length)S.tutorialDone=true;save();showTutorial()}}
-$("tutNext").onclick=()=>{sfx.click();S.tutorial++;if(S.tutorial>=TUTORIAL.length)S.tutorialDone=true;save();showTutorial()};
-$("tutLater").onclick=()=>{sfx.click();tutHidden=true;showTutorial();toast("Tutorial disembunyikan — buka lagi lewat tombol ? di bawah.")};
-$("tutSlot").onclick=()=>{sfx.click();if(S.tutorialDone){S.tutorial=0;S.tutorialDone=false}tutHidden=false;save();showTutorial()};
-/* ---------- Panels ---------- */
-function openModal(title,html){$("modalTitle").textContent=title;$("modalBody").innerHTML=html;$("modalWrap").classList.remove("hidden")}
-function closeModal(){$("modalWrap").classList.add("hidden")}
-$("modalClose").onclick=()=>{sfx.click();closeModal()};
-$("modalWrap").addEventListener("pointerdown",e=>{if(e.target===$("modalWrap"))closeModal()});
-function weightText(w){return w<1?Math.round(w*1000)+" gr":w.toFixed(w<10?2:1).replace(".",",")+" kg"}
-function openBag(){
- const total=S.inventory.reduce((a,i)=>a+i.value,0);
- let html=`<p class="muted">Koinmu ◆ <b>${fmt(S.coins)}</b> · ${S.inventory.length} ikan · total nilai ◆ ${fmt(total)}</p>`;
- if(!S.inventory.length)html+=`<div class="row"><div class="grow"><b>Tas masih kosong</b><span class="muted">Mancing dulu di kolam atau laut ya.</span></div></div>`;
- html+=S.inventory.map((it,idx)=>{const sp=SPECIES[it.species];return `<div class="row">
-  <canvas width="110" height="64" data-fish="${sp.id}" style="width:76px;height:44px"></canvas>
-  <div class="grow"><b>${sp.name}</b><span class="rarity" style="color:${RARITY[sp.rarity].color}">${sp.rarity}</span>
-  <span class="muted"> · ${weightText(it.weight)} · ${it.length} cm · ${sp.habitat}</span></div>
-  <button class="smallbtn" data-sell="${idx}">Jual ◆ ${fmt(it.value)}</button></div>`}).join("");
- if(S.inventory.length)html+=`<button class="bigbtn" id="sellAll" style="width:100%">Jual semua · ◆ ${fmt(total)}</button>`;
- openModal("🎒 Tas Ikan",html);
- document.querySelectorAll("[data-fish]").forEach(cv=>drawFish(cv.getContext("2d"),55,32,92,SPECIES[+cv.dataset.fish]));
- document.querySelectorAll("[data-sell]").forEach(b=>b.onclick=()=>{const it=S.inventory.splice(+b.dataset.sell,1)[0];
-  S.coins+=it.value;save();sfx.coin();updateHUD();openBag()});
- const all=$("sellAll");if(all)all.onclick=()=>{S.coins+=total;S.inventory=[];save();sfx.coin();toast(`Terjual semua! +◆ ${fmt(total)}`);updateHUD();openBag()}}
-function openDex(){
- const got=Object.keys(S.dex).length;
- let html=`<p class="muted">Koleksi ${got}/${SPECIES.length} spesies. Ikan Secret sangat langka — laut dan kolam masing-masing menyembunyikan satu.</p><div class="dexgrid">`;
- html+=SPECIES.map(sp=>{const n=S.dex[sp.id]||0;return `<div class="dexcard">
-  <canvas width="150" height="92" data-dex="${sp.id}"></canvas>
-  <b>${n?sp.name:"???"}</b><br><span class="rarity" style="color:${RARITY[sp.rarity].color}">${sp.rarity}</span>
-  <div class="muted">${sp.habitat}${n?` · dapat ${n}×`:" · belum dapat"}</div></div>`}).join("");
- openModal("📖 Koleksi Ikan",html+"</div>");
- document.querySelectorAll("[data-dex]").forEach(cv=>{const sp=SPECIES[+cv.dataset.dex];
-  drawFish(cv.getContext("2d"),75,46,126,sp,!S.dex[sp.id])})}
-function openShop(){
- let html=`<p class="muted">Koinmu ◆ <b>${fmt(S.coins)}</b> · umpan 🪱 ${S.bait}. Umpan mempercepat ikan nyangkut dan sedikit menaikkan peluang rarity tinggi.</p>
- <div class="row"><div class="grow"><b>🪱 Umpan segar ×10</b><span class="muted">Buat 10 lemparan berikutnya.</span></div>
- <button class="smallbtn" id="buyBait" ${S.coins<60?"disabled":""}>Beli ◆ 60</button></div>
- <div class="row"><div class="grow"><b>🪱 Umpan segar ×50</b><span class="muted">Lebih hemat buat sesi panjang.</span></div>
- <button class="smallbtn" id="buyBait50" ${S.coins<250?"disabled":""}>Beli ◆ 250</button></div><h3>Joran</h3>`;
- html+=RODS.map((r,i)=>`<div class="row"><div class="grow"><b>🎣 Joran ${r.name}</b>
-  <span class="muted">Zona hijau ×${r.zone} · tenaga lempar ×${r.power}${i===S.rod?" · sedang dipakai":i<S.rod?" · sudah punya":""}</span></div>
-  ${i===S.rod?`<button class="smallbtn" disabled>Dipakai</button>`
-   :i<S.rod?`<button class="smallbtn" data-rod="${i}">Pakai</button>`
-   :`<button class="smallbtn" data-rod="${i}" ${S.coins<r.price?"disabled":""}>Beli ◆ ${fmt(r.price)}</button>`}</div>`).join("");
- openModal("🛒 Toko Pulau",html);
- const buy=(n,cost)=>{if(S.coins<cost)return;S.coins-=cost;S.bait+=n;save();sfx.coin();updateHUD();openShop()};
- if($("buyBait"))$("buyBait").onclick=()=>buy(10,60);
- if($("buyBait50"))$("buyBait50").onclick=()=>buy(50,250);
- document.querySelectorAll("[data-rod]").forEach(b=>b.onclick=()=>{const i=+b.dataset.rod;
-  if(i>S.rod){if(S.coins<RODS[i].price)return;S.coins-=RODS[i].price}
-  S.rod=i;save();sfx.coin();toast(`Joran ${RODS[i].name} dipakai!`);updateHUD();openShop()})}
-function openSettings(){
- openModal("⚙️ Pengaturan",`
- <div class="row"><div class="grow"><b>Suara</b><span class="muted">Efek lempar, nyangkut, dan dapat ikan.</span></div>
- <button class="smallbtn" id="muteToggle">${S.muted?"Nyalakan":"Matikan"}</button></div>
- <div class="row"><div class="grow"><b>Ganti penampilan</b><span class="muted">Kembali ke layar Buat Karakter, progres tetap aman.</span></div>
- <button class="smallbtn" id="editChar">Ubah</button></div>
- <div class="row"><div class="grow"><b>Tentang game ini</b><span class="muted">Pulau Mancing adalah game single-player lokal. Warga pulau lain adalah NPC simulasi di perangkatmu, bukan pemain asli. Progres tersimpan di browser ini.</span></div></div>
- <div class="row"><div class="grow"><b>Reset save</b><span class="muted">Hapus karakter, level, koin, ikan, dan koleksi. Tidak bisa dibatalkan.</span></div>
- <button class="smallbtn" id="resetSave" style="background:#e11d63">Reset</button></div>
- <p class="muted">Kontrol: WASD/panah jalan · tahan Space atau tombol Mancing buat lempar &amp; narik · B tas · C koleksi · M suara · Esc tutup panel.</p>`);
- $("muteToggle").onclick=()=>{S.muted=!S.muted;save();updateHUD();openSettings()};
- $("editChar").onclick=()=>{closeModal();$("hud").classList.add("hidden");$("creatorWrap").classList.remove("hidden");renderCreator()};
- $("resetSave").onclick=()=>{if(confirm("Hapus semua progres Pulau Mancing?")){localStorage.removeItem(SAVE_KEY);location.reload()}}}
-$("bagBtn").onclick=()=>{sfx.click();openBag()};$("fishSlot").onclick=()=>{sfx.click();openBag()};
-$("dexBtn").onclick=()=>{sfx.click();openDex()};$("shopBtn").onclick=()=>{sfx.click();openShop()};
-$("setBtn").onclick=()=>{sfx.click();openSettings()};
-$("soundBtn").onclick=()=>{S.muted=!S.muted;save();updateHUD();if(!S.muted)sfx.click()};
-$("baitSlot").onclick=()=>{sfx.click();openShop()};
-$("rodSlot").onclick=()=>{sfx.click();openShop()};
-$("catchWrap").addEventListener("pointerdown",()=>{$("catchWrap").classList.add("hidden");sfx.click()});
-/* ---------- Input ---------- */
-const keys={};let joyVec={x:0,y:0};
-addEventListener("keydown",e=>{
- if(!$("creatorWrap").classList.contains("hidden"))return;
- const k=e.key.toLowerCase();keys[k]=true;
- if(k===" "||k==="f"){e.preventDefault();if(!e.repeat)fishPress()}
- if(k==="b")openBag();if(k==="c")openDex();
- if(k==="m"){S.muted=!S.muted;save();updateHUD()}
- if(k==="escape"){closeModal();$("catchWrap").classList.add("hidden")}});
-addEventListener("keyup",e=>{const k=e.key.toLowerCase();keys[k]=false;
- if(k===" "||k==="f")fishRelease()});
-const fb=$("fishBtn");
-fb.addEventListener("pointerdown",e=>{e.preventDefault();fishPress();try{fb.setPointerCapture(e.pointerId)}catch(err){}});
-fb.addEventListener("pointerup",e=>{e.preventDefault();fishRelease()});
-fb.addEventListener("pointercancel",()=>fishRelease());
-const joy=$("joy"),knob=$("joyKnob");let joyId=null;
-function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
- let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);const m=Math.hypot(dx,dy);
- if(m>1){dx/=m;dy/=m}joyVec={x:dx,y:dy};knob.style.transform=`translate(${dx*36}px,${dy*36}px)`}
-joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;try{joy.setPointerCapture(joyId)}catch(err){}joyMove(e)});
-joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});
-const joyEnd=()=>{joyId=null;joyVec={x:0,y:0};knob.style.transform=""};
-joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
-/* ---------- Main loop ---------- */
-let last=performance.now(),hudTick=0;
-function loop(now){
- const dt=Math.min(.05,(now-last)/1000);last=now;
- const playing=$("creatorWrap").classList.contains("hidden")&&$("modalWrap").classList.contains("hidden")&&$("catchWrap").classList.contains("hidden");
- if(playing){
-  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyVec.x;
-  let dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joyVec.y;
-  const m=Math.hypot(dx,dy);player.moving=m>.12&&fish.state==="idle";
-  if(player.moving){dx/=Math.max(1,m);dy/=Math.max(1,m);const sp=245*dt;
-   const nx=player.x+dx*sp,ny=player.y+dy*sp;
-   if(walkable(nx,player.y))player.x=nx;
-   if(walkable(player.x,ny))player.y=ny;
-   if(Math.abs(dx)>.1)player.dir=dx>0?1:-1;
-   player.walk+=dt*11}
-  // NPCs
-  npcs.forEach(n=>{
-   n.bubbleT-=dt;if(n.bubbleT<0){n.bubble=Math.random()<.55?choice(NPC_LINES):"";n.bubbleT=rand(5,13);
-    setTimeout(()=>n.bubble="",4200)}
-   if(n.kind!=="wander")return;
-   n.wait-=dt;
-   if(n.wait<=0){n.tx=clamp(n.homeX+rand(-190,190),380,2020);n.ty=clamp(n.homeY+rand(-140,140),260,1340);n.wait=rand(2.5,6)}
-   const ddx=n.tx-n.x,ddy=n.ty-n.y,d=Math.hypot(ddx,ddy);
-   if(d>8){const nx=n.x+ddx/d*62*dt,ny=n.y+ddy/d*62*dt;
-    if(walkable(nx,n.y))n.x=nx;if(walkable(n.x,ny))n.y=ny;
-    if(Math.abs(ddx)>4)n.dir=ddx>0?1:-1;n.walk+=dt*8}});
-  updateFishing(dt);
-  hudTick+=dt;if(hudTick>.25){hudTick=0;updateHUD()}
+function actionDown(){if(actionHeld)return;actionHeld=true;$("actionBtn").classList.add("held");
+ if(anyOverlay())return;
+ if(state==="explore"){const w=nearestWater();
+  if(w){spot=w;state="charge";charge=0;chargeDir=1;$("charge").style.display="block"}
+  else setHint("Dekati air dulu — danau, sungai, atau muara.")}
+ else if(state==="bite")startReel();
+}
+function actionUp(){actionHeld=false;$("actionBtn").classList.remove("held");
+ if(state==="charge")castLine()}
+function castLine(){$("charge").style.display="none";sfx("cast");
+ const[dx,dy]=DIRV[player.dir],dist=30+charge*54;
+ const tx=player.x+dx*dist,ty=player.y+dy*dist;
+ bobber={x:player.x+dx*10,y:player.y-16,fx:player.x+dx*10,fy:player.y-16,tx,ty,t:0};
+ state="castFly";flyT=0}
+function splash(x,y,n=14,col="#cfeef2"){for(let i=0;i<n;i++)
+ particles.push({x,y,vx:(Math.random()-.5)*46,vy:-Math.random()*52-12,life:.55,col,s:Math.random()>.5?2:1})}
+function startReel(){const sp=rollFish(spot);if(S.bait>0)S.bait--;
+ const d=RAR[sp.rarity].diff;
+ reel={sp,fishY:.5,target:.5,zoneY:.5,
+  zoneH:clamp(.46-d*.035+RODS[S.rod].zone,.24,.62), /* common: zona 46% tinggi bar */
+  fishSpeed:.22+d*.085,                              /* ikan common bergerak lambat */
+  progress:38,grace:1.4,t:0,retarget:0};
+ state="reel";$("reel").classList.add("open");$("reelLabel").classList.add("open");
+ $("reelFish").src=fishImg(sp);sfx("bite");updateHud();save()}
+function endReel(ok){$("reel").classList.remove("open");$("reelLabel").classList.remove("open");
+ if(ok){state="jump";jumpT=0;sfx("catch");
+  const sp=reel.sp,grams=Math.round(sp.wMin+Math.random()*(sp.wMax-sp.wMin));
+  const sizeF=(grams-sp.wMin)/Math.max(1,sp.wMax-sp.wMin);
+  const value=Math.max(1,Math.round(sp.value*(0.6+sizeF*0.9)));
+  caught={sp,grams,value,xp:RAR[sp.rarity].xp+Math.round(sizeF*6),isNew:!S.dex[sp.id]};
+  S.inventory.push({id:sp.id,grams,value});
+  S.dex[sp.id]=(S.dex[sp.id]||0)+1;save();
+ }else{state="explore";bobber=null;sfx("escape");setHint("Ikannya lepas… coba lempar lagi, santai saja.")}
+ reel=null}
+function showCaught(){state="card";const{sp,grams,value,xp,isNew}=caught;
+ $("caughtHead").textContent=isNew?"Spesies baru!":"Dapat ikan!";
+ const rar=RAR[sp.rarity];$("caughtRar").textContent=rar.name;
+ $("caughtRar").style.background=rar.color;
+ $("caughtImg").src=fishImg(sp);$("caughtName").textContent=sp.name;
+ $("caughtSub").textContent={danau:"dari Danau Senja",sungai:"dari sungai",muara:"dari muara"}[sp.habitat];
+ const kg=grams>=1000?(grams/1000).toLocaleString("id-ID",{maximumFractionDigits:2})+" kg":fmt(grams)+" gr";
+ $("caughtChips").innerHTML=`<span class="chip">${kg}</span><span class="chip">Nilai ◆ ${fmt(value)}</span>`+
+  `<span class="chip">XP +${xp}</span>${isNew?'<span class="chip">Koleksi baru!</span>':""}`;
+ $("caught").classList.add("open");gainXp(xp)}
+$("caughtOk").onclick=()=>{$("caught").classList.remove("open");state="explore";bobber=null;sfx("click")};
+
+/* ================= UPDATE ================= */
+function update(dt){
+ /* gerak */
+ let mx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+joyVec.x;
+ let my=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0)+joyVec.y;
+ const canMove=state==="explore"&&!anyOverlay();
+ player.moving=canMove&&(Math.abs(mx)>.15||Math.abs(my)>.15);
+ if(player.moving){const len=Math.hypot(mx,my);mx/=len;my/=len;
+  if(Math.abs(mx)>Math.abs(my))player.dir=mx>0?"right":"left";
+  else player.dir=my>0?"down":"up";
+  const sp=64*dt;
+  if(!solidAt(player.x+mx*sp,player.y))player.x+=mx*sp;
+  if(!solidAt(player.x,player.y+my*sp))player.y+=my*sp;
+  player.frameT+=dt;if(player.frameT>.16){player.frameT=0;player.frame=(player.frame+1)%4}
+ }else player.frame=-1;
+ /* mancing */
+ if(state==="charge"){charge+=chargeDir*dt*1.15;
+  if(charge>=1){charge=1;chargeDir=-1}if(charge<=0){charge=0;chargeDir=1}
+  $("chargeFill").style.width=(charge*100)+"%"}
+ else if(state==="castFly"){flyT+=dt/.65;const t=clamp(flyT,0,1);
+  bobber.x=lerp(bobber.fx,bobber.tx,t);
+  bobber.y=lerp(bobber.fy,bobber.ty,t)-Math.sin(t*Math.PI)*34;
+  if(flyT>=1){const t2=tileAt(Math.floor(bobber.tx/T),Math.floor(bobber.ty/T));
+   if(isWater(t2)){spot=t2===6?"sungai":t2===7?"muara":"danau";
+    state="wait";waitT=1.4+Math.random()*2.6;splash(bobber.tx,bobber.ty);sfx("splash")}
+   else{state="explore";bobber=null;setHint("Pelampung jatuh di darat. Arahkan ke air, tahan lebih lama buat lemparan jauh.")}}}
+ else if(state==="wait"){waitT-=dt;
+  if(waitT<=0){state="bite";biteT=1.9;sfx("bite");splash(bobber.tx,bobber.ty,10);
+   $("actionBtn").classList.add("ready")}}
+ else if(state==="bite"){biteT-=dt;
+  if(biteT<=0){state="explore";bobber=null;$("actionBtn").classList.remove("ready");
+   setHint("Ikan kabur sebelum ditarik. Lempar lagi saja.")}}
+ else if(state==="reel"&&reel){const r=reel;r.t+=dt;r.retarget-=dt;
+  if(r.retarget<=0){r.retarget=.8+Math.random()*.9;
+   r.target=clamp(r.fishY+(Math.random()-.5)*(.55+RAR[r.sp.rarity].diff*.1),.06,.94)}
+  const dy=r.target-r.fishY,step=r.fishSpeed*dt;
+  r.fishY+=clamp(dy,-step,step);
+  r.zoneY=clamp(r.zoneY+(actionHeld?.8:-.52)*dt,r.zoneH/2,1-r.zoneH/2);
+  const inZone=Math.abs(r.fishY-r.zoneY)<=r.zoneH/2;
+  if(inZone)r.progress+=42*dt;
+  else if(r.t>r.grace)r.progress-=(5+RAR[r.sp.rarity].diff*1.7)*dt;
+  r.progress=clamp(r.progress,0,100);
+  $("reelZone").style.height=(r.zoneH*100)+"%";
+  $("reelZone").style.bottom=((r.zoneY-r.zoneH/2)*100)+"%";
+  $("reelFish").style.bottom=(r.fishY*100)+"%";
+  $("reelFill").style.height=r.progress+"%";
+  if(r.progress>=100)endReel(true);else if(r.progress<=0)endReel(false)}
+ else if(state==="jump"){jumpT+=dt/.95;
+  if(jumpT>=1)showCaught()}
+ /* partikel & kunang-kunang */
+ particles=particles.filter(p=>(p.life-=dt)>0);
+ for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=150*dt}
+ for(const f of fireflies){f.p+=dt;f.x+=Math.sin(f.p)*6*dt;f.y+=Math.cos(f.p*.8)*4*dt}
+ /* hint kontekstual + label tombol */
+ const btn=$("actionBtn");
+ if(state==="explore"){btn.textContent="MANCING";btn.classList.remove("ready");
+  const w=nearestWater();
+  setHint(w?`Spot ${w} — tahan ${document.body.classList.contains("touch")?"tombol MANCING":"Space"} buat lempar kail.`
+           :"Jelajahi sendiri: danau di utara, sungai & muara di timur. WASD/panah buat jalan.")}
+ else if(state==="charge"){btn.textContent="LEPAS!";setHint("Lepas buat melempar — makin penuh, makin jauh.")}
+ else if(state==="wait"){btn.textContent="…";setHint("Menunggu ikan menyambar…")}
+ else if(state==="bite"){btn.textContent="TARIK!";setHint("Nyangkut! Tekan sekarang!")}
+ else if(state==="reel"){btn.textContent="TAHAN";btn.classList.remove("ready");
+  setHint("Jaga ikan tetap di zona hijau sampai meter penuh.")}
+ cam.x=clamp(player.x-240,0,MW*T-480);cam.y=clamp(player.y-150,0,MH*T-270);
+}
+
+/* ================= RENDER (resolusi internal 480x270, upscale pixelated) ================= */
+const TILE_COL={0:"#6f9e52",1:"#5f8f47",2:"#79a857",3:"#e0c491",4:"#2e7d8c",5:"#256b7d",
+ 6:"#35909b",7:"#2a6b7d",8:"#6e5a52",9:"#b08a5e",10:"#8a6238",11:"#9a7040",12:"#a87e54"};
+function drawTile(tx,ty,sx,sy,time){
+ const t=tileAt(tx,ty),h=hash(tx,ty);
+ pxRect(ctx,sx,sy,16,16,TILE_COL[t]);
+ if(t===0||t===1){for(let i=0;i<4;i++){const gx=sx+((hash(tx*3+i,ty)*14)|0),gy=sy+((hash(tx,ty*3+i)*14)|0);
+   pxRect(ctx,gx,gy,1,2,h>.5?"#86b364":"#4f7d3c")}}
+ else if(t===2){const cols=["#e88bb0","#f2d06b","#e8e0f0","#e07a4a"];
+   for(let i=0;i<4;i++){const gx=sx+2+((hash(tx+i*9,ty)*12)|0),gy=sy+2+((hash(tx,ty+i*9)*12)|0);
+    pxRect(ctx,gx,gy,2,2,cols[(h*10+i)%4|0]);pxRect(ctx,gx,gy+2,1,2,"#4f7d3c")}}
+ else if(t===3){for(let i=0;i<5;i++)pxRect(ctx,sx+((hash(tx+i,ty*2)*15)|0),sy+((hash(tx*2,ty+i)*15)|0),2,1,"#c9a96e")}
+ else if(isWater(t)){
+   const ph=Math.floor(time*1.6+hash(tx,ty)*4)%4;
+   pxRect(ctx,sx+2+ph*2,sy+4+((h*8)|0),5,1,"rgba(190,235,240,.55)");
+   pxRect(ctx,sx+8-ph,sy+11-((h*5)|0),4,1,"rgba(150,210,220,.4)");
+   if(t===5)pxRect(ctx,sx,sy+14,16,2,"rgba(10,40,55,.35)");
+   /* buih tepi */
+   if(!isWater(tileAt(tx,ty-1)))pxRect(ctx,sx,sy,16,2,"rgba(240,250,248,.75)");
+   if(!isWater(tileAt(tx,ty+1)))pxRect(ctx,sx,sy+14,16,2,"rgba(240,250,248,.6)");
+   if(!isWater(tileAt(tx-1,ty)))pxRect(ctx,sx,sy,2,16,"rgba(240,250,248,.55)");
+   if(!isWater(tileAt(tx+1,ty)))pxRect(ctx,sx+14,sy,2,16,"rgba(240,250,248,.55)");
+   /* pantulan senja */
+   if(hash(tx,ty*5)>.8)pxRect(ctx,sx+3+ph,sy+7,6,1,"rgba(255,178,107,.5)");
  }
- drawWorld(now);
+ else if(t===8){pxRect(ctx,sx,sy,16,4,"#857065");pxRect(ctx,sx,sy+4,16,2,"#54423c");
+   pxRect(ctx,sx+3+((h*8)|0),sy+8,4,3,"#5d4a42");pxRect(ctx,sx+10,sy+11,3,2,"#7d665c");
+   if(!isWater(tileAt(tx,ty+1))&&tileAt(tx,ty+1)!==8)pxRect(ctx,sx,sy+14,16,2,"#3d2f2a")}
+ else if(t===9||t===12){for(let i=0;i<4;i++)
+   pxRect(ctx,sx+((hash(tx+i*4,ty)*14)|0),sy+((hash(tx,ty+i*4)*14)|0),2,1,"#96754e")}
+ else if(t===10||t===11){pxRect(ctx,sx,sy,16,2,"#6e4c2a");pxRect(ctx,sx,sy+7,16,1,"#75522e");
+   pxRect(ctx,sx,sy+14,16,2,"#5f4124");pxRect(ctx,sx+2,sy+3,2,2,"#4a341e");pxRect(ctx,sx+12,sy+10,2,2,"#4a341e")}
+}
+function drawTree(sx,sy,k,time){
+ pxRect(ctx,sx+6,sy+10,4,7,"#5a4030");pxRect(ctx,sx+7,sy+10,1,7,"#75543c");
+ const sway=Math.sin(time*1.2+sx*.05)>0.6?1:0;
+ const greens=k?["#2e5d3a","#3d7a4a","#57a05e"]:["#3a6e42","#4c8a52","#6cae66"];
+ const rows=k?[[4,2,8],[2,4,12],[1,7,14],[2,10,12]]:[[5,1,6],[3,3,10],[2,6,12],[3,9,10]];
+ rows.forEach((r,i)=>{pxRect(ctx,sx+r[0]+sway,sy+r[1]-4,r[2],4,greens[Math.min(i,2)]);
+   pxRect(ctx,sx+r[0]+sway,sy+r[1]-4,r[2],1,shade(greens[Math.min(i,2)],1.25))});
+ pxRect(ctx,sx+4+sway,sy+1,2,2,"#ffb26b");pxRect(ctx,sx+10+sway,sy+4,2,2,"#e07a4a");
+}
+function drawHut(sx,sy,time){
+ /* pondok kayu 5x4 tile di (11,44) */
+ pxRect(ctx,sx,sy+22,80,34,"#8a6238");
+ for(let i=0;i<5;i++)pxRect(ctx,sx,sy+26+i*6,80,1,"#75522e");
+ pxRect(ctx,sx-4,sy+8,88,16,"#7a3b2e");pxRect(ctx,sx-4,sy+8,88,3,"#94492f");
+ for(let i=0;i<8;i++)pxRect(ctx,sx+i*11,sy+12,2,10,"#65301f");
+ pxRect(ctx,sx+34,sy+32,13,24,"#4a341e");pxRect(ctx,sx+43,sy+43,2,2,"#ffd76e");
+ const glow=Math.sin(time*3)>0?"#ffd76e":"#ffbe4d";
+ pxRect(ctx,sx+10,sy+30,12,11,glow);pxRect(ctx,sx+15,sy+30,2,11,"#5a4030");pxRect(ctx,sx+10,sy+35,12,1,"#5a4030");
+ pxRect(ctx,sx+58,sy+30,12,11,glow);pxRect(ctx,sx+63,sy+30,2,11,"#5a4030");
+ pxRect(ctx,sx+62,sy-2,7,12,"#6e5a52"); /* cerobong + asap pixel */
+ const ph=Math.floor(time*2)%3;
+ pxRect(ctx,sx+63,sy-6-ph*3,4,3,"rgba(240,235,230,.8)");
+ pxRect(ctx,sx+65,sy-11-ph*3,5,3,"rgba(240,235,230,.55)");
+}
+function drawRodAndLine(time){
+ if(state==="explore"||state==="card")return;
+ const[dx,dy]=DIRV[player.dir];
+ const hx=player.x-cam.x+(player.dir==="left"?-6:6),hy=player.y-cam.y-12;
+ let tipX,tipY;
+ if(state==="charge"){const a=-2.2+charge*.9;
+  tipX=hx+Math.cos(a)*(dx||.4)*26;tipY=hy+Math.sin(a)*26-8}
+ else if(bobber){const bend=state==="reel"?7+Math.sin(time*22)*2:state==="bite"?5:3;
+  tipX=lerp(hx,bobber.x-cam.x,.42);tipY=hy-24+bend}
+ else{tipX=hx+dx*22;tipY=hy-22}
+ /* joran: segmen pixel melengkung */
+ const steps=14;
+ for(let i=0;i<=steps;i++){const t=i/steps;
+  const bendY=Math.sin(t*Math.PI)*(state==="reel"?5:2);
+  pxRect(ctx,lerp(hx,tipX,t),lerp(hy,tipY,t)+bendY,2,2,i<3?"#4a341e":"#8a6238")}
+ if(bobber&&(state==="castFly"||state==="wait"||state==="bite"||state==="reel"||state==="jump")){
+  const bx=bobber.x-cam.x,by=(state==="castFly"?bobber.y:bobber.ty)-cam.y;
+  /* senar */
+  for(let i=0;i<=20;i++){const t=i/20;
+   pxRect(ctx,lerp(tipX,bx,t),lerp(tipY,by,t)+Math.sin(t*Math.PI)*6,1,1,"rgba(255,248,230,.85)")}
+  if(state!=="jump"){
+   const dip=state==="bite"?3:Math.sin(time*3)*1;
+   pxRect(ctx,bx-2,by-3+dip,5,3,"#e84a3a");pxRect(ctx,bx-2,by-1+dip,5,2,"#fff3df");
+   pxRect(ctx,bx,by-6+dip,1,3,"#33241a");
+   if(state==="wait"&&Math.floor(time*2)%2===0){
+     ctx.strokeStyle="rgba(220,245,248,.7)";ctx.lineWidth=1;
+     ctx.strokeRect(bx-6.5,by-2.5,13,5)}
+   if(state==="bite"){pxRect(ctx,bx-1,by-20,3,8,"#ffd76e");pxRect(ctx,bx-1,by-10,3,3,"#ffd76e");
+     ctx.strokeStyle="#ffd76e";ctx.strokeRect(bx-1.5,by-20.5,3,8)}
+  }
+ }
+ if(state==="jump"&&caught){ /* ikan melompat keluar air ke tangan pemain */
+  const t=clamp(jumpT,0,1);
+  const jx=lerp(bobber.tx,player.x,t)-cam.x;
+  const jy=lerp(bobber.ty,player.y-18,t)-Math.sin(t*Math.PI)*46-cam.y;
+  const fc=fishCanvas(caught.sp);
+  ctx.save();ctx.translate(Math.round(jx),Math.round(jy));
+  ctx.rotate(Math.sin(t*Math.PI*2)*.5);
+  ctx.drawImage(fc,-20,-10,40,20);ctx.restore();
+ }
+}
+function render(time){
+ ctx.imageSmoothingEnabled=false;
+ const x0=Math.floor(cam.x/T),y0=Math.floor(cam.y/T);
+ for(let ty=y0;ty<y0+19;ty++)for(let tx=x0;tx<x0+32;tx++)
+  drawTile(tx,ty,tx*T-cam.x,ty*T-cam.y,time);
+ for(const l of lilies){const sx=l.x*T-cam.x,sy=l.y*T-cam.y;
+  if(sx<-20||sy<-20||sx>500||sy>290)continue;
+  pxRect(ctx,sx+3,sy+6,9,5,"#3d7a4a");pxRect(ctx,sx+5,sy+5,5,2,"#57a05e");
+  if(hash(l.x,l.y)>.6)pxRect(ctx,sx+6,sy+4,3,3,"#e88bb0")}
+ for(const r of reeds){const sx=r.x*T-cam.x,sy=r.y*T-cam.y;
+  if(sx<-20||sy<-20||sx>500||sy>290)continue;
+  for(let i=0;i<3;i++){const gx=sx+3+i*5,sw=Math.sin(time*2+r.x+i)>0.5?1:0;
+   pxRect(ctx,gx+sw,sy+2,1,12,"#5a7d46");pxRect(ctx,gx+sw,sy,2,4,"#8a6238")}}
+ for(const t of tufts){const sx=t.x*T-cam.x,sy=t.y*T-cam.y;
+  if(sx<-20||sy<-20||sx>500||sy>290)continue;
+  pxRect(ctx,sx+4,sy+10,1,4,"#4f7d3c");pxRect(ctx,sx+7,sy+8,1,6,"#5f8f47");pxRect(ctx,sx+10,sy+10,1,4,"#4f7d3c")}
+ /* objek berurutan y supaya tumpang-tindih benar */
+ const objs=[];
+ for(const t of trees)objs.push({y:t.y*T+16,f:()=>drawTree(t.x*T-cam.x,t.y*T-cam.y,t.k,time)});
+ for(const r of rocks)objs.push({y:r.y*T+14,f:()=>{const sx=r.x*T-cam.x,sy=r.y*T-cam.y;
+   pxRect(ctx,sx+2,sy+8,12,6,"#7d7a72");pxRect(ctx,sx+4,sy+5,8,4,"#97938a");pxRect(ctx,sx+5,sy+5,3,2,"#b8b4aa")}});
+ objs.push({y:48*T,f:()=>drawHut(11*T-cam.x,44*T-cam.y,time)});
+ objs.push({y:player.y+2,f:()=>{
+   const pose=state==="charge"?"cast":(state==="wait"||state==="bite")?"wait":
+     (state==="reel"||state==="jump")?"reel":null;
+   drawPlayer(ctx,player.x-cam.x,player.y-cam.y,player.dir,player.frame,S.custom,pose);
+   drawRodAndLine(time)}});
+ objs.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+ for(const p of particles)pxRect(ctx,p.x-cam.x,p.y-cam.y,p.s,p.s,p.col);
+ for(const f of fireflies){const sx=f.x-cam.x,sy=f.y-cam.y;
+  if(sx<0||sy<0||sx>480||sy>270)continue;
+  if(Math.sin(f.p*2.4)>0.25){pxRect(ctx,sx,sy,2,2,"#ffe9a8");pxRect(ctx,sx-1,sy-1,4,4,"rgba(255,214,110,.18)")}}
+ /* gradasi senja berundak (tetap pixel, bukan blur) */
+ const bands=["rgba(255,140,80,.10)","rgba(255,120,90,.07)","rgba(120,60,110,.08)","rgba(40,25,70,.14)"];
+ bands.forEach((col,i)=>{ctx.fillStyle=col;ctx.fillRect(0,i*14,480,14)});
+ ctx.fillStyle="rgba(30,18,50,.12)";ctx.fillRect(0,252,480,18);
+}
+
+/* ================= UI PANELS ================= */
+function anyOverlay(){return document.querySelector(".overlay.open")!==null}
+function openPanel(title,html){$("panelTitle").textContent=title;$("panelBody").innerHTML=html;
+ $("panelOv").classList.add("open");sfx("click")}
+$("panelClose").onclick=()=>{$("panelOv").classList.remove("open");sfx("click")};
+const spById=id=>FISH.find(f=>f.id===id);
+function fishRowHtml(item,i){const sp=spById(item.id),rar=RAR[sp.rarity];
+ const kg=item.grams>=1000?(item.grams/1000).toLocaleString("id-ID",{maximumFractionDigits:2})+" kg":fmt(item.grams)+" gr";
+ return `<div class="fishRow"><img class="px" src="${fishImg(sp)}" alt="">
+  <div class="grow"><b>${sp.name}</b> <span class="rar" style="background:${rar.color}">${rar.name}</span>
+  <div class="muted">${kg} · nilai ◆ ${fmt(item.value)}</div></div>
+  <button class="btn alt" data-sell="${i}">Jual</button></div>`}
+function openBag(){let html="";
+ if(!S.inventory.length)html=`<p class="muted">Tasmu kosong. Pergi ke tepi danau, sungai, atau muara, lalu lempar kailmu.</p>`;
+ else{html=S.inventory.map(fishRowHtml).join("");
+  const total=S.inventory.reduce((a,i)=>a+i.value,0);
+  html+=`<div class="row" style="margin-top:12px"><button class="btn" id="sellAll">Jual semua (◆ ${fmt(total)})</button>
+   <span class="muted">Koinmu ◆ ${fmt(S.coins)}</span></div>`}
+ openPanel("Tas Ikan",html);
+ document.querySelectorAll("[data-sell]").forEach(b=>b.onclick=()=>{
+  const[it]=S.inventory.splice(+b.dataset.sell,1);S.coins+=it.value;sfx("coin");
+  save();updateHud();openBag()});
+ const sa=$("sellAll");if(sa)sa.onclick=()=>{
+  S.coins+=S.inventory.reduce((a,i)=>a+i.value,0);S.inventory=[];sfx("coin");
+  save();updateHud();openBag()}}
+function openDex(){const got=FISH.filter(f=>S.dex[f.id]).length;
+ let html=`<p class="muted">Koleksi ${got} dari ${FISH.length} spesies. Ikan danau, sungai, dan muara berbeda — jelajahi ketiganya.</p><div class="dexGrid">`;
+ for(const sp of FISH){const n=S.dex[sp.id]||0,rar=RAR[sp.rarity];
+  html+=`<div class="dexCell ${n?"":"unknown"}"><img class="px" src="${fishImg(sp)}" alt="">
+   <div><b>${n?sp.name:"???"}</b></div>
+   <div class="muted">${n?rar.name+" · "+sp.habitat+" · ×"+n:sp.habitat}</div></div>`}
+ openPanel("Koleksi Ikan",html+"</div>")}
+function openShop(){let html=`<p class="muted">Koinmu <b>◆ ${fmt(S.coins)}</b> · umpan <b>${S.bait}</b>. Umpan menaikkan peluang ikan langka; tanpa umpan tetap bisa mancing, tapi ikan bagusnya jarang mampir.</p>
+ <div class="fishRow"><div class="grow"><b>Umpan cacing ×5</b><div class="muted">◆ 30</div></div>
+ <button class="btn" id="buyBait" ${S.coins<30?"disabled":""}>Beli</button></div>`;
+ RODS.forEach((r,i)=>{if(i===0)return;
+  html+=`<div class="fishRow"><div class="grow"><b>${r.name}</b>
+   <div class="muted">Zona hijau lebih besar · ◆ ${fmt(r.price)}</div></div>
+   ${S.rod>=i?'<span class="chip">Dimiliki</span>':
+     `<button class="btn" data-rod="${i}" ${S.coins<r.price||S.rod<i-1?"disabled":""}>Beli</button>`}</div>`});
+ html+=`<p class="muted">Joranmu sekarang: <b>${RODS[S.rod].name}</b></p>`;
+ openPanel("Toko Pinggir Danau",html);
+ const bb=$("buyBait");if(bb)bb.onclick=()=>{S.coins-=30;S.bait+=5;sfx("coin");save();updateHud();openShop()};
+ document.querySelectorAll("[data-rod]").forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.rod;S.coins-=RODS[i].price;S.rod=i;sfx("coin");save();updateHud();openShop();
+  toast("Joran baru: "+RODS[i].name)})}
+function openHelp(){openPanel("Cara Main",`
+ <p><b>Danau Senja</b> adalah game mancing sendirian. Tidak ada pemain lain, tidak ada bot — cuma kamu, danau, sungai, dan muara.</p>
+ <p class="muted"><b>Jalan:</b> WASD / tombol panah, atau joystick di HP.<br>
+ <b>Mancing:</b> berdiri di tepi air, tahan <b>Space</b> (atau tombol MANCING) buat mengayun joran, lepas buat melempar. Makin lama ditahan, makin jauh lemparannya.<br>
+ <b>Nyangkut:</b> tanda seru kuning muncul — tekan sekali buat mulai menarik.<br>
+ <b>Narik ikan:</b> tahan buat menaikkan zona hijau, lepas buat menurunkannya. Jaga ikan tetap di dalam zona sampai meter kuning penuh. Ikan biasa sangat jinak; yang langka melawan lebih keras.<br>
+ <b>Spot:</b> danau (termasuk dermaga kayu), sungai di timur lewat jembatan, dan muara di ujung timur — masing-masing punya ikan sendiri.<br>
+ <b>Ekonomi:</b> jual ikan dari tas, beli umpan dan joran yang lebih baik. Progres tersimpan otomatis di browser ini.</p>`)}
+function openSettings(){openPanel("Pengaturan",`
+ <div class="row"><button class="btn alt" id="muteBtn">${S.muted?"Suara: mati":"Suara: nyala"}</button>
+ <button class="btn alt" id="redoChar">Ubah karakter</button></div>
+ <p class="muted" style="margin-top:16px">Mulai ulang menghapus level, koin, tas, dan koleksi di browser ini.</p>
+ <button class="btn warn" id="resetBtn">Hapus save &amp; mulai ulang</button>`);
+ $("muteBtn").onclick=()=>{S.muted=!S.muted;save();openSettings()};
+ $("redoChar").onclick=()=>{$("panelOv").classList.remove("open");showCreator()};
+ $("resetBtn").onclick=()=>{if(confirm("Hapus semua progres Danau Senja?")){
+  localStorage.removeItem(SAVE_KEY);localStorage.removeItem("pulau-mancing-save-v1");location.reload()}}}
+$("btnBag").onclick=openBag;$("btnDex").onclick=openDex;$("btnShop").onclick=openShop;
+$("btnHelp").onclick=openHelp;$("btnSet").onclick=openSettings;
+drawIcon($("btnBag").querySelector("canvas"),"bag","#ffb26b");
+drawIcon($("btnDex").querySelector("canvas"),"book","#a8c686");
+drawIcon($("btnShop").querySelector("canvas"),"shop","#ffd76e");
+drawIcon($("btnHelp").querySelector("canvas"),"help","#7fd4ea");
+drawIcon($("btnSet").querySelector("canvas"),"gear","#e8e0cc");
+
+/* ================= CREATOR ================= */
+function optGroup(label,items,get,set,swatch){
+ const wrap=document.createElement("div");
+ wrap.innerHTML=`<div class="optLabel">${label}</div>`;
+ const row=document.createElement("div");row.className="opts";
+ items.forEach(it=>{const b=document.createElement("button");
+  b.className="opt"+(swatch?" swatch":"")+(get()===it.v?" sel":"");
+  if(swatch)b.style.background=it.v;else b.textContent=it.label;
+  b.onclick=()=>{set(it.v);sfx("click");
+   row.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));b.classList.add("sel")};
+  row.appendChild(b)});
+ wrap.appendChild(row);return wrap}
+function buildCreator(){const box=$("creatorOpts");box.innerHTML="";
+ const C=S.custom;
+ box.appendChild(optGroup("RAMBUT",HAIR_STYLES.map(([v,label])=>({v,label})),()=>C.hair,v=>C.hair=v));
+ box.appendChild(optGroup("WARNA RAMBUT",HAIR_COLORS.map(v=>({v})),()=>C.hairColor,v=>C.hairColor=v,true));
+ box.appendChild(optGroup("WARNA KULIT",SKINS.map(v=>({v})),()=>C.skin,v=>C.skin=v,true));
+ box.appendChild(optGroup("MATA",EYES.map(([v,label])=>({v,label})),()=>C.eyes,v=>C.eyes=v));
+ box.appendChild(optGroup("BAJU",SHIRTS.map((v,i)=>({v:i,c:v})).map(o=>({v:o.v})),()=>C.shirt,v=>C.shirt=v));
+ /* swatch baju/celana perlu warna asli */
+ const shirtRow=box.lastChild.querySelector(".opts");
+ [...shirtRow.children].forEach((b,i)=>{b.style.background=SHIRTS[i];b.classList.add("swatch");b.textContent=""});
+ box.appendChild(optGroup("CELANA",PANTS.map((v,i)=>({v:i})),()=>C.pants,v=>C.pants=v));
+ const pantsRow=box.lastChild.querySelector(".opts");
+ [...pantsRow.children].forEach((b,i)=>{b.style.background=PANTS[i];b.classList.add("swatch");b.textContent=""});
+ $("nameInput").value=S.name}
+function showCreator(){buildCreator();$("creator").classList.add("open")}
+$("startBtn").onclick=()=>{S.name=($("nameInput").value.trim()||"Pemancing").slice(0,16);
+ S.started=true;save();updateHud();$("creator").classList.remove("open");sfx("catch");
+ toast("Selamat datang di Danau Senja, "+S.name)};
+/* preview: karakter berjalan di tempat, berganti arah */
+const pv=$("preview"),pvCtx=pv.getContext("2d");pvCtx.imageSmoothingEnabled=false;
+function drawPreview(time){
+ if(!$("creator").classList.contains("open"))return;
+ pvCtx.clearRect(0,0,64,80);
+ const dirs=["down","right","up","left"];
+ const dir=dirs[Math.floor(time/1.6)%4];
+ const frame=Math.floor(time*6)%4;
+ const off=document.createElement("canvas");off.width=32;off.height=32;
+ drawPlayer(off.getContext("2d"),16,30,dir,frame,S.custom,null);
+ pvCtx.drawImage(off,-16,-4,96,96);
+}
+
+/* ================= INPUT ================= */
+addEventListener("keydown",e=>{keys[e.code]=true;
+ if(e.code==="Space"){e.preventDefault();if(!e.repeat)actionDown()}
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault()});
+addEventListener("keyup",e=>{keys[e.code]=false;
+ if(e.code==="Space"){e.preventDefault();actionUp()}});
+const ab=$("actionBtn");
+ab.addEventListener("pointerdown",e=>{e.preventDefault();actionDown()});
+ab.addEventListener("pointerup",e=>{e.preventDefault();actionUp()});
+ab.addEventListener("pointercancel",()=>actionUp());
+ab.addEventListener("pointerleave",()=>{if(actionHeld)actionUp()});
+if(matchMedia("(pointer:coarse)").matches)document.body.classList.add("touch");
+const joy=$("joy"),knob=$("knob");let joyId=null;
+joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});
+joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});
+const joyEnd=()=>{joyId=null;joyVec={x:0,y:0};knob.style.transform="translate(-50%,-50%)"};
+joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+function joyMove(e){const r=joy.getBoundingClientRect();
+ let dx=(e.clientX-(r.left+r.width/2))/(r.width/2),dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
+ const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}
+ joyVec={x:dx,y:dy};
+ knob.style.transform=`translate(calc(-50% + ${dx*32}px),calc(-50% + ${dy*32}px))`}
+
+/* ================= LOOP ================= */
+updateHud();
+if(!S.started)showCreator();
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(S.started||$("creator").classList.contains("open")){update(dt);render(now/1000);drawPreview(now/1000)}
  requestAnimationFrame(loop)}
-$("startBtn").onclick=()=>{
- const name=$("nameInput").value.trim();S.name=name||"Pemancing";S.started=true;save();sfx.click();
- $("creatorWrap").classList.add("hidden");$("hud").classList.remove("hidden");
- updateHUD();showTutorial();
- toast(S.tutorialDone?`Selamat datang kembali, ${S.name}!`:`Selamat datang di Pulau Salju, ${S.name}!`)};
-renderCreator();updateHUD();requestAnimationFrame(loop);
-// Probe hooks for automated verification (harmless, local only)
-window.__pulauMancing={state:S,player,fish,nearestWater,start:()=>$("startBtn").click(),
- teleport:(x,y)=>{player.x=x;player.y=y;updateHUD()},
- forceBite:()=>{if(fish.state==="waiting")fish.wait=0},
- species:SPECIES};
+requestAnimationFrame(loop);
+/* hook untuk probe verifikasi */
+window.danauSenja={get state(){return state},get reel(){return reel},player,S,
+ teleport:(x,y,dir)=>{player.x=x;player.y=y;if(dir)player.dir=dir},
+ dock:()=>{player.x=30.5*T;player.y=40*T;player.dir="up"},
+ actionDown,actionUp,nearestWater,FISH,fishImg};
 </script>
 </body>
 </html>
